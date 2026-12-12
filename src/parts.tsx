@@ -48,7 +48,7 @@ export function Chip(p: ButtonProps & { detail?: string; icon?: IconName; quiet?
   return (
     <Button testID={p.testID} onPress={p.onPress} disabled={p.disabled} selected={p.active}
       expanded={p.expanded} accessibilityLabel={p.label}
-      class={`min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 selected:bg-primary disabled:opacity-50 focus-visible:ring-2 ${p.quiet ? "hover:bg-muted" : "bg-muted hover:opacity-80"}`}>
+      class={`min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 disabled:opacity-50 focus-visible:ring-2 ${p.active ? "bg-primary hover:opacity-90" : p.quiet ? "hover:bg-muted" : "bg-muted hover:opacity-80"}`}>
       <If when={p.icon}>{i => <Icon name={i()} class={color()} />}</If>
       <View class="shrink gap-0.5">
         <Text class={"text-sm font-medium " + color()}>{p.label}</Text>
