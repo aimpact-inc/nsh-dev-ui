@@ -1,7 +1,12 @@
+import { Button } from "nsh/base";
+import { DevText as Text, Icon } from "dev-ui";
+import { Input } from "../../src/typography.tsx";
+import { IconButton } from "../../src/parts.tsx";
+import { displayName, groups, inventory, type Group, type ComponentName } from "./inventory.ts";
 import { Data, Collaboration } from "./Basics.tsx";
-import { cleanup, Clipboard, effect, Scroll, signal, View } from "nsh";
+import { cleanup, Clipboard, effect, Scroll, signal, View, windowSize, type ScrollRef } from "nsh";
 import { Tools } from "./Tools.tsx";
-import { Sample } from "./Sample.tsx";
+import { Sample, SampleFilter } from "./Sample.tsx";
 import * as UI from "dev-ui";
 import { Chip, Row } from "../../src/parts.tsx";
 
@@ -147,10 +152,33 @@ function Runs() {
     { id: "b", label: "Tester", status: working, percent: 65 },
   ];
   const selected = signal("");
+  const gate = signal("pending");
+  const notice = signal(true);
   const inspect = (id: string) => selected.set(id);
   return (
     <View class="gap-4">
       <Row title="Execution" detail={selected()} />
+      <Sample title="StatusPill">
+        <View class="flex-row flex-wrap gap-2">
+          <UI.StatusPill state="working" label="Reviewing" meta="3 / 5" />
+          <UI.StatusPill state="completed" label="Passed" />
+          <UI.StatusPill state="failed" label="Timed out" />
+        </View>
+      </Sample>
+      <Sample title="PermissionGate">
+        <If when={gate() === "pending"} else={
+          <Chip label={gate()} icon="rotate-ccw" onPress={() => gate.set("pending")} />
+        }>
+          <UI.PermissionGate title="Read the patch?" description="One file in the demo project." busy={false}
+            rejectLabel="Deny" approveLabel="Allow" onApprove={() => gate.set("Allowed")} onReject={() => gate.set("Denied")} />
+        </If>
+      </Sample>
+      <Sample title="Toast">
+        <If when={notice()} else={<Chip label="Show toast" onPress={() => notice.set(true)} />}>
+          <UI.Toast notice={{id: "index", label: "Indexing docs", progress: 70, icon: "book-open"}}
+            dismissLabel="Dismiss" onDismiss={() => notice.set(false)} />
+        </If>
+      </Sample>
       <Sample title="ApprovalQueue"><UI.ApprovalQueue runs={agents} onOpen={inspect} /></Sample>
       <Sample title="ParallelAgents"><UI.ParallelAgents agents={agents} onInspect={inspect} /></Sample>
       <Sample title="DelegationTree">
@@ -177,21 +205,98 @@ function Runs() {
 }
 
 export function Library() {
-  const group = signal("Chat");
+  const group = signal<Group>(groups[0]);
+  const query = signal("");
+  const selection = signal<ComponentName | null>(null);
+  const wide = () => windowSize().width >= 850;
+  const keyword = () => query().toLowerCase().replace(/[\s_-]/g, "");
+  const results = () => inventory.filter(item => item.name.toLowerCase().includes(keyword()));
+  let content: ScrollRef | undefined;
+  function navigate(next: Group, name: ComponentName | null = null) {
+    query.set("");
+    group.set(next);
+    selection.set(name);
+    content?.scrollTo({ y: 0, animated: false });
+  }
+  function Item(p: { name: ComponentName; section: Group }) {
+    const active = () => selection() === p.name;
+    return (
+      <Button testID={"pick-" + p.name} selected={active()} accessibilityLabel={displayName(p.name)}
+        class="min-h-9 justify-center rounded-lg px-3 hover:bg-muted selected:bg-primary/10 focus-visible:ring-2"
+        onPress={() => navigate(p.section, p.name)}>
+        <Text class={active() ? "text-sm font-semibold text-primary" : "text-sm text-muted-foreground"}>{displayName(p.name)}</Text>
+      </Button>
+    );
+  }
   return (
-    <View class="flex-1">
-      <View class="flex-row flex-wrap gap-2 border-b border-border bg-card p-3">
-        <Each of={["Chat", "Runs", "Tools", "Data", "Team"]} key={name => name}>
-          {name => <Chip testID={"group-" + name()} label={name()} active={group() === name()} onPress={() => group.set(name())} />}
-        </Each>
+    <View class={wide() ? "flex-1 flex-row" : "flex-1"}>
+      <View class={wide() ? "w-64 gap-4 border-r border-border bg-card px-4 pt-6" : "gap-2 border-b border-border bg-card p-2"}>
+        <If when={wide()}>
+          <View class="flex-row items-center justify-between">
+            <Text role="header" class="text-lg font-semibold text-foreground" style={{ letterSpacing: -0.4 }}>Components</Text>
+            <Text class="rounded-md bg-muted px-2 py-1 text-xs tabular-nums text-muted-foreground">{inventory.length}</Text>
+          </View>
+        </If>
+        <View class="flex-row items-center gap-2 rounded-lg border border-border bg-background pl-3 focus-within:border-primary">
+          <Icon name="search" class="text-muted-foreground" />
+          <Input testID="find-component" class="h-10 flex-1 text-sm text-foreground" placeholder="Find a component" accessibilityLabel="Find a component"
+            value={query()} onChange={e => query.set(e.value)}
+            onSubmit={() => { const first = results()[0]; if (first) navigate(first.group, first.name); }} />
+          <If when={query()}><IconButton compact label="Clear search" icon="x" onPress={() => query.set("")} /></If>
+        </View>
+        <If when={keyword()} else={
+          <Scroll class={wide() ? "flex-1" : "h-11"}>
+            <View class={wide() ? "gap-1 pb-5" : "flex-row items-center gap-1"}>
+              <Each of={groups} key={g => g.id}>
+                {g => {
+                  const active = () => g().id === group().id;
+                  return (
+                    <View class={wide() ? "gap-1" : "flex-1"}>
+                      <Button testID={"group-" + g().id} accessibilityLabel={g().label} selected={active()}
+                        class="h-10 flex-row items-center justify-center gap-2 rounded-lg px-2 hover:bg-muted selected:bg-muted"
+                        onPress={() => navigate(g())}>
+                        <If when={wide()}><Icon name={g().icon} class={active() ? "text-primary" : "text-muted-foreground"} /></If>
+                        <Text class={`text-sm font-semibold ${wide() ? "flex-1" : ""} ${active() ? "text-primary" : "text-foreground"}`}>
+                          {wide() ? g().label : g().id}
+                        </Text>
+                        <If when={wide()}><Text class="text-xs tabular-nums text-muted-foreground">{g().items.length}</Text></If>
+                      </Button>
+                      <If when={wide() && active()}>
+                        <View class="ml-4 gap-0.5 border-l border-border pl-1">
+                          <Each of={g().items} key={name => name}>
+                            {name => <Item name={name()} section={g()} />}
+                          </Each>
+                        </View>
+                      </If>
+                    </View>
+                  );
+                }}
+              </Each>
+            </View>
+          </Scroll>
+        }>
+          <Scroll class={wide() ? "flex-1" : "h-32"}>
+            <If when={!results().length}><Text class="p-2 text-sm text-muted-foreground">No matching components</Text></If>
+            <Each of={results()} key={item => item.name}>
+              {item => <Item name={item().name} section={item().group} />}
+            </Each>
+          </Scroll>
+        </If>
       </View>
-      <Scroll class="flex-1">
-        <View class="mx-auto w-full max-w-2xl gap-4 p-4">
-          <If when={group() === "Chat"}><Conversation /></If>
-          <If when={group() === "Data"}><Data /></If>
-          <If when={group() === "Team"}><Collaboration /></If>
-          <If when={group() === "Tools"}><Tools /></If>
-          <If when={group() === "Runs"}><Runs /></If>
+      <Scroll ref={ref => { content = ref; }} class="flex-1">
+        <View class={wide() ? "mx-auto w-full max-w-3xl gap-3 p-7" : "gap-3 p-3"}>
+          <If when={selection()}>{name =>
+            <View class="self-start">
+              <Chip quiet icon="arrow-left" label={group().label} onPress={() => navigate(group())} />
+            </View>
+          }</If>
+          <SampleFilter.Provider value={selection}>
+            <If when={group().id === "Chat"}><Conversation /></If>
+            <If when={group().id === "Data"}><Data /></If>
+            <If when={group().id === "Team"}><Collaboration /></If>
+            <If when={group().id === "Tools"}><Tools /></If>
+            <If when={group().id === "Runs"}><Runs /></If>
+          </SampleFilter.Provider>
         </View>
       </Scroll>
     </View>

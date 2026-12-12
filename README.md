@@ -51,7 +51,7 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Tools](src/tools.tsx) | DecisionPrompt, ActionCards, InlineTextDiff, Toast, ToastStack, ToolRail, ZoomBar, RunDrawer, CommandPalette, TeamMemory, ToolConnections, KnowledgeSources, RecurringJobs, FileExplorer |
 | [Usage](src/usage.tsx) | ContextMeter, RunCost |
 
-Open Library to explore [Chat and Runs](examples/gallery/Library.tsx), [Tools](examples/gallery/Tools.tsx), [Data and Team](examples/gallery/Basics.tsx). The gallery simulates requests locally. Supply host callbacks for jobs, billing, storage, collaboration and account actions.
+Open Library and search by component name. Press Enter to isolate the first result, or select a group to see its examples together. Browse [Chat and Runs](examples/gallery/Library.tsx), [Tools](examples/gallery/Tools.tsx), [Data and Team](examples/gallery/Basics.tsx). The gallery simulates requests locally. Copy uses the clipboard only when explicitly pressed. Dictation and playback demonstrate the UI with local sample data. Supply host callbacks for jobs, billing, storage, collaboration and account actions.
 
 ![Library charts and reports in dark mode](docs/library.png)
 
