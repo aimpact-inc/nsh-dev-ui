@@ -1,9 +1,15 @@
 import { Text } from "./typography.tsx";
 import { signal, View } from "nsh";
 import { Button } from "nsh/base";
+import { Chip, Meter, type Action } from "./parts.tsx";
 import { Icon, type IconName } from "./icons.tsx";
 
 export const runStyles = {
+  idle:      { icon: "circle", color: "text-muted-foreground", tint: "bg-muted" },
+  thinking:  { icon: "brain-circuit", color: "text-primary", tint: "bg-primary/10" },
+  reading:   { icon: "book-open", color: "text-primary", tint: "bg-primary/10" },
+  paused:    { icon: "circle-pause", color: "text-warning", tint: "bg-warning/10" },
+  retrying:  { icon: "rotate-ccw", color: "text-warning", tint: "bg-warning/10" },
   queued:    { icon: "circle-dashed", color: "text-muted-foreground", tint: "bg-muted" },
   working:   { icon: "loader-circle", color: "text-primary", tint: "bg-primary/10" },
   waiting:   { icon: "clock", color: "text-warning", tint: "bg-warning/10" },
@@ -30,14 +36,26 @@ export function AgentAvatar(props: { initials: string; name: string; icon?: Icon
   );
 }
 
-export function StatusPill(props: Status & { testID?: string }) {
+export function StatusPill(props: Status & {
+  testID?: string; file?: string; progress?: number; action?: Action;
+}) {
+  const state = () => runStyles[props.state];
   return (
-    <View testID={props.testID} accessible accessibilityLabel={[props.label, props.meta].filter(Boolean).join(", ")}
-      accessibilityState={{ busy: props.state === "working" }}
-      class={"flex-row items-center gap-1.5 rounded-full px-2.5 py-1 " + runStyles[props.state].tint}>
-      <Icon name={props.icon ?? runStyles[props.state].icon} size={14} class={runStyles[props.state].color} />
-      <Text class={"text-xs font-semibold " + runStyles[props.state].color}>{props.label}</Text>
-      <If when={props.meta}>{m => <Text class="text-xs tabular-nums text-muted-foreground">{m()}</Text>}</If>
+    <View class={props.progress === undefined ? "shrink" : "gap-3 rounded-xl border border-border bg-card p-3"}>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <View testID={props.testID} accessible accessibilityLabel={[props.label, props.meta].filter(Boolean).join(", ")}
+          accessibilityState={{ busy: ["thinking", "reading", "working", "retrying"].includes(props.state) }}
+          class={"shrink flex-row items-center gap-1.5 rounded-full px-2.5 py-1 " + state().tint}>
+          <Icon name={props.icon ?? state().icon} size={14} class={state().color} />
+          <Text class={"shrink text-xs font-semibold line-clamp-1 " + state().color}>{props.label}</Text>
+          <If when={props.meta}>{m => <Text class="text-xs tabular-nums text-muted-foreground">{m()}</Text>}</If>
+        </View>
+        <If when={props.file}>{file =>
+          <Text class="shrink rounded-md bg-muted px-2 py-1 font-mono text-xs text-foreground line-clamp-1">{file()}</Text>
+        }</If>
+        <If when={props.action}>{a => <Chip icon={a().icon} label={a().label} disabled={a().disabled} onPress={() => a().run()} />}</If>
+      </View>
+      <If when={props.progress !== undefined}><Meter label={props.label} value={props.progress ?? 0} /></If>
     </View>
   );
 }

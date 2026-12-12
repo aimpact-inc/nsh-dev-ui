@@ -147,8 +147,12 @@ function Conversation() {
 }
 
 function Runs() {
+  const paused = signal(false);
+  const approved = signal(false);
+  const cursor = signal<number | undefined>(undefined);
+  const progress = signal(1);
   const agents = [
-    { id: "a", label: "Reviewer", status: done, percent: 100, handoff: "Tester" },
+    { id: "a", label: "Reviewer", status: done, percent: 100, handoff: "Tester", log: [{id: "1", label: "Patch ready for tests"}] },
     { id: "b", label: "Tester", status: working, percent: 65 },
   ];
   const selected = signal("");
@@ -179,26 +183,52 @@ function Runs() {
             dismissLabel="Dismiss" onDismiss={() => notice.set(false)} />
         </If>
       </Sample>
-      <Sample title="ApprovalQueue"><UI.ApprovalQueue runs={agents} onOpen={inspect} /></Sample>
-      <Sample title="ParallelAgents"><UI.ParallelAgents agents={agents} onInspect={inspect} /></Sample>
+      <Sample title="ApprovalQueue">
+        <UI.ApprovalQueue labels={{needs: "Needs review", running: "In progress", done: "Complete"}}
+          runs={[...agents, {id: "deploy", label: "Publish preview", agent: "Ada",
+            status: approved() ? done : {state: "waiting", label: "Pending"},
+            action: approved() ? undefined : {id: "allow", label: "Approve", run: () => approved.set(true)}}]}
+          onOpen={inspect} />
+      </Sample>
+      <Sample title="ParallelAgents">
+        <UI.ParallelAgents title="Review team" agents={agents.map(a => paused() && a.id === "b"
+          ? { ...a, status: {state: "paused", label: "Paused"} } : a)} onInspect={inspect}
+          controls={[{id: "toggle", icon: paused() ? "play" : "pause", label: paused() ? "Resume all" : "Pause all", run: () => paused.set(!paused())}]} />
+      </Sample>
       <Sample title="DelegationTree">
         <UI.DelegationTree format={v => "$" + v.toFixed(2)} root={{ id: "lead", label: "Lead", cost: 0.02,
           children: agents.map(a => ({...a, cost: 0.1})) }} />
       </Sample>
-      <Sample title="AgentRunTimeline"><UI.AgentRunTimeline steps={spans} onInspect={inspect} /></Sample>
+      <Sample title="AgentRunTimeline">
+        <UI.AgentRunTimeline steps={spans} time={cursor()} onInspect={inspect} />
+        <Chip label={cursor() === undefined ? "Inspect at 2 s" : "Full run"} onPress={() => cursor.set(cursor() === undefined ? 2 : undefined)} />
+      </Sample>
       <Sample title="TraceView"><UI.TraceView title="Patch preview" spans={[{...spans[0]!, children: spans.slice(1)}]} /></Sample>
       <Sample title="Thinking"><UI.Thinking label="Checking files" active summary="Inspecting the preview limit." /></Sample>
-      <Sample title="ThinkingStates"><UI.ThinkingStates label="Reviewing" variant="bars" /></Sample>
-      <Sample title="StepLoader"><UI.StepLoader steps={["Read","Edit","Test"]} current={1} done="Done" /></Sample>
+      <Sample title="ThinkingStates">
+        <Each of={["bars", "dots", "spinner", "pulse", "scan", "stars"] as const} key={v => v}>
+          {variant => <UI.ThinkingStates label={variant()} variant={variant()} />}
+        </Each>
+      </Sample>
+      <Sample title="StepLoader">
+        <UI.StepLoader steps={["Read","Edit","Test"]} current={progress()} done="Ready" />
+        <Chip label="Advance" onPress={() => progress.set((progress() + 1) % 4)} />
+      </Sample>
       <Sample title="ReasoningTrail">
-        <UI.ReasoningTrail label="Activity" steps={agents.map(a => ({ ...a, title: a.label }))} />
+        <UI.ReasoningTrail label="Activity" steps={agents.map(a => ({ ...a, title: a.label }))}
+          labels={{plan: "Plan", notes: "Notes", sources: "Sources", edits: "Edits"}} sources={sources}
+          notes={[{id: "change", label: "Limit preview to one page"}]} edits={[{id: "file", label: "src/preview.ts"}]} />
       </Sample>
       <Sample title="WebSearch">
-        <UI.WebSearch queries={[{ id: "query", label: "NSH state", results: sources }]} answer="Use a signal." />
+        <UI.WebSearch title="Search history" sources={sources} sourceLabel="Read"
+          queries={[{ id: "query", label: "NSH state", results: sources, status: done, detail: "Read one page" },
+            {id: "retry", label: "State API v2", results: []}]} empty="No results" answer="Use a signal [1]." />
       </Sample>
       <Sample title="TerminalStream">
-        <UI.TerminalStream cwd="~/app" moreLabel="More" tail={2}
-          entries={[{ id: "1", command: "nsh test", status: done, lines: ["Bundled", "Running", "All passed"] }]} />
+        <UI.TerminalStream cwd="~/app" moreLabel="More" lessLabel="Less" tail={2}
+          entries={[{ id: "hint", kind: "note", label: "Checking the gallery" },
+            {id: "file", kind: "edit", label: "App.tsx", detail: "One edit"},
+            { id: "1", command: "nsh test", status: done, lines: ["Bundled", "Running", {text: "All passed", tone: "ok"}] }]} />
       </Sample>
     </View>
   );

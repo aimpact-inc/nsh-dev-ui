@@ -3,7 +3,7 @@ import { signal, View } from "nsh";
 import { Chip, type Action } from "./parts.tsx";
 import { CitationHoverCard, SourceStack, type SourceList } from "./sources.tsx";
 import { AnswerActionBar, type ResponseActions } from "./conversation.tsx";
-import { Thinking } from "./runs.tsx";
+import { Thinking } from "./thinking.tsx";
 import { DiffView, TextView } from "nsh/base";
 
 export function FileChange(props: { path: string; added: number; removed: number }) {

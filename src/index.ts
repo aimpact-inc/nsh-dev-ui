@@ -13,3 +13,6 @@ export * from "./data.tsx";
 export * from "./collaboration.tsx";
 export { Text as DevText, devFonts, loadDevFonts } from "./typography.tsx";
 export * from "./icons.tsx";
+export * from "./thinking.tsx";
+export * from "./trace.tsx";
+export * from "./output.tsx";
