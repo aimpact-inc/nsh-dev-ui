@@ -1,4 +1,5 @@
 import { ControlsSamples } from "./extended/Controls.tsx";
+import { PickersSamples } from "./extended/Pickers.tsx";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
 import { Input } from "../../src/typography.tsx";
@@ -362,6 +363,7 @@ export function Library() {
             <If when={group().id === "Tools"}><Tools /></If>
             <If when={group().id === "Runs"}><Runs /></If>
             <If when={group().id === "Controls"}><ControlsSamples /></If>
+            <If when={group().id === "Pickers"}><PickersSamples /></If>
           </SampleFilter.Provider>
         </View>
       </Scroll>
