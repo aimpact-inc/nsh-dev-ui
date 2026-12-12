@@ -3,24 +3,7 @@ import { expect, test, open } from "nsh/test";
 import * as Dev from "dev-ui";
 import { coreGroups, extendedGroups, inventory, groups } from "./inventory.ts";
 import * as Templates from "dev-ui/templates";
-
-// bydesignme/designme-dev 4af23ba, packages/react/src/index.ts, components/ only.
-const components = [
-  "LiveAnswer", "Composer", "AnswerActionBar", "ResponseVersions",
-  "ModelPicker", "AttachmentTray", "FeedbackSheet", "Thinking",
-  "ReasoningTrail", "ParallelAgents", "DelegationTree", "ApprovalQueue",
-  "TraceView", "WebSearch", "AgentRunTimeline", "ContextMeter",
-  "RunCost", "ToastStack", "Toast", "StatusPill",
-  "StepLoader", "ThinkingStates", "PlanReview", "PermissionGate",
-  "DecisionPrompt", "ActionCards", "InlineTextDiff", "TerminalStream",
-  "CitationHoverCard", "SourceStack", "ToolRail", "ZoomBar",
-  "RunDrawer", "CommandPalette", "TeamMemory", "ToolConnections",
-  "KnowledgeSources", "RecurringJobs", "FileExplorer", "LineChart",
-  "HealthScore", "StatCards", "DatePicker", "SegmentedControl",
-  "EventCalendar", "MeetingCard", "Tooltip", "SearchInput",
-  "Form", "Banner", "Comments", "Notifications",
-  "ProfileMenu", "ContextMenu", "SetLimit",
-] as const satisfies readonly (keyof typeof Dev)[];
+import { publicComponents as components, unlistedComponents } from "./upstream.ts";
 
 test("expose the 55 DesignMe components and both NSH templates", () => {
   expect(coreGroups.flatMap(g => [...g.items]).sort()).toEqual([...components].sort());
@@ -53,8 +36,26 @@ test("search the entire library and focus a single component", async () => {
 });
 
 test("export every unlisted sample only once in the combined inventory", () => {
-  expect(new Set(inventory.map(c => c.name)).size).toBe(inventory.length);
+  expect(extendedGroups.flatMap(g => [...g.items]).sort()).toEqual([...unlistedComponents].sort());
+  expect(unlistedComponents.length).toBe(56);
+  expect(new Set(inventory.map(c => c.name)).size).toBe(111);
   for (const group of extendedGroups) {
     for (const name of group.items) expect(typeof Extended[name]).toBe("function");
   }
 });
+
+for (const group of groups) {
+  test("open every " + group.id + " sample alone on a phone", async () => {
+    const app = await open("./App.tsx", {width: 390, height: 844});
+    await app.press("id:library");
+    let previous = "";
+    for (const name of group.items) {
+      await app.type("id:find-component", name);
+      await app.press("id:pick-" + name);
+      const bounds = app.layout("id:sample-" + name);
+      expect(!!bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390 && bounds.height > 58).toBe(true);
+      if (previous) expect(app.shows("id:sample-" + previous)).toBe(false);
+      previous = name;
+    }
+  });
+}

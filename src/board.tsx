@@ -179,15 +179,20 @@ function Board(props: BoardProps<Item> & Drawing) {
   // Derived host keys can read the positions and be recomputed after a
   // drag. Reframe only when the key itself changes.
   const fitKey = computed(() => props.fitKey);
-  effect(() => {
-    const saved = fitKey();
+  function applyKey(saved: BoardProps<Item>["fitKey"]) {
     if (saved && typeof saved !== "string" && [saved.x, saved.y, saved.zoom].every(Number.isFinite)) {
-      camera.set({ x: saved.x, y: saved.y, zoom: Math.max(untracked(minZoom), Math.min(2, saved.zoom)) });
-    } else untracked(fit);
+      const zoom = Math.max(minZoom(), Math.min(2, saved.zoom));
+      const v = camera();
+      if (saved.x !== v.x || saved.y !== v.y || zoom !== v.zoom) camera.set({ x: saved.x, y: saved.y, zoom });
+    } else fit();
+  }
+  effect(() => {
+    const key = fitKey();
+    untracked(() => { if (size().width) applyKey(key); });
   });
   effect(() => {
     const viewport = camera();
-    untracked(() => props.onViewportChange?.(viewport));
+    untracked(() => { if (size().width) props.onViewportChange?.(viewport); });
   });
   function zoomBy(factor: number, anchor = { x: size().width / 2, y: size().height / 2 }) {
     const old = camera();
@@ -220,8 +225,10 @@ function Board(props: BoardProps<Item> & Drawing) {
       onLayout={({ bounds }) => {
         if (!bounds.size.width || !bounds.size.height) return;
         if (bounds.size.width === size().width && bounds.size.height === size().height) return;
+        const first = !size().width;
         size.set(bounds.size);
-        fit();
+        if (first) applyKey(fitKey());
+        else fit();
       }}
       onWheel={e => zoomBy(Math.exp(-e.delta.y * (e.deltaMode === "lines" ? 0.12 : 0.003)), e.position)}
       onPinch={e => zoomBy(1 + e.delta, e.position)}>

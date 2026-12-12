@@ -35,3 +35,15 @@ test("switch style and appearance without remounting the graph or losing the sel
     await app.press("id:theme");
   }
 });
+
+test("keep the status action and progress bar inside the phone card", async () => {
+  const app = await open("./App.tsx", {width: 390, height: 844});
+  await app.press("id:library");
+  await app.type("id:find-component", "StatusPill");
+  await app.press("id:pick-StatusPill");
+  const card = app.layout("id:sample-StatusPill")!;
+  const button = app.layout("label:Open review")!;
+  expect(button.x + button.width <= card.x + card.width - 20).toBe(true);
+  await app.press("Open review");
+  expect(app.shows("text:Review App.tsx")).toBe(true);
+});

@@ -41,7 +41,7 @@ export function StatusPill(props: Status & {
 }) {
   const state = () => runStyles[props.state];
   return (
-    <View class={props.progress === undefined ? "shrink" : "gap-3 rounded-xl border border-border bg-card p-3"}>
+    <View class={props.progress === undefined ? "max-w-full shrink" : "max-w-full shrink gap-3 rounded-xl border border-border bg-card p-3"}>
       <View class="flex-row flex-wrap items-center gap-2">
         <View testID={props.testID} accessible accessibilityLabel={[props.label, props.meta].filter(Boolean).join(", ")}
           accessibilityState={{ busy: ["thinking", "reading", "working", "retrying"].includes(props.state) }}
