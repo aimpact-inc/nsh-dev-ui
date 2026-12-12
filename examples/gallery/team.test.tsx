@@ -94,12 +94,21 @@ test("dismiss the banner, show a keyboard hint and use the native context menu",
   expect(app.shows("text:summarize")).toBe(true);
 });
 
-test("use the phone long press menu with the same disabled item and nested action", async () => {
-  const app = await open("./App.tsx", {platform: "ios", width: 390, height: 844, clock: {}});
+test("open the narrow context menu and use the same disabled item and nested action", async () => {
+  const size = {width: 390, height: 844, clock: {}};
+  let touch = true;
+  const app = await open("./App.tsx", {...size, platform: "ios"}).catch(error => {
+    // A real desktop target cannot impersonate iOS. Exercise its compact context menu.
+    if (error.code !== "ERR_NSH_TEST_UNSUPPORTED") throw error;
+    touch = false;
+    return open("./App.tsx", size);
+  });
   await app.press("id:library");
   await app.type("id:find-component", "ContextMenu");
   await app.press("id:pick-ContextMenu");
-  await app.longPress("text:Right-click or hold for actions");
+  const target = "text:Right-click or hold for actions";
+  if (touch) await app.longPress(target);
+  else await app.rightClick(target);
   await app.clock!.runFor(750);
   expect(app.enabled("Archive")).toBe(false);
   await app.press("Ask agent");

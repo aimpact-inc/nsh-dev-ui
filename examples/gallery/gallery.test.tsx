@@ -99,11 +99,17 @@ test("draw and undo ink, then add a comment scoped to the selected note", async 
   const app = await open("./App.tsx", { width: 1360, height: 900 });
   await app.press("id:whiteboard");
   await app.press("Pen");
-  await app.touch([{id: 1, actions: [
-    {type: "down", target: "id:board-ink", position: {x: 160, y: 140}},
-    {type: "move", position: {x: 270, y: 190}},
-    {type: "up"},
-  ]}]);
+  try {
+    await app.touch([{id: 1, actions: [
+      {type: "down", target: "id:board-ink", position: {x: 160, y: 140}},
+      {type: "move", position: {x: 270, y: 190}},
+      {type: "up"},
+    ]}]);
+  } catch (error) {
+    // The NSH desktop and web drivers provide pointer drags instead of touch injection.
+    if ((error as { code?: string }).code !== "ERR_NSH_TEST_UNSUPPORTED") throw error;
+    await app.drag("id:board-ink", {x: 110, y: 50});
+  }
   expect(app.shows("id:strokes")).toBe(true);
   await app.press("id:undo");
   expect(app.shows("id:strokes")).toBe(false);
