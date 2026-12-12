@@ -67,7 +67,7 @@ export interface Step {
   detail?: string;
 }
 
-export function StepTimeline(props: { steps: readonly Step[]; label: string }) {
+export function StepTimeline(props: { steps: readonly Step[]; label: string; onStep?: (step: Step) => void }) {
   return (
     <View role="list" accessibilityLabel={props.label}>
       <Each of={props.steps} key={step => step.id}>
@@ -80,7 +80,8 @@ export function StepTimeline(props: { steps: readonly Step[]; label: string }) {
                 <View class="my-1 w-px flex-1 bg-border" />
               </If>
             </View>
-            <View class="flex-1 gap-1 pb-3" accessible
+            <View class="flex-1 gap-1 pb-3" accessible role={props.onStep ? "button" : undefined}
+              onPress={props.onStep ? () => props.onStep?.(step()) : undefined}
               accessibilityLabel={[step().title, step().status.label, step().detail].filter(Boolean).join(", ")}>
               <Text class="text-sm font-medium text-foreground">{step().title}</Text>
               <If when={step().detail}>{detail => <Text class="text-xs text-muted-foreground">{detail()}</Text>}</If>

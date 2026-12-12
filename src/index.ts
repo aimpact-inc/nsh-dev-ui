@@ -18,3 +18,6 @@ export * from "./trace.tsx";
 export * from "./output.tsx";
 export * from "./decisions.tsx";
 export * from "./notices.tsx";
+export * from "./explorer.tsx";
+export * from "./workspace.tsx";
+export * from "./jobs.tsx";

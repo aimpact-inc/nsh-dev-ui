@@ -46,15 +46,18 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, FeedbackSheet |
 | [Data](src/data.tsx) | LineChart, StatCards, HealthScore, SetLimit, DatePicker, EventCalendar, MeetingCard |
 | [Decisions](src/decisions.tsx) | DecisionPrompt, ActionCards, InlineTextDiff |
+| [Explorer](src/explorer.tsx) | CommandPalette, FileExplorer |
+| [Jobs](src/jobs.tsx) | RecurringJobs |
 | [Notices](src/notices.tsx) | Toast, ToastStack |
 | [Output](src/output.tsx) | WebSearch, TerminalStream |
 | [Review](src/review.tsx) | PermissionGate, PlanReview |
 | [Runs](src/runs.tsx) | ParallelAgents, DelegationTree, ApprovalQueue |
 | [Sources](src/sources.tsx) | CitationHoverCard, SourceStack |
 | [Thinking](src/thinking.tsx) | ThinkingStates, Thinking, ReasoningTrail, StepLoader |
-| [Tools](src/tools.tsx) | ToolRail, ZoomBar, RunDrawer, CommandPalette, TeamMemory, ToolConnections, KnowledgeSources, RecurringJobs, FileExplorer |
+| [Tools](src/tools.tsx) | ToolRail, ZoomBar, RunDrawer |
 | [Trace](src/trace.tsx) | AgentRunTimeline, TraceView |
 | [Usage](src/usage.tsx) | ContextMeter, RunCost |
+| [Workspace](src/workspace.tsx) | TeamMemory, ToolConnections, KnowledgeSources |
 
 Open Library and search by component name. Press Enter to isolate the first result, or select a group to see its examples together. Browse [Chat and Runs](examples/gallery/Library.tsx), [Tools](examples/gallery/Tools.tsx), [Data and Team](examples/gallery/Basics.tsx). The gallery simulates requests locally. Copy uses the clipboard only when explicitly pressed. Dictation and playback demonstrate the UI with local sample data. Supply host callbacks for jobs, billing, storage, collaboration and account actions.
 
