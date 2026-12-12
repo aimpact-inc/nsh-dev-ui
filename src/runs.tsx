@@ -1,23 +1,73 @@
-import { cleanup, reduceMotion, signal, Text, View } from "nsh";
+import { Text } from "./typography.tsx";
+import { Icon } from "./icons.tsx";
+import { Animated, Canvas, cleanup, createAnimatedValue, Easing, effect, reduceMotion, signal, token, View } from "nsh";
 import { Button } from "nsh/base";
 import { StatusPill, StepTimeline, type Status, type Step } from "./activity.tsx";
 import { SourceStack, type Citation } from "./conversation.tsx";
 import { Chip, Meter, Row, type Option } from "./parts.tsx";
 
-const frames = {
-  dots: ["·", "··", "···"], spinner: ["◐", "◓", "◑", "◒"], pulse: ["○", "◉", "●", "◉"],
-  bars: ["▂▅▇", "▅▇▂", "▇▂▅"], scan: ["▣□□", "□▣□", "□□▣", "□▣□"], stars: ["✧", "✦", "✴", "✦"],
-};
-export function ThinkingStates(p: { variant: keyof typeof frames; label: string }) {
-  const index = signal(0);
-  if (!reduceMotion()) {
-    const timer = setInterval(() => index.set(index() + 1), 240);
-    cleanup(() => clearInterval(timer));
-  }
+export type ThinkingVariant = "dots" | "spinner" | "pulse" | "bars" | "scan" | "stars";
+
+/** The native renderer animates the display list. No JS interval or symbol font. */
+export function ThinkingStates(p: { variant: ThinkingVariant; label: string }) {
+  const progress = createAnimatedValue(0);
+  effect(() => {
+    if (reduceMotion()) {
+      progress.set(0.35);
+      return;
+    }
+    progress.set(0);
+    const loop = Animated.loop(Animated.timing(progress, { toValue: 1, duration: 1200, easing: Easing.linear }));
+    loop.start();
+    cleanup(() => loop.stop());
+  });
+  const pulse = progress.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.65, 1, 0.65] });
   return (
     <View accessible accessibilityLabel={p.label} accessibilityState={{ busy: true }} class="flex-row items-center gap-2">
-      <Text class="w-10 text-center text-primary">{frames[p.variant][reduceMotion() ? 0 : index() % frames[p.variant].length]}</Text>
-      <Text class="flex-1 text-sm text-muted-foreground">{p.label}</Text>
+      <If when={p.variant === "stars"} else={
+        <Canvas class="h-6 w-7" draw={cx => {
+          cx.fillStyle = cx.strokeStyle = token("primary");
+          cx.lineCap = "round";
+          cx.lineWidth = 2;
+          const tau = 2 * Math.PI;
+          if (p.variant === "spinner") {
+            cx.beginPath();
+            cx.arc(14, 12, 8, progress.mul(tau), progress.mul(tau).add(4.7));
+            cx.stroke();
+          } else if (p.variant === "scan" || p.variant === "pulse") {
+            cx.beginPath();
+            cx.arc(14, 12, 3, 0, tau);
+            cx.fill();
+            cx.globalAlpha = p.variant === "pulse" ? pulse : progress.mul(-1).add(1);
+            cx.beginPath();
+            cx.arc(14, 12, p.variant === "pulse" ? pulse.mul(9) : progress.mul(6).add(4), 0, tau);
+            cx.stroke();
+          } else {
+            for (let i = 0; i < 3; i++) {
+              const shift = i * 0.16;
+              const level = progress.interpolate({ inputRange: [shift, shift + 0.24, shift + 0.48], outputRange: [0.35, 1, 0.35], extrapolate: "clamp" });
+              cx.globalAlpha = level;
+              const x = 6 + 8 * i;
+              if (p.variant === "bars") {
+                cx.lineWidth = 3;
+                cx.beginPath();
+                cx.moveTo(x, level.mul(-8).add(12));
+                cx.lineTo(x, level.mul(8).add(12));
+                cx.stroke();
+              } else {
+                cx.beginPath();
+                cx.arc(x, 12, 2.6, 0, tau);
+                cx.fill();
+              }
+            }
+          }
+        }} />
+      }>
+        <View class="h-6 w-7 items-center justify-center" style={{ transform: [{ scale: pulse }] }}>
+          <Icon name="sparkles" size={21} class="text-primary" />
+        </View>
+      </If>
+      <Text class="flex-1 text-sm font-medium text-muted-foreground">{p.label}</Text>
     </View>
   );
 }
@@ -29,7 +79,10 @@ export function Thinking(p: { label: string; active: boolean; summary: string })
   return (
     <View class="gap-2">
       <Button expanded={open()} accessibilityLabel={p.label} onPress={() => expanded.set(!open())} class="min-h-10 justify-center">
-        <If when={p.active} else={<Text class="text-sm text-muted-foreground">{p.label} {open() ? "⌄" : "›"}</Text>}>
+        <If when={p.active} else={<View class="flex-row items-center gap-2">
+          <Icon name={open() ? "chevron-down" : "chevron-right"} class="text-muted-foreground" />
+          <Text class="text-sm text-muted-foreground">{p.label}</Text>
+        </View>}>
           <ThinkingStates variant="spinner" label={p.label} />
         </If>
       </Button>
@@ -47,11 +100,11 @@ export function ReasoningTrail(p: { label: string; steps: readonly Step[]; sourc
   );
 }
 
-export function StepLoader(p: { steps: readonly string[]; current: number; variant?: keyof typeof frames; done: string }) {
+export function StepLoader(p: { steps: readonly string[]; current: number; variant?: ThinkingVariant; done: string }) {
   const index = () => Math.max(0, Math.min(p.steps.length, p.current));
   return (
     <View class="gap-2">
-      <If when={index() < p.steps.length} else={<Text class="text-sm text-success">✓ {p.done}</Text>}>
+      <If when={index() < p.steps.length} else={<Row title={p.done} icon="circle-check" iconClass="text-success" />}>
         <ThinkingStates label={p.steps[index()] ?? ""} variant={p.variant ?? "scan"} />
       </If>
       <Meter label={p.steps[index()] ?? p.done} value={p.steps.length ? index() * 100 / p.steps.length : 100} />
@@ -72,7 +125,10 @@ export function ParallelAgents(p: { agents: readonly AgentLane[]; onInspect: (id
         {a => <Button class="gap-2 rounded-lg border border-border p-3" onPress={() => p.onInspect(a().id)}>
           <Row title={a().label} detail={a().detail}><StatusPill {...a().status} /></Row>
           <Meter label={a().label} value={a().percent} />
-          <If when={a().handoff}>{to => <Text class="text-xs text-primary">→ {to()}</Text>}</If>
+          <If when={a().handoff}>{to => <View class="flex-row items-center gap-1">
+            <Icon name="arrow-right" size={14} class="text-primary" />
+            <Text class="text-xs text-primary">{to()}</Text>
+          </View>}</If>
         </Button>}
       </Each>
     </View>
@@ -93,7 +149,7 @@ export function DelegationTree(p: { root: Delegate; format: (cost: number) => st
     <View class="gap-1">
       <Button disabled={!p.root.children?.length} expanded={p.root.children?.length ? open() : null}
         onPress={() => open.set(!open())}>
-        <Row title={(p.root.children?.length ? open() ? "⌄ " : "› " : "· ") + p.root.label} detail={p.root.detail}>
+        <Row icon={p.root.children?.length ? open() ? "chevron-down" : "chevron-right" : "bot"} title={p.root.label} detail={p.root.detail}>
           <Text class="text-sm tabular-nums text-foreground">{p.format(total(p.root))}</Text>
         </Row>
       </Button>
@@ -137,7 +193,7 @@ function Lane(p: { span: Span; max: number; time: number; inspect?: (id: string)
   const elapsed = () => Math.max(0, Math.min(s().duration, p.time - s().start));
   return (
     <Button class="gap-1 py-1" disabled={!p.inspect} onPress={() => p.inspect?.(s().id)}>
-      <Row title={(s().failed ? "! " : s().retry ? "↻ " : "") + s().label} detail={s().detail}>
+      <Row icon={s().failed ? "circle-alert" : s().retry ? "rotate-ccw" : s().icon} title={s().label} detail={s().detail}>
         <Text class="text-xs tabular-nums text-muted-foreground">
           {s().tokens === undefined ? "" : s().tokens + " tok · "}{elapsed().toFixed(2)} s
         </Text>

@@ -12,6 +12,10 @@
   },
   "theme": {
     "cssVars": {
+      "theme": {
+        "font-sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+        "font-mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"
+      },
       "light": {
         "background": "#f5f6fa",
         "foreground": "#1b2031",

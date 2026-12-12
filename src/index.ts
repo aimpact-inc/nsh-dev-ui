@@ -9,3 +9,5 @@ export * from "./runs.tsx";
 export * from "./tools.tsx";
 export * from "./data.tsx";
 export * from "./collaboration.tsx";
+export { Text as DevText, devFonts, loadDevFonts } from "./typography.tsx";
+export * from "./icons.tsx";

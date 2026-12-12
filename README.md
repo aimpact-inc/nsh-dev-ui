@@ -23,6 +23,16 @@ Choose a workflow step to inspect its result. Rename it or insert another step. 
 
 Drag a card to move it or drag the background to pan. The wheel and the plus and minus buttons zoom. Fit returns to the whole graph. On the whiteboard, select a note and use Connect, then select its target. Enter text to add or replace a note. The tool rail supports pen, eraser, shapes and plain text. Comments belong to the selected note. Follow Ada tracks a simulated cursor. Undo and redo keep up to 50 edits in this session.
 
+## Typography and symbols
+
+Components use bundled Inter for Latin text and JetBrains Mono for code. Chinese text uses local PingFang, Microsoft YaHei or Noto Sans CJK. To match adjacent UI, import `DevText`, use `devFonts.sans` or `devFonts.mono` in a native style, or copy the gallery’s font tokens into your app. Rendering a component registers both faces once. Hosts can also await `loadDevFonts()` before showing text. The library does not change the app theme.
+
+Use `<Icon name="workflow" size={18} class="text-primary" />` for a Lucide vector. The `IconName` union lists available names. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
+
+![Chinese, Latin and code samples](docs/type.png)
+
+NSH 0.9 requires static font and image imports inside the consuming app. The package embeds the two WOFF2 files and a selection of Lucide shapes in TypeScript for both path and Git installs. No network or npm step is needed in the app. Maintainers regenerate the files from pinned packages with `cd tools && npm ci --ignore-scripts && npm run generate`. The [fonts](src/generated/LICENSE-Inter.txt) and [code font](src/generated/LICENSE-JetBrainsMono.txt) use the SIL Open Font License. The [Lucide notice](src/generated/LICENSE-Lucide.txt) includes the ISC and MIT terms.
+
 ## Component inventory
 
 The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream list. The NSH APIs use signals, host actions, native controls and app light/dark tokens. They have their own props and styling. The React hooks, HTML/CSS themes and web animation assets stay upstream.

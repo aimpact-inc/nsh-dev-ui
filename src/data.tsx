@@ -1,4 +1,6 @@
-import { Canvas, colorScheme, signal, Text, View } from "nsh";
+import { Icon } from "./icons.tsx";
+import { Text } from "./typography.tsx";
+import { Canvas, colorScheme, signal, View } from "nsh";
 import { DatePicker as CalendarPicker, Slider, type DateRangePreset } from "nsh/base";
 import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
 
@@ -139,7 +141,8 @@ export function SetLimit(p: {
   return (
     <View class="gap-2">
       <Row title={p.label} detail={p.format(p.spent) + " / " + p.format(p.limit)}>
-        <Text class={p.forecast > p.limit ? "text-sm text-warning" : "text-sm text-muted-foreground"}>↗ {p.format(p.forecast)}</Text>
+        <Icon name="arrow-up-right" class={p.forecast > p.limit ? "text-warning" : "text-muted-foreground"} />
+        <Text class={p.forecast > p.limit ? "text-sm text-warning" : "text-sm text-muted-foreground"}>{p.format(p.forecast)}</Text>
       </Row>
       <Slider accessibilityLabel={p.label} min={0} max={p.max} step={p.step ?? 1} value={p.limit}
         class="h-10 justify-center" trackClass="h-2 rounded-full bg-muted" indicatorClass="rounded-full bg-primary"

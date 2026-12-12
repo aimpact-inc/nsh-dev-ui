@@ -1,5 +1,6 @@
-import { signal, Text, View, type JSX } from "nsh";
-import { ContextMenu as NativeMenu, Input, Tab, Tabs, Tooltip as NativeTooltip, type MenuButtonItem } from "nsh/base";
+import { Text, Input } from "./typography.tsx";
+import { signal, View, type JSX } from "nsh";
+import { ContextMenu as NativeMenu, Tab, Tabs, Tooltip as NativeTooltip, type MenuButtonItem } from "nsh/base";
 import { Actions, Chip, Row, type Action, type Option } from "./parts.tsx";
 
 export function SegmentedControl(p: { options: readonly Option[]; value: string; label: string; onChange: (id: string) => void }) {
@@ -43,7 +44,7 @@ export function SearchInput(p: {
       <Actions actions={p.scopes ?? []} />
       <If when={!p.query}>
         <Each of={p.recent ?? []} key={q => q}>
-          {q => <Chip label={q()} onPress={() => { p.onChange(q()); p.onSearch(q()); }} />}
+          {q => <Chip icon="history" label={q()} onPress={() => { p.onChange(q()); p.onSearch(q()); }} />}
         </Each>
       </If>
       <If when={p.answer}>{answer => <Text class="text-sm text-foreground">{answer()}</Text>}</If>
@@ -125,7 +126,7 @@ export function Comments(p: {
           {name => <Chip label={"@" + name()} onPress={() => draft.set(draft().slice(0, draft().lastIndexOf("@")) + "@" + name() + " ")} />}
         </Each>
       </If>
-      <Chip label={p.sendLabel} disabled={!draft().trim()} onPress={send} />
+      <Chip icon="send" label={p.sendLabel} disabled={!draft().trim()} onPress={send} />
     </View>
   );
 }
@@ -140,10 +141,10 @@ export function Notifications(p: {
     <View class="gap-2">
       <View class="flex-row flex-wrap gap-2">
         <Chip label={p.unreadLabel + " · " + pending().length} active={unread()} onPress={() => unread.set(!unread())} />
-        <Chip label={p.markLabel} disabled={!pending().length} onPress={p.onMarkAll} />
+        <Chip icon="check-check" label={p.markLabel} disabled={!pending().length} onPress={p.onMarkAll} />
       </View>
       <Each of={unread() ? pending() : p.items} key={n => n.id}>
-        {n => <Chip label={(n().read ? "" : "● ") + n().label} detail={n().detail} onPress={() => p.onOpen(n().id)} />}
+        {n => <Chip icon={n().read ? "check-check" : "circle-dot"} label={n().label} detail={n().detail} onPress={() => p.onOpen(n().id)} />}
       </Each>
     </View>
   );
@@ -155,7 +156,7 @@ export function ProfileMenu(p: {
   const open = signal(false);
   return (
     <View class="gap-2">
-      <Chip label={p.name} detail={p.workspaces.find(w => w.id === p.workspace)?.label} expanded={open()} onPress={() => open.set(!open())} />
+      <Chip icon="user-round" label={p.name} detail={p.workspaces.find(w => w.id === p.workspace)?.label} expanded={open()} onPress={() => open.set(!open())} />
       <If when={open()}>
         <Each of={p.workspaces} key={w => w.id}>
           {w => <Chip label={w().label} active={p.workspace === w().id} disabled={w().disabled}

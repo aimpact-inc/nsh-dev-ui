@@ -1,4 +1,5 @@
-import { signal, Text, View } from "nsh";
+import { DevText as Text } from "dev-ui";
+import { signal, View } from "nsh";
 import * as UI from "dev-ui";
 import { Chip, Row } from "../../src/parts.tsx";
 import { Sample } from "./Sample.tsx";

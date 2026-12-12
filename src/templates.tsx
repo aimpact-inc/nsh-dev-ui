@@ -1,5 +1,8 @@
-import { cleanup, effect, reduceMotion, Scroll, signal, Text, View, windowSize, type Point } from "nsh";
-import { Button, Input } from "nsh/base";
+import { Text, Input } from "./typography.tsx";
+import { cleanup, effect, reduceMotion, Scroll, signal, View, windowSize, type Point } from "nsh";
+import { Button } from "nsh/base";
+import { Icon, type IconName } from "./icons.tsx";
+import { IconButton } from "./parts.tsx";
 import {
   Comments, ToolRail, RunDrawer, type Comment, type Stroke, AgentAvatar, CodeBlock, ContextMeter, DiffViewer, FileChange, LiveAnswer, PermissionGate,
   PlanReview, RunCost, StatusPill, StepTimeline, ToolCall, Whiteboard, Workflow,
@@ -8,13 +11,13 @@ import {
 
 const labels = { fit: "Fit", zoomIn: "Zoom in", zoomOut: "Zoom out" };
 const steps: WorkflowNode[] = [
-  { id: "start", title: "Pull request", caption: "Opened · #128", state: "completed", x: 0, y: 115 },
-  { id: "scan", title: "Review changes", caption: "Ada · 3 files", state: "completed", x: 242, y: 115 },
-  { id: "check", title: "Run tests", caption: "32 passed", state: "completed", x: 484, y: 0 },
-  { id: "gate", title: "Approve patch", caption: "Needs review", state: "waiting", x: 484, y: 230 },
-  { id: "send", title: "Post review", caption: "Queued", state: "queued", x: 726, y: 115 },
+  { id: "start", icon: "git-pull-request", title: "Pull request", caption: "Opened · #128", state: "completed", x: 0, y: 115 },
+  { id: "scan", icon: "file-diff", title: "Review changes", caption: "Ada · 3 files", state: "completed", x: 242, y: 115 },
+  { id: "check", icon: "flask-conical", title: "Run tests", caption: "32 passed", state: "completed", x: 484, y: 0 },
+  { id: "gate", icon: "shield-check", title: "Approve patch", caption: "Needs review", state: "waiting", x: 484, y: 230 },
+  { id: "send", icon: "send", title: "Post review", caption: "Queued", state: "queued", x: 726, y: 115 },
 ];
-const links = [
+const links: Connection[] = [
   { from: "start", to: "scan" }, { from: "scan", to: "check" }, { from: "scan", to: "gate" },
   { from: "check", to: "send" }, { from: "gate", to: "send" },
 ];
@@ -31,18 +34,35 @@ const initial = {
 };
 type Sheet = typeof initial;
 
-function Action(p: { id: string; text: string; onPress: () => void; disabled?: boolean; active?: boolean }) {
+function Action(p: {
+  id: string; text: string; icon: IconName; onPress: () => void;
+  disabled?: boolean; active?: boolean; primary?: boolean; compact?: boolean;
+}) {
+  const color = () => p.primary ? "text-primary-foreground" : p.active ? "text-primary" : "text-foreground";
   return (
-    <Button testID={p.id} onPress={p.onPress} disabled={p.disabled} selected={p.active}
-      class={`min-h-11 justify-center rounded-lg px-3 hover:bg-muted focus-visible:ring-2 disabled:opacity-40 ${p.active ? "bg-muted" : ""}`}>
-      <Text class={p.active ? "text-sm font-semibold text-primary" : "text-sm font-medium text-muted-foreground"}>{p.text}</Text>
-    </Button>
+    <If when={p.compact} else={
+      <Button testID={p.id} onPress={p.onPress} disabled={p.disabled} selected={p.active}
+        accessibilityLabel={p.text}
+        class={`min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 focus-visible:ring-2 disabled:opacity-40 ${p.primary ? "bg-primary hover:opacity-90" : "hover:bg-muted selected:bg-primary/10"}`}>
+        <Icon name={p.icon} class={color()} />
+        <Text class={"text-sm font-medium " + color()}>{p.text}</Text>
+      </Button>
+    }>
+      <IconButton testID={p.id} icon={p.icon} label={p.text} disabled={p.disabled}
+        active={p.active} onPress={p.onPress} compact />
+    </If>
   );
 }
 
 export function WorkflowEditor() {
-  const nodes = signal(steps);
-  const edges = signal(links);
+  // The initial layout fits a phone without shrinking labels to a few pixels.
+  // Resizing later preserves the positions the user has edited.
+  const compact = windowSize().width < 700;
+  const stacked = [
+    { x: 0, y: 0 }, { x: 196, y: 0 }, { x: 0, y: 100 }, { x: 196, y: 100 }, { x: 98, y: 200 },
+  ];
+  const nodes = signal<WorkflowNode[]>(compact ? steps.map((s, i) => ({ ...s, ...stacked[i]!, compact })) : steps);
+  const edges = signal<Connection[]>(compact ? links.map(e => ({ ...e, axis: e.from === "start" ? "horizontal" : "vertical" })) : links);
   const versions = signal<{ nodes: WorkflowNode[]; edges: Connection[] }[]>([]);
   const title = signal("");
   const run = signal(128);
@@ -108,18 +128,19 @@ export function WorkflowEditor() {
   return (
     <View class={windowSize().width >= 900 ? "flex-1 flex-row" : "flex-1"}>
       <View class="flex-1">
-        <View class="flex-row flex-wrap items-center gap-1 border-b border-border bg-card px-2">
-          <Action id="edit-flow" text="Edit step" active={editing()} onPress={() => editing.set(!editing())} />
-          <Action id="version" text={"Restore v" + versions().length} disabled={!versions().length} onPress={restoreVersion} />
-          <Action id="run-log" text="Run log" active={showLog()} onPress={() => showLog.set(!showLog())} />
-          <Action id="restart" text="Replay" onPress={restart} />
+        <View class="flex-row flex-wrap items-center gap-1 border-b border-border bg-card px-4 py-2">
+          <Action id="edit-flow" icon="square-pen" compact={windowSize().width < 660} text="Edit step" active={editing()} onPress={() => editing.set(!editing())} />
+          <Action id="version" icon="history" compact={windowSize().width < 660} text={"Restore v" + versions().length} disabled={!versions().length} onPress={restoreVersion} />
+          <Action id="run-log" icon="list" compact={windowSize().width < 660} text="Run log" active={showLog()} onPress={() => showLog.set(!showLog())} />
+          <View class="flex-1" />
+          <Action id="restart" icon="play" primary text="Replay" onPress={restart} />
         </View>
         <If when={editing()}>
           <View class="flex-row flex-wrap items-center gap-2 bg-card p-2">
             <Input testID="step-title" placeholder="Step name" value={title()} onChange={e => title.set(e.value)}
               class="h-11 min-w-28 flex-1 rounded-lg bg-muted px-3 text-sm text-foreground" />
-            <Action id="rename" text="Rename" disabled={!title().trim()} onPress={() => editStep(false)} />
-            <Action id="insert" text="Insert after" disabled={!title().trim()} onPress={() => editStep(true)} />
+            <Action id="rename" icon="pencil" text="Rename" disabled={!title().trim()} onPress={() => editStep(false)} />
+            <Action id="insert" icon="plus" primary text="Insert after" disabled={!title().trim()} onPress={() => editStep(true)} />
           </View>
         </If>
         <Workflow testID="flow" labels={labels} nodes={nodes()} edges={edges()} selected={selected()} fitKey={String(nodes().length)}
@@ -137,10 +158,10 @@ export function WorkflowEditor() {
       <Scroll class={windowSize().width >= 900 ? "w-96 border-l border-border bg-card" : "flex-1 border-t border-border bg-card"}>
         <View class="gap-5 p-5">
           <View class="flex-row items-center gap-3">
-            <AgentAvatar initials="A" name="Ada" />
+            <AgentAvatar initials="A" name="Ada" icon="bot" />
             <View class="flex-1 gap-1">
-              <Text class="text-xs text-muted-foreground">Ada   /   Run {run()}</Text>
-              <Text testID="inspector" class="text-lg font-semibold text-foreground">{current().title}</Text>
+              <Text class="text-xs font-medium text-muted-foreground">Ada   /   Run {run()}</Text>
+              <Text testID="inspector" class="text-lg font-semibold leading-6 text-foreground" style={{ letterSpacing: -0.4 }}>{current().title}</Text>
             </View>
             <StatusPill label={current().caption} state={current().state} />
           </View>
@@ -171,7 +192,10 @@ export function WorkflowEditor() {
               outcome() === "approved" ? "Posted the review on #128." : "Review cancelled."}</Text>
           </If>
           <View class="gap-3 border-t border-border pt-4">
-            <Text class="text-sm font-semibold text-foreground">Run history</Text>
+            <View class="flex-row items-center gap-2">
+              <Icon name="history" class="text-muted-foreground" size={17} />
+              <Text class="text-sm font-semibold text-foreground">Run history</Text>
+            </View>
             <StepTimeline label="Run history" steps={nodes().map(n => ({
               id: n.id, title: n.title, status: { state: n.state, label: n.caption }, detail: n.caption,
             }))} />
@@ -185,7 +209,11 @@ export function WorkflowEditor() {
 }
 
 export function WhiteboardTemplate() {
-  const sheet = signal(initial);
+  const compact = windowSize().width < 660;
+  const sheet = signal<Sheet>(compact ? {
+    ...initial,
+    nodes: initial.nodes.map((n, i) => ({ ...n, x: i % 2 * 190, y: Math.floor(i / 2) * 185 })),
+  } : initial);
   const undo = signal<Sheet[]>([]);
   const redo = signal<Sheet[]>([]);
   const selected = signal("one");
@@ -193,22 +221,23 @@ export function WhiteboardTemplate() {
   const connecting = signal(false);
   const tool = signal("select");
   const follow = signal(false);
-  const cursors = signal([{ id: "ada", name: "Ada", x: 416, y: 44 }]);
+  const anchor = compact ? { x: 168, y: 143 } : { x: 416, y: 44 };
+  const cursors = signal([{ id: "ada", name: "Ada", ...anchor }]);
   effect(() => {
     if (!follow() || reduceMotion()) return;
     let tick = 0;
     const timer = setInterval(() => {
       tick += 0.045;
-      cursors.set([{ id: "ada", name: "Ada", x: 416 + 78 * Math.sin(tick), y: 12 + 32 * Math.cos(tick) }]);
+      cursors.set([{ id: "ada", name: "Ada", x: anchor.x + 78 * Math.sin(tick), y: anchor.y - 32 + 32 * Math.cos(tick) }]);
     }, 60);
     cleanup(() => clearInterval(timer));
   });
   const thread = signal(false);
   const tools = [
-    { id: "select", label: "Select", icon: "↖" }, { id: "pen", label: "Pen", icon: "✎" },
-    { id: "eraser", label: "Eraser", icon: "◩" }, { id: "shape", label: "Change shape", icon: "○" },
-    { id: "text", label: "Plain text", icon: "T" },
-  ];
+    { id: "select", label: "Select", icon: "mouse-pointer-2" }, { id: "pen", label: "Pen", icon: "pen-line" },
+    { id: "eraser", label: "Eraser", icon: "eraser" }, { id: "shape", label: "Change shape", icon: "shapes" },
+    { id: "text", label: "Plain text", icon: "type" },
+  ] as const;
   function chooseTool(id: string) {
     connecting.set(false);
     tool.set(id === "text" || id === "shape" ? "select" : id);
@@ -294,17 +323,17 @@ export function WhiteboardTemplate() {
       <View class="flex-row flex-wrap items-center gap-1 border-b border-border bg-card px-3 py-2">
         <Input testID="note-text" class="min-h-11 w-44 rounded-lg bg-muted px-3 text-sm text-foreground" value={draft()}
           onChange={e => draft.set(e.value)} placeholder="Write a note…" />
-        <Action id="add" text="+ Note" disabled={!draft().trim()} onPress={() => save(true)} />
-        <Action id="edit" text="Replace" disabled={!draft().trim()} onPress={() => save(false)} />
-        <Action id="color" text="Color" onPress={recolor} />
-        <Action id="delete" text="Delete" disabled={sheet().nodes.length <= 1} onPress={removeSelected} />
-        <Action id="tidy" text="Tidy" onPress={tidy} />
-        <Action id="comments" text={"Comments · " + (sheet().comments[selected()]?.length ?? 0)}
+        <Action id="add" icon="plus" primary text="Note" disabled={!draft().trim()} onPress={() => save(true)} />
+        <Action id="edit" icon="replace" compact text="Replace" disabled={!draft().trim()} onPress={() => save(false)} />
+        <Action id="color" icon="palette" compact text="Color" onPress={recolor} />
+        <Action id="delete" icon="trash-2" compact text="Delete" disabled={sheet().nodes.length <= 1} onPress={removeSelected} />
+        <Action id="tidy" icon="wand-sparkles" compact={windowSize().width < 1050} text="Tidy" onPress={tidy} />
+        <Action id="comments" icon="message-circle" compact={windowSize().width < 1050} text={"Comments · " + (sheet().comments[selected()]?.length ?? 0)}
           active={thread()} onPress={() => thread.set(!thread())} />
-        <Action id="follow" text={follow() ? "Following Ada" : "Follow Ada"} active={follow()} onPress={() => follow.set(!follow())} />
-        <Action id="connect" text={connecting() ? "Pick target…" : "Connect"} active={connecting()} onPress={() => { tool.set("select"); connecting.set(!connecting()); }} />
-        <Action id="undo" text="Undo" disabled={!undo().length} onPress={() => restore(true)} />
-        <Action id="redo" text="Redo" disabled={!redo().length} onPress={() => restore(false)} />
+        <Action id="follow" icon="user-round" compact={windowSize().width < 1050} text={follow() ? "Following Ada" : "Follow Ada"} active={follow()} onPress={() => follow.set(!follow())} />
+        <Action id="connect" icon="link-2" compact={windowSize().width < 1050} text={connecting() ? "Pick target…" : "Connect"} active={connecting()} onPress={() => { tool.set("select"); connecting.set(!connecting()); }} />
+        <Action id="undo" icon="undo-2" compact text="Undo" disabled={!undo().length} onPress={() => restore(true)} />
+        <Action id="redo" icon="redo-2" compact text="Redo" disabled={!redo().length} onPress={() => restore(false)} />
       </View>
       <View class={windowSize().width >= 800 ? "flex-1 flex-row" : "flex-1"}>
         <View class="flex-1">
@@ -314,8 +343,8 @@ export function WhiteboardTemplate() {
             cursors={cursors()} follow={follow() ? "ada" : undefined}
             onStroke={points => commit({ ...sheet(), strokes: [...sheet().strokes, {id: String(++next), points}] })}
             onErase={id => commit({ ...sheet(), strokes: sheet().strokes.filter(line => line.id !== id) })} />
-          <View class="absolute left-3 top-3">
-            <ToolRail tools={tools} selected={tool()} onSelect={chooseTool} />
+          <View class={windowSize().width >= 660 ? "absolute left-4 top-4" : "absolute left-2 top-2"}>
+            <ToolRail horizontal={windowSize().width < 660} tools={tools} selected={tool()} onSelect={chooseTool} />
           </View>
           <If when={sheet().strokes.length}>
             <Text testID="strokes" class="absolute bottom-4 left-4 text-xs text-muted-foreground">{sheet().strokes.length} strokes</Text>

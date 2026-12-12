@@ -1,6 +1,8 @@
-import { signal, Text, View, type JSX } from "nsh";
-import { Button, Input, Switch, Tooltip as Hint } from "nsh/base";
-import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
+import { Text, Input } from "./typography.tsx";
+import { signal, View, type JSX } from "nsh";
+import { Button, Switch } from "nsh/base";
+import type { IconName } from "./icons.tsx";
+import { Actions, Chip, IconButton, Meter, Row, type Action, type Option } from "./parts.tsx";
 import { StepTimeline, type Step } from "./activity.tsx";
 
 export function DecisionPrompt(p: {
@@ -84,7 +86,8 @@ export interface Notice extends Option {
 export function Toast(p: { notice: Notice; dismissLabel: string; onDismiss: (id: string) => void }) {
   return (
     <View accessibilityLiveRegion="polite" class="gap-2 rounded-lg border border-border bg-card p-3 shadow-sm">
-      <Row title={(p.notice.tone === "error" ? "! " : p.notice.tone === "success" ? "✓ " : "") + p.notice.label}
+      <Row title={p.notice.label} icon={p.notice.icon ?? (p.notice.tone === "error" ? "circle-alert" : p.notice.tone === "success" ? "circle-check" : "bell")}
+        iconClass={p.notice.tone === "error" ? "text-destructive" : p.notice.tone === "success" ? "text-success" : "text-primary"}
         detail={p.notice.detail}>
         <If when={p.notice.action}>{a => <Actions actions={[a()]} />}</If>
         <Chip label={p.dismissLabel} onPress={() => p.onDismiss(p.notice.id)} />
@@ -108,16 +111,17 @@ export function ToastStack(p: { notices: readonly Notice[]; expandLabel: string;
   );
 }
 
-export function ToolRail(p: { tools: readonly (Option & { icon: string; shortcut?: string })[]; selected: string; onSelect: (id: string) => void }) {
+export function ToolRail(p: {
+  tools: readonly (Option & { icon: IconName; shortcut?: string })[];
+  selected: string;
+  onSelect: (id: string) => void;
+  horizontal?: boolean;
+}) {
   return (
-    <View class="self-start gap-1 rounded-xl border border-border bg-card p-1 shadow-sm">
+    <View role="toolbar" class={(p.horizontal ? "flex-row " : "") + "self-start gap-1 rounded-xl border border-border bg-card p-1 shadow-sm"}>
       <Each of={p.tools} key={t => t.id}>
-        {t => <View tooltip={<Hint class="rounded-lg bg-foreground px-2 py-1"><Text class="text-xs text-background">{t().label} {t().shortcut}</Text></Hint>}>
-          <Button accessibilityLabel={t().label} disabled={t().disabled} selected={p.selected === t().id}
-            class="size-11 items-center justify-center rounded-lg hover:bg-muted selected:bg-primary" onPress={() => p.onSelect(t().id)}>
-            <Text class={p.selected === t().id ? "text-lg text-primary-foreground" : "text-lg text-foreground"}>{t().icon}</Text>
-          </Button>
-        </View>}
+        {t => <IconButton icon={t().icon} size={20} label={t().label} shortcut={t().shortcut}
+          disabled={t().disabled} active={p.selected === t().id} onPress={() => p.onSelect(t().id)} />}
       </Each>
     </View>
   );
@@ -131,18 +135,11 @@ export function ZoomBar(p: ZoomControls) {
   return (
     <View class="flex-row items-center rounded-xl border border-border bg-card shadow-sm">
       <If when={p.history?.length}><Actions actions={p.history ?? []} /></If>
-      <Button testID={p.testID && p.testID + "-out"} accessibilityLabel={p.labels.zoomOut}
-        class="size-11 items-center justify-center" onPress={() => p.onZoom(0.8)}>
-        <Text class="text-lg text-foreground">−</Text>
-      </Button>
-      <Text testID={p.testID && p.testID + "-zoom"} class="w-12 text-center text-xs tabular-nums text-foreground">{Math.round(p.zoom * 100)}%</Text>
-      <Button testID={p.testID && p.testID + "-in"} accessibilityLabel={p.labels.zoomIn}
-        class="size-11 items-center justify-center" onPress={() => p.onZoom(1.25)}>
-        <Text class="text-lg text-foreground">+</Text>
-      </Button>
-      <Button testID={p.testID && p.testID + "-fit"} class="h-11 justify-center border-l border-border px-3" onPress={p.onFit}>
-        <Text class="text-xs font-semibold text-foreground">{p.labels.fit}</Text>
-      </Button>
+      <IconButton testID={p.testID && p.testID + "-out"} icon="minus" label={p.labels.zoomOut} onPress={() => p.onZoom(0.8)} />
+      <Text testID={p.testID && p.testID + "-zoom"} class="w-12 text-center text-sm font-medium tabular-nums text-foreground">{Math.round(p.zoom * 100)}%</Text>
+      <IconButton testID={p.testID && p.testID + "-in"} icon="plus" label={p.labels.zoomIn} onPress={() => p.onZoom(1.25)} />
+      <View class="h-5 w-px bg-border" />
+      <IconButton testID={p.testID && p.testID + "-fit"} icon="maximize" label={p.labels.fit} onPress={p.onFit} />
     </View>
   );
 }
@@ -282,7 +279,7 @@ export function FileExplorer(p: { files: readonly ProjectFile[]; selected?: stri
               <Button class="min-h-10 justify-center rounded-lg px-2 hover:bg-muted selected:bg-muted"
                 selected={p.selected === f().id} disabled={f().disabled} expanded={f().children ? open() : null}
                 onPress={() => f().children ? open.set(!open()) : p.onOpen(f().id)}>
-                <Row title={(f().children ? open() ? "⌄ " : "› " : "") + f().label} detail={f().detail}>
+                <Row icon={f().children ? open() ? "folder-open" : "folder" : "file-code"} title={f().label} detail={f().detail}>
                   <Text class="font-mono text-xs text-primary">{f().change ?? ""}</Text>
                 </Row>
               </Button>

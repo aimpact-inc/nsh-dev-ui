@@ -1,19 +1,21 @@
-import { signal, Text, View, type JSX, type ViewProps } from "nsh";
-import { HoverCard, Input, Sheet } from "nsh/base";
-import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
+import { Text, Input } from "./typography.tsx";
+import { signal, View, type JSX, type ViewProps } from "nsh";
+import { HoverCard, Sheet } from "nsh/base";
+import { Actions, Chip, IconButton, Meter, Row, type Action, type Option } from "./parts.tsx";
 
 export function AnswerActionBar(p: { actions: readonly Action[] }) {
   return <Actions actions={p.actions} />;
 }
 
 export function ResponseVersions(p: {
+  previousLabel?: string; nextLabel?: string;
   index: number; count: number; onChange: (index: number) => void; regenerate: Action;
 }) {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Chip label="‹" disabled={p.index <= 0} onPress={() => p.onChange(p.index - 1)} />
+      <IconButton compact icon="chevron-left" label={p.previousLabel ?? "Previous response"} disabled={p.index <= 0} onPress={() => p.onChange(p.index - 1)} />
       <Text class="text-sm tabular-nums text-muted-foreground">{p.count ? p.index + 1 : 0} / {p.count}</Text>
-      <Chip label="›" disabled={p.index + 1 >= p.count} onPress={() => p.onChange(p.index + 1)} />
+      <IconButton compact icon="chevron-right" label={p.nextLabel ?? "Next response"} disabled={p.index + 1 >= p.count} onPress={() => p.onChange(p.index + 1)} />
       <Actions actions={[p.regenerate]} />
     </View>
   );
@@ -27,7 +29,7 @@ export function ModelPicker(p: {
     <View class="gap-3">
       <View class="flex-row flex-wrap gap-2">
         <Each of={p.models} key={m => m.id}>
-          {m => <Chip label={m().label} detail={m().detail} disabled={m().disabled}
+          {m => <Chip label={m().label} icon={m().icon} detail={m().detail} disabled={m().disabled}
             active={p.value === m().id} onPress={() => p.onChange(m().id)} />}
         </Each>
       </View>
@@ -84,7 +86,7 @@ export function Composer(p: {
         accessibilityLabel={p.placeholder} onChange={e => p.onChange(e.value)} />
       <View class="flex-row flex-wrap items-center justify-between gap-2">
         <Actions actions={p.tools ?? []} />
-        <Chip active label={p.running ? p.stopLabel : p.sendLabel} disabled={disabled()} onPress={submit} />
+        <Chip active icon={p.running ? "square" : "arrow-up"} label={p.running ? p.stopLabel : p.sendLabel} disabled={disabled()} onPress={submit} />
       </View>
     </View>
   );

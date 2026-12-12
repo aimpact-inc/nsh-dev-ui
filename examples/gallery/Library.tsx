@@ -26,8 +26,8 @@ function Conversation() {
   const files = signal<UI.Upload[]>([{ id: "file", label: "index.ts", percent: 82 }]);
   const index = signal(0);
   const count = signal(2);
-  const actions = ["Copy", "Regenerate", "Rate", "Listen"].map(label => ({
-    id: label, label, run() {
+  const actions = (["Copy", "Regenerate", "Rate", "Listen"] as const).map(label => ({
+    id: label, label, icon: ({ Copy: "copy", Regenerate: "refresh-cw", Rate: "thumbs-up", Listen: "volume-2" } as const)[label], run() {
       if (label === "Rate") feedback.set(true);
       if (label === "Regenerate") { index.set(count()); count.set(count() + 1); }
       status.set(label + " requested");

@@ -4,6 +4,10 @@
   "dependencies": { "dev-ui": { "path": "../.." } },
   "theme": {
     "cssVars": {
+      "theme": {
+        "font-sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+        "font-mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"
+      },
       "light": {
         "background": "#f5f6fa", "foreground": "#1b2031", "card": "#ffffff",
         "border": "#dfe2ec", "muted": "#f0f2f7", "muted-foreground": "#596176",

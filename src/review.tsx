@@ -1,6 +1,8 @@
-import { Text, View } from "nsh";
+import { Icon } from "./icons.tsx";
+import { Text, Input } from "./typography.tsx";
+import { View } from "nsh";
 import { Actions, Chip, type Action } from "./parts.tsx";
-import { Button, Input } from "nsh/base";
+import { Button } from "nsh/base";
 
 export interface PermissionGateProps {
   title: string;
@@ -24,12 +26,14 @@ export function PermissionGate(props: PermissionGateProps) {
       <View class="flex-row flex-wrap justify-end gap-2 pt-1">
         <Button testID={props.testID && props.testID + "-reject"} disabled={props.busy}
           onPress={() => { if (!props.busy) props.onReject(); }}
-          class="min-h-11 justify-center rounded-lg border border-border px-4 hover:bg-muted focus-visible:ring-2 disabled:opacity-50">
+          class="min-h-11 flex-row items-center justify-center gap-2 rounded-lg border border-border px-4 hover:bg-muted focus-visible:ring-2 disabled:opacity-50">
+          <Icon name="x" class="text-foreground" />
           <Text class="text-sm font-medium text-foreground">{props.rejectLabel}</Text>
         </Button>
         <Button testID={props.testID && props.testID + "-approve"} disabled={props.busy}
           onPress={() => { if (!props.busy) props.onApprove(); }}
-          class="min-h-11 justify-center rounded-lg bg-primary px-4 hover:opacity-90 focus-visible:ring-2 disabled:opacity-50">
+          class="min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-primary px-4 hover:opacity-90 focus-visible:ring-2 disabled:opacity-50">
+          <Icon name="check" class="text-primary-foreground" />
           <Text class="text-sm font-medium text-primary-foreground">{props.approveLabel}</Text>
         </Button>
       </View>
@@ -59,9 +63,8 @@ export function PlanReview(props: {
       <Each of={props.items} key={item => item.id}>
         {item => (
           <View class="flex-row items-center gap-2">
-            <Text class={item().done ? "text-sm text-success" : "text-sm text-muted-foreground"}>
-              {item().skipped ? "–" : item().done ? "✓" : "○"}
-            </Text>
+            <Icon name={item().skipped ? "minus" : item().done ? "circle-check" : "circle"}
+              class={item().done ? "text-success" : "text-muted-foreground"} />
             <If when={props.edit && !item().done} else={
               <Text class="flex-1 text-sm text-foreground">{item().title}</Text>
             }>

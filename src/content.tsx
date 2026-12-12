@@ -1,4 +1,5 @@
-import { Text, View } from "nsh";
+import { Text } from "./typography.tsx";
+import { View } from "nsh";
 import { Actions, type Action } from "./parts.tsx";
 import { SourceStack, type Citation } from "./conversation.tsx";
 import { DiffView, TextView } from "nsh/base";
@@ -48,7 +49,7 @@ export function LiveAnswer(props: {
       <TextView testID={props.testID} selectable markdown={props.markdown} links="report"
         options={{ streaming: props.streaming, html: false, images: false, links: false }}
         classes={{ root: "text-sm text-foreground", code: "font-mono text-xs bg-muted" }}
-        streamingCaret={props.streaming ? <Text class="text-primary">▍</Text> : null} />
+        streamingCaret={props.streaming ? <View class="h-4 w-0.5 bg-primary" /> : null} />
       <If when={props.references}>
         {refs => <SourceStack label={refs().label} sources={refs().sources} />}
       </If>

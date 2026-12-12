@@ -6,7 +6,7 @@ import { Sample } from "./Sample.tsx";
 export function Tools() {
   const message = signal("No action yet");
   const notify = (value: string) => message.set(value);
-  const tools = [{ id: "select", label: "Select", icon: "↖" }, { id: "note", label: "Sticky note", icon: "+" }];
+  const tools = [{ id: "select", label: "Select", icon: "mouse-pointer-2" }, { id: "note", label: "Sticky note", icon: "sticky-note" }] as const;
   const current = signal("select");
   const zoom = signal(1);
   const notices = signal<UI.Notice[]>([{id: "1", label: "Tests complete", tone: "success"}, {id: "2", label: "Building", progress: 42}]);

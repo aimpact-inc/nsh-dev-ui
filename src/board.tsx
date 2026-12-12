@@ -1,6 +1,8 @@
-import { effect, untracked, Canvas, colorScheme, createAnimatedValue, signal, Text, View, type Point, type GestureResponderEvent } from "nsh";
+import { Text } from "./typography.tsx";
+import { effect, untracked, Canvas, colorScheme, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
-import type { RunState } from "./activity.tsx";
+import { Icon, type IconName } from "./icons.tsx";
+import { runStyles, type RunState } from "./activity.tsx";
 
 export interface BoardNode extends Point {
   id: string;
@@ -11,6 +13,8 @@ export interface BoardNode extends Point {
 }
 export interface WorkflowNode extends BoardNode {
   state: RunState;
+  icon?: IconName;
+  compact?: boolean;
 }
 export interface StickyNote extends BoardNode {
   shape?: "note" | "ellipse" | "label";
@@ -19,6 +23,8 @@ export interface StickyNote extends BoardNode {
 export interface Connection {
   from: string;
   to: string;
+  /** Auto routes overlapping columns vertically. */
+  axis?: "horizontal" | "vertical";
 }
 export interface BoardProps<T extends BoardNode> {
   nodes: readonly T[];
@@ -34,13 +40,9 @@ export interface BoardProps<T extends BoardNode> {
 }
 
 const noteColors = { lemon: "#fff0a8", lilac: "#e2d6ff", mint: "#bdeed9", sky: "#c8e5ff" };
-const badges = {
-  completed: ["✓", "bg-success"], working: ["◐", "bg-primary"], waiting: ["◇", "bg-warning"],
-  failed: ["!", "bg-destructive"], queued: ["○", "bg-muted-foreground"],
-} as const;
 type Item = WorkflowNode | StickyNote;
-const widthOf = (item: Item) => "color" in item ? 156 : 188;
-const heightOf = (item: Item) => "color" in item ? 138 : 78;
+const widthOf = (item: Item) => "color" in item ? 156 : item.compact ? 168 : 188;
+const heightOf = (item: Item) => "color" in item ? 138 : item.compact ? 66 : 78;
 const motion = () => ({ x: createAnimatedValue(0), y: createAnimatedValue(0) });
 
 export function Workflow(props: BoardProps<WorkflowNode>) {
@@ -124,7 +126,9 @@ function Board(props: BoardProps<Item> & Drawing) {
       bottom = Math.max(bottom, point.y);
     }
     if (left === Infinity) return;
-    const zoom = Math.max(0.05, Math.min(1.25, (width - 48) / (right - left), (height - 96) / (bottom - top)));
+    const inset = width < 660 ? 12 : 24;
+    const zoom = Math.max(0.05, Math.min(1.25,
+      (width - 2 * inset) / Math.max(1, right - left), (height - 2 * inset - 48) / Math.max(1, bottom - top)));
     camera.set({ x: (width - (left + right) * zoom) / 2, y: (height - 48 - (top + bottom) * zoom) / 2, zoom });
   }
   effect(() => {
@@ -170,24 +174,29 @@ function Board(props: BoardProps<Item> & Drawing) {
           }
           const nodes = new Map(props.nodes.map(n => [n.id, n]));
           for (const id of offsets.keys()) if (!nodes.has(id)) offsets.delete(id);
-          for (const { from, to } of props.edges) {
+          for (const { from, to, axis } of props.edges) {
             const a = nodes.get(from), b = nodes.get(to);
             if (!a || !b) continue;
-            const direction = b.x >= a.x ? 1 : -1;
-            const ax = pan.x.add(offset(from).x).add(x + (a.x + (direction > 0 ? widthOf(a) : 0)) * zoom);
-            const bx = pan.x.add(offset(to).x).add(x + (b.x + (direction > 0 ? 0 : widthOf(b))) * zoom);
-            const ay = pan.y.add(offset(from).y).add(y + (a.y + heightOf(a) / 2) * zoom);
-            const by = pan.y.add(offset(to).y).add(y + (b.y + heightOf(b) / 2) * zoom);
-            const mid = ax.add(bx).mul(0.5);
+            const vertical = axis ? axis === "vertical" :
+              Math.abs(a.x - b.x) < Math.max(widthOf(a), widthOf(b)) && Math.abs(a.y - b.y) >= heightOf(a);
+            const direction = (vertical ? b.y >= a.y : b.x >= a.x) ? 1 : -1;
+            const dx = vertical ? 0 : direction;
+            const dy = vertical ? direction : 0;
+            const ax = pan.x.add(offset(from).x).add(x + (a.x + (1 + dx) * widthOf(a) / 2) * zoom);
+            const bx = pan.x.add(offset(to).x).add(x + (b.x + (1 - dx) * widthOf(b) / 2) * zoom);
+            const ay = pan.y.add(offset(from).y).add(y + (a.y + (1 + dy) * heightOf(a) / 2) * zoom);
+            const by = pan.y.add(offset(to).y).add(y + (b.y + (1 - dy) * heightOf(b) / 2) * zoom);
+            const mid = vertical ? ay.add(by).mul(0.5) : ax.add(bx).mul(0.5);
             const active = from === props.selected || to === props.selected;
             cx.strokeStyle = active ? (dark ? "#b3a4ff" : "#6652db") : (dark ? "#737c94" : "#9ea7bb");
             cx.lineWidth = active ? 2.5 : 1.6;
             cx.beginPath();
             cx.moveTo(ax, ay);
-            cx.bezierCurveTo(mid, ay, mid, by, bx, by);
-            cx.moveTo(bx.sub(7 * direction), by.sub(4));
+            if (vertical) cx.bezierCurveTo(ax, mid, bx, mid, bx, by);
+            else cx.bezierCurveTo(mid, ay, mid, by, bx, by);
+            cx.moveTo(bx.sub(7 * dx + 4 * dy), by.sub(7 * dy + 4 * dx));
             cx.lineTo(bx, by);
-            cx.lineTo(bx.sub(7 * direction), by.add(4));
+            cx.lineTo(bx.sub(7 * dx - 4 * dy), by.sub(7 * dy - 4 * dx));
             cx.stroke();
           }
         }} />
@@ -199,9 +208,14 @@ function Board(props: BoardProps<Item> & Drawing) {
             const item = node();
             return "color" in item ? item : undefined;
           };
+          const compact = () => { const n = node(); return "state" in n && n.compact; };
+          const icon = () => {
+            const item = node();
+            return "icon" in item && item.icon ? item.icon : badge().icon;
+          };
           const badge = () => {
             const item = node();
-            return badges["state" in item ? item.state : "queued"];
+            return runStyles["state" in item ? item.state : "queued"];
           };
           return (
             <View role="button" accessible accessibilityLabel={node().accessibilityLabel ?? node().title + ", " + node().caption}
@@ -215,7 +229,7 @@ function Board(props: BoardProps<Item> & Drawing) {
                 reset(drag);
               }}
               onPress={() => props.onSelect(node().id)}
-              class={`absolute justify-center gap-1 rounded-xl bg-card px-3 shadow-sm focus-visible:ring-2 ${selected() ? "border-2 border-primary" : "border border-border"}`}
+              class={`absolute justify-center gap-1 rounded-xl bg-card shadow-sm focus-visible:ring-2 ${compact() ? "px-2" : "px-3"} ${selected() ? "border-2 border-primary" : "border border-border"}`}
               style={{
                 width: widthOf(node()), height: heightOf(node()),
                 left: camera().x + node().x * camera().zoom + widthOf(node()) * (camera().zoom - 1) / 2,
@@ -227,18 +241,18 @@ function Board(props: BoardProps<Item> & Drawing) {
               }}>
               <If when={note()} else={
                 <View class="flex-row items-center gap-2">
-                  <View class={`size-7 items-center justify-center rounded-lg ${badge()[1]}`}>
-                    <Text class="text-sm font-bold text-white">{badge()[0]}</Text>
+                  <View class={(compact() ? "size-6 " : "size-9 ") + "items-center justify-center rounded-lg " + badge().tint}>
+                    <Icon name={icon()} size={compact() ? 16 : 20} class={badge().color} />
                   </View>
                   <View class="flex-1 gap-1">
-                    <Text class="text-sm font-semibold text-foreground line-clamp-2">{node().title}</Text>
-                    <Text class="text-xs text-muted-foreground line-clamp-1">{node().caption}</Text>
+                    <Text class={compact() ? "text-sm font-semibold leading-4 text-foreground line-clamp-2" : "text-sm font-semibold leading-5 text-foreground line-clamp-2"}>{node().title}</Text>
+                    <Text class="text-xs leading-4 text-muted-foreground line-clamp-1">{node().caption}</Text>
                   </View>
                 </View>
               }>
                 <View class="flex-1 justify-between py-4">
-                  <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" : "text-base font-medium text-slate-900 line-clamp-4"}>{node().title}</Text>
-                  <Text class={note()?.shape === "label" ? "text-xs text-muted-foreground" : "text-xs text-slate-700 line-clamp-1"}>{node().caption}</Text>
+                  <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" : "text-base font-medium leading-5 text-slate-900 line-clamp-4"}>{node().title}</Text>
+                  <Text class={note()?.shape === "label" ? "text-xs text-muted-foreground" : "text-xs font-medium text-slate-700 line-clamp-1"}>{node().caption}</Text>
                 </View>
               </If>
             </View>
@@ -272,7 +286,7 @@ function Board(props: BoardProps<Item> & Drawing) {
             cx.fill();
             cx.fillRect(c.x + 10, c.y + 12, 78, 22);
             cx.fillStyle = "#ffffff";
-            cx.font = "12px sans-serif";
+            cx.font = "500 12px Inter, sans-serif";
             cx.fillText(c.name, c.x + 16, c.y + 27, 66);
           }
         }} />

@@ -49,7 +49,7 @@ test("narrow layout and dark theme support zoom and fit", async () => {
   await app.press("id:flow-fit");
   expect(app.layout("id:flow-node-start")!.x).toBe(start);
   await app.press("id:theme");
-  expect(app.shows("text:Dark")).toBe(true);
+  expect(app.shows("label:Dark")).toBe(true);
 });
 
 test("editing and removing a sticky is reversible", async () => {

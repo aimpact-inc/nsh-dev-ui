@@ -36,7 +36,7 @@ test("review edits and inspect command output", async () => {
   await app.press("Run 128");
   await app.press("Log");
   expect(app.shows("text:Run finished")).toBe(true);
-  await app.press("› src");
+  await app.press("id:sample-FileExplorer >> src");
   await app.press("id:sample-FileExplorer >> preview.ts");
   expect(app.shows("text:File preview")).toBe(true);
 });

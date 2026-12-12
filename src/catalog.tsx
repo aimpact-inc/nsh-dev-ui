@@ -1,4 +1,5 @@
-import { Text, View } from "nsh";
+import { Text } from "./typography.tsx";
+import { View } from "nsh";
 import type { CatalogImplementation } from "gen-ui";
 import definition from "./catalog.json";
 import { CodeBlock } from "./content.tsx";

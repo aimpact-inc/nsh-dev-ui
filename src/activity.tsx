@@ -1,36 +1,43 @@
-import { signal, Text, View } from "nsh";
+import { Text } from "./typography.tsx";
+import { signal, View } from "nsh";
 import { Button } from "nsh/base";
+import { Icon, type IconName } from "./icons.tsx";
 
-const states = {
-  queued:    { glyph: "○", color: "text-muted-foreground" },
-  working:   { glyph: "◐", color: "text-primary" },
-  waiting:   { glyph: "◇", color: "text-warning" },
-  completed: { glyph: "✓", color: "text-success" },
-  failed:    { glyph: "×", color: "text-destructive" },
+export const runStyles = {
+  queued:    { icon: "circle-dashed", color: "text-muted-foreground", tint: "bg-muted" },
+  working:   { icon: "loader-circle", color: "text-primary", tint: "bg-primary/10" },
+  waiting:   { icon: "clock", color: "text-warning", tint: "bg-warning/10" },
+  completed: { icon: "circle-check", color: "text-success", tint: "bg-success/10" },
+  failed:    { icon: "circle-alert", color: "text-destructive", tint: "bg-destructive/10" },
 } as const;
 
-export type RunState = keyof typeof states;
+export type RunState = keyof typeof runStyles;
 export interface Status {
   state: RunState;
+  meta?: string;
+  icon?: IconName;
   /** Localized state text, also used for accessibility. */
   label: string;
 }
 
-export function AgentAvatar(props: { initials: string; name: string }) {
+export function AgentAvatar(props: { initials: string; name: string; icon?: IconName }) {
   return (
     <View accessible accessibilityLabel={props.name} class="size-10 items-center justify-center rounded-xl bg-primary">
-      <Text class="text-sm font-bold text-primary-foreground">{props.initials}</Text>
+      <If when={props.icon} else={<Text class="text-sm font-bold text-primary-foreground">{props.initials}</Text>}>
+        {icon => <Icon name={icon()} class="text-primary-foreground" size={22} />}
+      </If>
     </View>
   );
 }
 
 export function StatusPill(props: Status & { testID?: string }) {
   return (
-    <View testID={props.testID} accessible accessibilityLabel={props.label}
+    <View testID={props.testID} accessible accessibilityLabel={[props.label, props.meta].filter(Boolean).join(", ")}
       accessibilityState={{ busy: props.state === "working" }}
-      class="flex-row items-center gap-1.5 rounded-full bg-muted px-2.5 py-1">
-      <Text class={`text-xs font-semibold ${states[props.state].color}`}>{states[props.state].glyph}</Text>
-      <Text class={`text-xs font-medium ${states[props.state].color}`}>{props.label}</Text>
+      class={"flex-row items-center gap-1.5 rounded-full px-2.5 py-1 " + runStyles[props.state].tint}>
+      <Icon name={props.icon ?? runStyles[props.state].icon} size={14} class={runStyles[props.state].color} />
+      <Text class={"text-xs font-semibold " + runStyles[props.state].color}>{props.label}</Text>
+      <If when={props.meta}>{m => <Text class="text-xs tabular-nums text-muted-foreground">{m()}</Text>}</If>
     </View>
   );
 }
@@ -49,7 +56,8 @@ export function StepTimeline(props: { steps: readonly Step[]; label: string }) {
         {(step, index) => (
           <View class="flex-row gap-3">
             <View class="w-5 items-center" accessibilityElementsHidden>
-              <Text class={`text-sm font-semibold ${states[step().status.state].color}`}>{states[step().status.state].glyph}</Text>
+              <Icon name={step().status.icon ?? runStyles[step().status.state].icon} size={17}
+                class={runStyles[step().status.state].color} />
               <If when={index() < props.steps.length - 1}>
                 <View class="my-1 w-px flex-1 bg-border" />
               </If>
@@ -75,7 +83,7 @@ export function ToolCall(props: {
     <View class="rounded-lg border border-border">
       <Button testID={props.testID} expanded={expanded()} onPress={() => expanded.set(!expanded())}
         class="min-h-11 flex-row items-center gap-2 rounded-lg px-3 py-2 hover:bg-muted focus-visible:ring-2">
-        <Text class="text-sm text-muted-foreground">{expanded() ? "⌄" : "›"}</Text>
+        <Icon name={expanded() ? "chevron-down" : "chevron-right"} class="text-muted-foreground" />
         <Text class="font-mono text-xs font-semibold text-foreground">{props.name}</Text>
         <Text class="flex-1 font-mono text-xs text-muted-foreground">{props.input}</Text>
         <StatusPill state={props.status.state} label={props.status.label} />

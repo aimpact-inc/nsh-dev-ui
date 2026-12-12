@@ -1,4 +1,5 @@
-import { Text, View } from "nsh";
+import { Text } from "./typography.tsx";
+import { View } from "nsh";
 import { Actions, Meter, Row, type Action, type Option } from "./parts.tsx";
 import { Progress } from "nsh/base";
 
