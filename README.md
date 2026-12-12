@@ -1,6 +1,10 @@
 # dev-ui
 
-NSH 0.9 components for coding agents. The package covers the 55 components in the [DesignMe component index](https://github.com/bydesignme/designme-dev/blob/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/index.ts) and two interactive templates. Explore a pull request as a workflow, inspect a diff, and arrange review ideas on a whiteboard. The gallery uses local example data. Approving a change in it never writes a file.
+Explore a pull request as a workflow, inspect a diff and arrange review ideas on a whiteboard. This NSH 0.9 TSX library covers **all 111 component directories** in the [DesignMe snapshot](https://github.com/bydesignme/designme-dev/tree/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/components) and the Workflow Editor and Whiteboard templates.
+
+- `dev-ui` covers all 55 entries in the [React index](https://github.com/bydesignme/designme-dev/blob/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/index.ts) and [registry](https://github.com/bydesignme/designme-dev/blob/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/r/index.json), plus controlled boards and shared primitives.
+- `dev-ui/extended` covers the other 56 source components. Import it explicitly to use these controls.
+- `dev-ui/templates` provides the two complete local demos. Approving a change in the gallery never writes a file.
 
 ![Workflow with a review inspector](docs/workflow.png)
 ![Whiteboard with connected notes in dark mode](docs/whiteboard.png)
@@ -17,6 +21,8 @@ nsh build
 nsh dev
 ```
 
+To check the browser build, run `nsh test --target web --browser /path/to/chromium` in the gallery directory. The web tests use a pointer drag and a right click where the headless tests use touch and a long press. Run `nsh package --target web` for a static gallery to serve over HTTP.
+
 The gallery imports both examples from `dev-ui/templates`. Mount `<WorkflowEditor />` or `<WhiteboardTemplate />` in a bounded view for the complete local demo. Use `Workflow` and `Whiteboard` from `dev-ui` for application data.
 
 Select a workflow step to inspect its inputs and output. Edit the step or insert a new one, set an upstream input and replay the run. The demo evaluates the edited graph in dependency order. Restore an earlier version or compare the log, decisions and JSON saved with each run.
@@ -25,9 +31,11 @@ Drag a card to move it or drag the background to pan. The wheel and the plus and
 
 ## Typography and symbols
 
+Open **Library → [Type & icons](docs/symbols.png)** or tap the [T button on a phone](docs/icons-mobile.png). Preview mixed Chinese, English and code. Search the icon grid, select a size (16, 20, 24 or 32) and copy the TSX for one icon.
+
 Components use bundled Inter for Latin text and JetBrains Mono for code. Chinese text uses local PingFang, Microsoft YaHei or Noto Sans CJK. To match adjacent UI, import `DevText`, use `devFonts.sans` or `devFonts.mono` in a native style, or apply a preset from `dev-ui/themes`. Rendering a component registers both faces once. Hosts can also await `loadDevFonts()` before showing text. The library does not change the app theme.
 
-Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 167 Lucide vectors. The `IconName` union lists available names. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
+Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 167 Lucide vectors. The `IconName` union checks names at compile time. Call `iconNames()` to build a picker at runtime. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
 
 ![Chinese, Latin and code samples](docs/type.png)
 
@@ -46,7 +54,11 @@ setTheme(devTheme("soft"));
 
 ## Component inventory
 
-The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream list. The NSH APIs use signals, host actions, native controls and app light/dark tokens. They have their own props and styling. The controls use NSH events, layout and native motion. DOM hooks, CSS files and web animations stay upstream.
+Each component has a searchable standalone example. The [export test](examples/gallery/exports.test.tsx) checks both entry points, the [upstream list](examples/gallery/upstream.ts) and the [gallery navigation](examples/gallery/inventory.ts). To compare a local DesignMe checkout with the snapshot, run `node tools/inventory.mjs /path/to/designme-dev` from this repository. To update the list after reviewing a newer upstream revision, append `--write` and rerun the gallery tests.
+
+The NSH APIs use signals, native controls and light and dark theme tokens. They have their own props, layout and motion. DOM hooks, CSS and web animations stay upstream.
+
+### Public components in `dev-ui`
 
 | Source | Components |
 | --- | --- |
@@ -75,7 +87,22 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Usage](src/usage.tsx) | ContextMeter, RunCost |
 | [Workspace](src/workspace.tsx) | TeamMemory, ToolConnections, KnowledgeSources |
 
-Open Library and search by component name. Press Enter to isolate the first result, or select a group to see its examples together. Browse [Chat and Runs](examples/gallery/Library.tsx), [Tools](examples/gallery/Tools.tsx), [Data and Team](examples/gallery/Basics.tsx). The gallery simulates requests locally. Copy uses the clipboard only when explicitly pressed. Dictation and playback demonstrate the UI with local sample data. Supply host callbacks for jobs, billing, storage, collaboration and account actions.
+### Additional components in `dev-ui/extended`
+
+| Source | Components | Gallery |
+| --- | --- | --- |
+| [Controls](src/extended/controls.tsx) | Badge, Buttons, Progress, Slider, NumberField, Stepper, MultiSelect, OtpField | [Sample](examples/gallery/extended/Controls.tsx) |
+| [Pickers and filters](src/extended/pickers.tsx) | CountrySelect, CurrencyConverter, FilterMenu, DataPicker, ContextSwitcher, DateRangePicker, Agenda | [Sample](examples/gallery/extended/Pickers.tsx) |
+| [More charts](src/extended/charts.tsx) | BarChart, DonutChart, RadarChart, RadialGoals, FunnelChart, ScatterChart, ActivityHeatmap, MetricInsight, TopPages, ScoreBreakdown | [Sample](examples/gallery/extended/Charts.tsx) |
+| [Workspaces](src/extended/work.tsx) | WorkspaceRail, DetailsPanel, AccountTable, TaskTable, TicketList, KanbanBoard, InviteToCollaborate, Reactions | [Sample](examples/gallery/extended/Work.tsx) |
+| [Account and billing](src/extended/account.tsx) | SignIn, SocialSignIn, PricingCards, PaymentForm | [Sample](examples/gallery/extended/Account.tsx) |
+| [Authoring](src/extended/edit.tsx) | CodeViewer, DraftReview, ProposalCard, RewriteToolbar, RichTextEditor, DesignTuner, Carousel, ImageGeneration | [Sample](examples/gallery/extended/Edit.tsx) |
+| [Agent sessions](src/extended/agent.tsx) | ToolCall, Steering, AgentSettings, EvalResults, HumanHandoff, BrowserSession, VoiceOrb, ArtifactCard, AgentHarness | [Sample](examples/gallery/extended/Agent.tsx) |
+| [Canvas tools](src/extended/canvas.tsx) | CanvasToolbar, AutomationCanvas | [Sample](examples/gallery/extended/Canvas.tsx) |
+
+Use `ToolCall` from `dev-ui` to inspect one invocation or from `dev-ui/extended` to browse multiple calls. Charts expose native labels and point controls. In [KanbanBoard](docs/kanban.png), drag a desktop card to another column or use the card actions on a narrow screen. RichTextEditor uses the native NSH rich editor.
+
+Open Library and search by component name. Press Enter to isolate the first result, or select a group to see its examples together. Browse [Chat and Runs](examples/gallery/Library.tsx), [Tools](examples/gallery/Tools.tsx), [Data and Team](examples/gallery/Basics.tsx). The gallery simulates requests locally. Copy uses the clipboard only when explicitly pressed. Voice, image generation, browser sessions and account flows use sample data. Supply host callbacks for real services, jobs, billing, storage and collaboration. PaymentForm accepts a host-owned payment method view. The host authorizes the amount and handles payment details.
 
 ![Library charts and reports in dark mode](docs/library.png)
 
@@ -85,7 +112,7 @@ Open Library and search by component name. Press Enter to isolate the first resu
 # From a local checkout
 nsh add --path ../nsh-dev-ui
 # Or pin a reviewed commit in your app
-nsh add github:aimpact-inc/nsh-dev-ui --rev <commit>
+nsh add github:aimpact-inc/nsh-dev-ui --rev b7f2eb43fa93ded2f975ba93f3fe563a40966688
 ```
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.
@@ -112,6 +139,7 @@ export function ReviewFlow(props: { inspect: (id: string) => void }) {
 
 - **Workflow and Whiteboard** take unique node IDs, world coordinates in points and directed edges. Put them in a container with a height. Use `selected` and `onSelect` to drive an inspector. Supply `onMove` to store new positions on drop. Change `fitKey` when filtering or replacing the graph. Edges with a hidden endpoint are skipped.
 - **AgentAvatar, StatusPill, StepTimeline and ToolCall** display the run. ToolCall expands the supplied output.
+- **ToastStack** expands on hover by default. Set `expandOnHover={false}` in a scrolling group to keep the next control still while the pointer moves. The button always toggles the stack.
 - **PlanReview and PermissionGate** display the plan and a host request. The host owns the decision, error and busy state. Set busy while a decision is pending.
 - **FileChange, CodeBlock, DiffViewer and LiveAnswer** present content. LiveAnswer disables HTML, links and remote images. DiffViewer accepts a viewport height in points.
 - **ContextMeter and RunCost** display context usage and host-formatted amounts.
