@@ -52,7 +52,7 @@ function App() {
       </View>
       <If when={page() === "library"}><Library /></If>
       <View class={page() === "workflow" ? "flex-1" : "hidden"}><WorkflowEditor /></View>
-      <View class={page() === "whiteboard" ? "flex-1" : "hidden"}><WhiteboardTemplate /></View>
+      <View class={page() === "whiteboard" ? "flex-1" : "hidden"}><WhiteboardTemplate shortcuts={page() === "whiteboard"} /></View>
     </View>
   );
 }
