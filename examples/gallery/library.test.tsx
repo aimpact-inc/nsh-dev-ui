@@ -72,3 +72,20 @@ test("scope search, validate a draft and post a comment", async () => {
   await app.press("Mark all read");
   expect(app.shows("text:Unread · 0")).toBe(true);
 });
+
+test("inspect citations, edit the plan and control context and spend", async () => {
+  const app = await open("./App.tsx", { width: 1000, height: 3200 });
+  await app.press("id:library");
+  await app.press("References · 1");
+  expect(app.shows("text:Each view responds to the state it reads.")).toBe(true);
+  await app.press("Skip");
+  await app.press("Include");
+  await app.press("Approve plan");
+  expect(app.shows("text:1 / 1")).toBe(true);
+  await app.press("Compact");
+  expect(app.shows("text:2300 / 9000")).toBe(true);
+  await app.press("Undo compact");
+  expect(app.shows("text:8200 / 9000")).toBe(true);
+  await app.press("Resume");
+  expect(app.shows("text:Budget $0.50")).toBe(true);
+});

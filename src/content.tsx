@@ -1,4 +1,6 @@
 import { Text, View } from "nsh";
+import { Actions, type Action } from "./parts.tsx";
+import { SourceStack, type Citation } from "./conversation.tsx";
 import { DiffView, TextView } from "nsh/base";
 
 export function FileChange(props: { path: string; added: number; removed: number }) {
@@ -33,11 +35,24 @@ export function DiffViewer(props: {
   );
 }
 
-export function LiveAnswer(props: { markdown: string; streaming: boolean; testID?: string }) {
+/** One turn. Hosts can key a list of these by message ID to retain streaming state. */
+export function LiveAnswer(props: {
+  markdown: string;
+  streaming: boolean;
+  testID?: string;
+  references?: { label: string; sources: readonly Citation[] };
+  actions?: readonly Action[];
+}) {
   return (
-    <TextView testID={props.testID} selectable markdown={props.markdown} links="report"
-      options={{ streaming: props.streaming, html: false, images: false, links: false }}
-      classes={{ root: "text-sm text-foreground", code: "font-mono text-xs bg-muted" }}
-      streamingCaret={props.streaming ? <Text class="text-primary">▍</Text> : null} />
+    <View class="gap-2">
+      <TextView testID={props.testID} selectable markdown={props.markdown} links="report"
+        options={{ streaming: props.streaming, html: false, images: false, links: false }}
+        classes={{ root: "text-sm text-foreground", code: "font-mono text-xs bg-muted" }}
+        streamingCaret={props.streaming ? <Text class="text-primary">▍</Text> : null} />
+      <If when={props.references}>
+        {refs => <SourceStack label={refs().label} sources={refs().sources} />}
+      </If>
+      <If when={props.streaming ? undefined : props.actions}>{actions => <Actions actions={actions()} />}</If>
+    </View>
   );
 }

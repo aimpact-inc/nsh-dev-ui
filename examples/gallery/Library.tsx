@@ -16,6 +16,9 @@ const spans: UI.Span[] = [
 
 function Conversation() {
   const input = signal("");
+  const compact = signal(false);
+  const capped = signal(true);
+  const plan = signal<UI.PlanItem[]>([{id: "test", title: "Check the build", done: false}]);
   const sending = signal(false);
   const model = signal("fast");
   const feedback = signal(false);
@@ -58,6 +61,26 @@ function Conversation() {
           onClose={() => feedback.set(false)} onSubmit={(rating, note) => status.set(rating + " " + note)} />
       </Sample>
       <Sample title="CitationHoverCard"><UI.CitationHoverCard source={sources[0]!} /></Sample>
+      <Sample title="LiveAnswer">
+        <UI.LiveAnswer markdown="Read the **signal** in your view." streaming={sending()}
+          references={{label: "References", sources}} actions={actions} />
+      </Sample>
+      <Sample title="PlanReview">
+        <UI.PlanReview title="Before sending" items={plan()}
+          edit={{skip: "Skip", restore: "Include", onChange: item => plan.set([item])}}
+          actions={[{id: "run", label: "Approve plan", disabled: !plan()[0]?.title.trim() || plan()[0]?.skipped,
+            run: () => plan.set(plan().map(item => ({...item, done: true})))}]} />
+      </Sample>
+      <Sample title="ContextMeter">
+        <UI.ContextMeter label="Context" used={compact() ? 2300 : 8200} limit={9000}
+          rows={[{id: "history", label: "Conversation", detail: compact() ? "300 tokens" : "6200 tokens"},
+            {id: "files", label: "Files", detail: "2000 tokens"}]}
+          actions={[{id: "compact", label: compact() ? "Undo compact" : "Compact", run: () => compact.set(!compact())}]} />
+      </Sample>
+      <Sample title="RunCost">
+        <UI.RunCost label="Run cost" amount="$0.45" budget={{used: 45, limit: 50, label: capped() ? "Paused at 90%" : "Budget $0.50"}}
+          actions={[{id: "cap", label: capped() ? "Resume" : "Pause at 90%", run: () => capped.set(!capped())}]} />
+      </Sample>
       <Sample title="SourceStack"><UI.SourceStack label="Sources" sources={sources} /></Sample>
     </View>
   );

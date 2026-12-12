@@ -1,5 +1,6 @@
 import { Text, View } from "nsh";
-import { Button } from "nsh/base";
+import { Actions, Chip, type Action } from "./parts.tsx";
+import { Button, Input } from "nsh/base";
 
 export interface PermissionGateProps {
   title: string;
@@ -40,24 +41,40 @@ export interface PlanItem {
   id: string;
   title: string;
   done: boolean;
+  skipped?: boolean;
 }
 
-export function PlanReview(props: { title: string; items: readonly PlanItem[] }) {
+export function PlanReview(props: {
+  title: string;
+  items: readonly PlanItem[];
+  edit?: { skip: string; restore: string; onChange: (item: PlanItem) => void };
+  actions?: readonly Action[];
+}) {
   return (
     <View class="gap-3">
       <View class="flex-row items-center gap-2">
         <Text role="header" class="flex-1 text-sm font-semibold text-foreground">{props.title}</Text>
-        <Text class="text-xs tabular-nums text-muted-foreground">{props.items.filter(item => item.done).length} / {props.items.length}</Text>
+        <Text class="text-xs tabular-nums text-muted-foreground">{props.items.filter(item => item.done && !item.skipped).length} / {props.items.filter(item => !item.skipped).length}</Text>
       </View>
       <Each of={props.items} key={item => item.id}>
         {item => (
-          <View accessible accessibilityLabel={item().title} accessibilityState={{ checked: item().done }}
-            role="checkbox" class="flex-row items-center gap-2">
-            <Text class={item().done ? "text-sm text-success" : "text-sm text-muted-foreground"}>{item().done ? "✓" : "○"}</Text>
-            <Text class="flex-1 text-sm text-foreground">{item().title}</Text>
+          <View class="flex-row items-center gap-2">
+            <Text class={item().done ? "text-sm text-success" : "text-sm text-muted-foreground"}>
+              {item().skipped ? "–" : item().done ? "✓" : "○"}
+            </Text>
+            <If when={props.edit && !item().done} else={
+              <Text class="flex-1 text-sm text-foreground">{item().title}</Text>
+            }>
+              <Input value={item().title} disabled={item().skipped} accessibilityLabel={item().title}
+                class="h-10 flex-1 rounded-lg bg-muted px-2 text-sm text-foreground disabled:opacity-50"
+                onChange={e => props.edit?.onChange({ ...item(), title: e.value })} />
+              <Chip label={item().skipped ? props.edit!.restore : props.edit!.skip}
+                onPress={() => props.edit?.onChange({ ...item(), skipped: !item().skipped })} />
+            </If>
           </View>
         )}
       </Each>
+      <If when={props.actions}>{actions => <Actions actions={actions()} />}</If>
     </View>
   );
 }
