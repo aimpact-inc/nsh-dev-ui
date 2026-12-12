@@ -1,7 +1,7 @@
 import { signal, View } from "nsh";
-import { Button, Progress, Switch } from "nsh/base";
+import { Button, Progress } from "nsh/base";
 import { StatusPill, type Status } from "./activity.tsx";
-import { Actions, Row, type Action, type Option } from "./parts.tsx";
+import { Actions, Toggle, Row, type Action, type Option } from "./parts.tsx";
 import { Text } from "./typography.tsx";
 
 interface BreakdownProps {
@@ -127,9 +127,7 @@ export function RunCost(props: BreakdownProps & {
         </View>
         <If when={props.cap}>{cap =>
           <Row title={cap().label}>
-            <Switch accessibilityLabel={cap().label} checked={cap().enabled}
-              trackClass={cap().enabled ? "h-6 w-11 rounded-full bg-primary p-1" : "h-6 w-11 rounded-full bg-muted-foreground p-1"}
-              thumbClass="size-4 rounded-full bg-white" onChange={e => cap().onChange(e.checked)} />
+            <Toggle label={cap().label} checked={cap().enabled} onChange={cap().onChange} />
           </Row>
         }</If>
       </If>

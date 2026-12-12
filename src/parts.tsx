@@ -1,5 +1,5 @@
 import { View, type JSX } from "nsh";
-import { Button, Progress, Tooltip } from "nsh/base";
+import { Button, Progress, Switch, Tooltip } from "nsh/base";
 import { Text } from "./typography.tsx";
 import { Icon, type IconName } from "./icons.tsx";
 
@@ -85,5 +85,16 @@ export function Row(p: {
       </View>
       {p.children}
     </View>
+  );
+}
+
+
+export function Toggle(p: {
+  label: string; checked: boolean; disabled?: boolean; onChange: (value: boolean) => void;
+}) {
+  return (
+    <Switch accessibilityLabel={p.label} checked={p.checked} disabled={p.disabled} hitSlop={8}
+      trackClass="h-6 w-11 rounded-full bg-muted-foreground p-1 checked:bg-primary disabled:opacity-50"
+      thumbClass="size-4 rounded-full bg-white checked:translate-x-5" onChange={e => p.onChange(e.checked)} />
   );
 }

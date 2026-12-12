@@ -40,11 +40,14 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | Source | Components |
 | --- | --- |
 | [Activity](src/activity.tsx) | StatusPill |
+| [Calendar](src/calendar.tsx) | EventCalendar, MeetingCard |
+| [Chart](src/chart.tsx) | LineChart |
 | [Collaboration](src/collaboration.tsx) | SegmentedControl, Tooltip, ContextMenu, SearchInput, Form, Banner, Comments, Notifications, ProfileMenu |
 | [Composer](src/composer.tsx) | ModelPicker, AttachmentTray, Composer |
 | [Content](src/content.tsx) | LiveAnswer |
 | [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, FeedbackSheet |
-| [Data](src/data.tsx) | LineChart, StatCards, HealthScore, SetLimit, DatePicker, EventCalendar, MeetingCard |
+| [Data](src/data.tsx) | StatCards, HealthScore, SetLimit |
+| [Dates](src/dates.tsx) | DatePicker |
 | [Decisions](src/decisions.tsx) | DecisionPrompt, ActionCards, InlineTextDiff |
 | [Explorer](src/explorer.tsx) | CommandPalette, FileExplorer |
 | [Jobs](src/jobs.tsx) | RecurringJobs |

@@ -1,8 +1,7 @@
 import { signal, View } from "nsh";
-import { Switch } from "nsh/base";
 import { Text, Input } from "./typography.tsx";
 import { StatusPill, type Status } from "./activity.tsx";
-import { Actions, Chip, Row, type Action, type Option } from "./parts.tsx";
+import { Actions, Toggle, Chip, Row, type Action, type Option } from "./parts.tsx";
 
 export interface Job extends Option {
   enabled: boolean;
@@ -78,9 +77,7 @@ export function RecurringJobs(p: {
           <View class="gap-2">
             <Row title={j().label} icon={j().icon ?? "calendar-clock"}
               detail={[j().schedule, j().enabled ? j().next : p.pausedLabel, j().detail].filter(Boolean).join(" · ")}>
-              <Switch accessibilityLabel={j().label} checked={j().enabled} disabled={j().disabled}
-                trackClass={j().enabled ? "h-6 w-11 rounded-full bg-primary p-1" : "h-6 w-11 rounded-full bg-muted-foreground p-1"}
-                thumbClass="size-4 rounded-full bg-white" onChange={e => p.onToggle(j().id, e.checked)} />
+              <Toggle label={j().label} checked={j().enabled} disabled={j().disabled} onChange={v => p.onToggle(j().id, v)} />
             </Row>
             <View class="flex-row flex-wrap items-center gap-2">
               <If when={j().result}>{s => <StatusPill state={s().state} label={s().label} meta={s().meta} />}</If>
