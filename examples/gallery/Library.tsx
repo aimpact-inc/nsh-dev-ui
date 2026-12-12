@@ -1,11 +1,13 @@
 import { Data, Collaboration } from "./Basics.tsx";
-import { Scroll, signal, View } from "nsh";
+import { cleanup, Clipboard, effect, Scroll, signal, View } from "nsh";
 import { Tools } from "./Tools.tsx";
 import { Sample } from "./Sample.tsx";
 import * as UI from "dev-ui";
 import { Chip, Row } from "../../src/parts.tsx";
 
-const sources = [{ id: "docs", label: "NSH guide", quote: "Each view responds to the state it reads." }];
+const sources: UI.Citation[] = [
+  { id: "docs", label: "NSH guide", quote: "Each view responds to the state it reads.", kind: "web", relevance: 0.96 },
+];
 const done = { state: "completed", label: "Done" } as const;
 const working = { state: "working", label: "Running" } as const;
 const spans: UI.Span[] = [
@@ -25,34 +27,84 @@ function Conversation() {
   const status = signal("Draft");
   const files = signal<UI.Upload[]>([{ id: "file", label: "index.ts", percent: 82 }]);
   const index = signal(0);
-  const count = signal(2);
-  const actions = (["Copy", "Regenerate", "Rate", "Listen"] as const).map(label => ({
-    id: label, label, icon: ({ Copy: "copy", Regenerate: "refresh-cw", Rate: "thumbs-up", Listen: "volume-2" } as const)[label], run() {
-      if (label === "Rate") feedback.set(true);
-      if (label === "Regenerate") { index.set(count()); count.set(count() + 1); }
-      status.set(label + " requested");
+  const versions = signal<UI.ResponseVersion[]>([
+    { id: "1", text: "Read state inside the view.", meta: "Draft" },
+    { id: "2", text: "Read the signal inside your view.", changed: "signal", meta: "Reviewed" },
+  ]);
+  const rating = signal<UI.Rating>(null);
+  const elapsed = signal(0);
+  const playing = signal(false);
+  effect(() => {
+    if (!playing()) return;
+    const timer = setInterval(() => {
+      elapsed.set(elapsed() + 1);
+      if (elapsed() >= 8) playing.set(false);
+    }, 1000);
+    cleanup(() => clearInterval(timer));
+  });
+  const mode = signal("ask");
+  const context = signal("project");
+  const effort = signal("low");
+  const attached = signal<UI.Upload[]>([]);
+  const copy: UI.CopyAction = {
+    label: "Copy", copied: "Copied", failed: "Copy failed",
+    async write(text) { if (await Clipboard.writeText(text) === "failed") throw new Error("Clipboard unavailable"); },
+  };
+  const regenerate: UI.Action = {
+    id: "retry", label: "Regenerate", icon: "refresh-cw", run() {
+      const id = String(versions().length + 1);
+      versions.set([...versions(), { id, text: "Use a signal to keep the view up to date.", changed: "up to date", meta: "Revision " + id }]);
+      index.set(versions().length - 1);
+      rating.set(null);
     },
-  }));
+  };
+  const metrics = (speed: number, quality: number, cost: number) =>
+    [{ label: "Speed", score: speed }, { label: "Quality", score: quality }, { label: "Cost", score: cost }];
   return (
     <View class="gap-4">
       <Row title="Conversation" detail={status()} />
       <Sample title="Composer">
         <UI.Composer text={input()} placeholder="Describe a task" sendLabel="Send" stopLabel="Stop" running={sending()}
-          onChange={v => input.set(v)} onSend={text => { status.set(text); sending.set(true); }}
+          modes={{label: "Mode", value: mode(), onChange: mode.set, choices: [
+            {id: "ask", label: "Ask"}, {id: "edit", label: "Edit"}, {id: "plan", label: "Plan"},
+          ]}}
+          contexts={{label: "Working on", value: context(), onChange: context.set, choices: [
+            {id: "project", label: "Project", icon: "folder"}, {id: "file", label: "preview.ts", icon: "file-code"},
+          ]}}
+          dictation={{startLabel: "Dictate", listeningLabel: "Listening", cancelLabel: "Cancel", doneLabel: "Done",
+            onStart: () => input.set("Summarize this review"), onFinish: () => {}}}
+          tools={[{id: "attach", icon: "paperclip", label: "Attach", disabled: !!attached().length,
+            run: () => attached.set([{id: "file", label: "sample.ts", percent: 65, error: "Upload interrupted"}])}]}
+          attachments={!attached().length ? undefined : {
+            files: attached(), removeLabel: "Detach", retryLabel: "Retry", emptyLabel: "Attach a sample",
+            onRemove: () => attached.set([]), onRetry: () => attached.set([{id: "file", label: "sample.ts", percent: 100}]),
+          }}
+          onChange={input.set} onSend={text => { status.set(text); sending.set(true); input.set(""); attached.set([]); }}
           onStop={() => { sending.set(false); status.set("Stopped"); }} />
       </Sample>
       <Sample title="ModelPicker">
-        <UI.ModelPicker models={[{id: "fast", label: "Fast", detail: "Quick edits"}, {id: "deep", label: "Deep", detail: "Complex plans"}]}
-          value={model()} onChange={id => { model.set(id); status.set(id); }} />
+        <UI.ModelPicker models={[
+          {id: "fast", label: "Fast", icon: "zap", detail: "Quick edits", metrics: metrics(5, 3, 1)},
+          {id: "deep", label: "Deep", detail: "Complex plans", metrics: metrics(3, 5, 4)},
+        ]} effort={{label: "Thinking", value: effort(), onChange: effort.set,
+          choices: [{id: "low", label: "Low"}, {id: "high", label: "High"}]}}
+          note={model() === "deep" ? "Deep selected" : undefined} value={model()} onChange={model.set} />
       </Sample>
       <Sample title="AttachmentTray">
         <UI.AttachmentTray files={files()} removeLabel="Remove" retryLabel="Retry" emptyLabel="Drop files here"
           onDrop={e => files.set(e.files.map((f, i) => ({ id: String(i), label: f.name, percent: 100 })))}
           onRemove={id => files.set(files().filter(f => f.id !== id))} />
       </Sample>
-      <Sample title="AnswerActionBar"><UI.AnswerActionBar actions={actions} /></Sample>
+      <Sample title="AnswerActionBar">
+        <UI.AnswerActionBar text={versions()[index()]!.text} copy={copy} actions={[regenerate]} streaming={sending()}
+          rating={{value: rating(), positive: "Good answer", negative: "Bad answer", onChange: rating.set,
+            reasons: [{id: "brief", label: "Too long", run: () => status.set("Shorter answers requested")}]}}
+          playback={{playing: playing(), play: "Listen", pause: "Pause", elapsed: elapsed(), duration: 8,
+            onToggle: () => { if (elapsed() === 8) elapsed.set(0); playing.set(!playing()); }}} />
+      </Sample>
       <Sample title="ResponseVersions">
-        <UI.ResponseVersions index={index()} count={count()} onChange={i => index.set(i)} regenerate={actions[1]!} />
+        <UI.ResponseVersions index={index()} versions={versions()} onChange={i => { index.set(i); rating.set(null); }}
+          copy={copy} streaming={sending()} regenerate={regenerate} />
       </Sample>
       <Sample title="FeedbackSheet">
         <Chip label="Give feedback" onPress={() => feedback.set(true)} />
@@ -62,8 +114,9 @@ function Conversation() {
       </Sample>
       <Sample title="CitationHoverCard"><UI.CitationHoverCard source={sources[0]!} /></Sample>
       <Sample title="LiveAnswer">
-        <UI.LiveAnswer markdown="Read the **signal** in your view." streaming={sending()}
-          references={{label: "References", sources}} actions={actions} />
+        <UI.LiveAnswer markdown="Read the **signal** in your view [1]." streaming={sending()}
+          references={{label: "References", sources}} controls={{copy}}
+          followUps={[{id: "example", label: "Show a code example", run: () => input.set("Show a code example")}]} />
       </Sample>
       <Sample title="PlanReview">
         <UI.PlanReview title="Before sending" items={plan()}
@@ -81,7 +134,9 @@ function Conversation() {
         <UI.RunCost label="Run cost" amount="$0.45" budget={{used: 45, limit: 50, label: capped() ? "Paused at 90%" : "Budget $0.50"}}
           actions={[{id: "cap", label: capped() ? "Resume" : "Pause at 90%", run: () => capped.set(!capped())}]} />
       </Sample>
-      <Sample title="SourceStack"><UI.SourceStack label="Sources" sources={sources} /></Sample>
+      <Sample title="SourceStack"><UI.SourceStack label="Sources" sources={[...sources, { id: "example", kind: "file", label: "App.tsx",
+          icon: "file-code", quote: "The view reads <mark>count()</mark>.", relevance: 0.84 }]}
+          filters={[{id: "file", label: "Files"}, {id: "web", label: "Web"}]} /></Sample>
     </View>
   );
 }

@@ -3,7 +3,7 @@ import { Icon } from "./icons.tsx";
 import { Animated, Canvas, cleanup, createAnimatedValue, Easing, effect, reduceMotion, signal, token, View } from "nsh";
 import { Button } from "nsh/base";
 import { StatusPill, StepTimeline, type Status, type Step } from "./activity.tsx";
-import { SourceStack, type Citation } from "./conversation.tsx";
+import { SourceStack, type Citation } from "./sources.tsx";
 import { Chip, Meter, Row, type Option } from "./parts.tsx";
 
 export type ThinkingVariant = "dots" | "spinner" | "pulse" | "bars" | "scan" | "stars";

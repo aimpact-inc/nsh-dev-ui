@@ -42,7 +42,9 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Activity](src/activity.tsx) | StatusPill |
 | [Collaboration](src/collaboration.tsx) | SegmentedControl, Tooltip, ContextMenu, SearchInput, Form, Banner, Comments, Notifications, ProfileMenu |
 | [Content](src/content.tsx) | LiveAnswer |
-| [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, ModelPicker, AttachmentTray, Composer, FeedbackSheet, CitationHoverCard, SourceStack |
+| [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, FeedbackSheet |
+| [Composer](src/composer.tsx) | ModelPicker, AttachmentTray, Composer |
+| [Sources](src/sources.tsx) | CitationHoverCard, SourceStack |
 | [Data](src/data.tsx) | LineChart, StatCards, HealthScore, SetLimit, DatePicker, EventCalendar, MeetingCard |
 | [Review](src/review.tsx) | PermissionGate, PlanReview |
 | [Runs](src/runs.tsx) | ThinkingStates, Thinking, ReasoningTrail, StepLoader, ParallelAgents, DelegationTree, ApprovalQueue, AgentRunTimeline, TraceView, WebSearch, TerminalStream |

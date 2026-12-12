@@ -1,6 +1,7 @@
 {
   "name": "Dev UI",
   "id": "io.aimpact.devui.gallery",
+  "capabilities": { "clipboard": true },
   "dependencies": { "dev-ui": { "path": "../.." } },
   "theme": {
     "cssVars": {
