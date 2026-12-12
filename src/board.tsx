@@ -1,5 +1,5 @@
 import { effect, untracked, Canvas, colorScheme, createAnimatedValue, signal, Text, View, type Point } from "nsh";
-import { Button } from "nsh/base";
+import { ZoomBar } from "./tools.tsx";
 import type { RunState } from "./activity.tsx";
 
 export interface BoardNode extends Point {
@@ -188,17 +188,8 @@ function Board(props: BoardProps<Item>) {
           );
         }}
       </Each>
-      <View class="absolute bottom-3 right-3 flex-row items-center rounded-xl border border-border bg-card shadow-sm">
-        <Button testID={props.testID + "-out"} accessibilityLabel={props.labels.zoomOut} class="size-11 items-center justify-center" onPress={() => zoomBy(0.8)}>
-          <Text class="text-lg text-foreground">−</Text>
-        </Button>
-        <Text testID={props.testID + "-zoom"} class="w-12 text-center text-xs tabular-nums text-foreground">{Math.round(camera().zoom * 100)}%</Text>
-        <Button testID={props.testID + "-in"} accessibilityLabel={props.labels.zoomIn} class="size-11 items-center justify-center" onPress={() => zoomBy(1.25)}>
-          <Text class="text-lg text-foreground">+</Text>
-        </Button>
-        <Button testID={props.testID + "-fit"} class="h-11 justify-center border-l border-border px-3" onPress={fit}>
-          <Text class="text-xs font-semibold text-foreground">{props.labels.fit}</Text>
-        </Button>
+      <View class="absolute bottom-3 right-3">
+        <ZoomBar testID={props.testID} zoom={camera().zoom} labels={props.labels} onZoom={zoomBy} onFit={fit} />
       </View>
     </View>
   );

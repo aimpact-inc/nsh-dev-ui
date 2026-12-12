@@ -23,3 +23,20 @@ test("show distributed cost, timing and folded logs", async () => {
   await app.press("More · 1");
   expect(app.texts().join(" ")).toContain("Bundled");
 });
+
+test("review edits and inspect command output", async () => {
+  const app = await open("./App.tsx", { width: 960, height: 3200 });
+  await app.press("id:library");
+  await app.press("id:group-Tools");
+  await app.press("Desktop");
+  await app.press("Continue");
+  expect(app.shows("text:Target Desktop")).toBe(true);
+  await app.press("Keep");
+  expect(app.shows("text:Possibly fixes previews")).toBe(false);
+  await app.press("Run 128");
+  await app.press("Log");
+  expect(app.shows("text:Run finished")).toBe(true);
+  await app.press("› src");
+  await app.press("id:sample-FileExplorer >> preview.ts");
+  expect(app.shows("text:File preview")).toBe(true);
+});
