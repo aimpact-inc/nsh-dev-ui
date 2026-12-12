@@ -20,7 +20,7 @@ file-code file-diff file-text files filter flask-conical folder folder-open
 frame gauge git-branch git-compare git-pull-request grid-2x2 hand history
 inbox info layers layout-grid link link-2 list list-checks
 list-filter list-tree loader-circle lock-keyhole maximize maximize-2 message-circle message-square
-messages-square mic minus moon mouse-pointer-2 move-up-right network palette
+messages-square mic minus monitor moon mouse-pointer-2 move-up-right network palette
 panels-top-left paperclip pause pen-line pencil pencil-line play plus
 redo-2 refresh-cw repeat replace rotate-ccw scan search send
 settings settings-2 shapes shield-check sliders-horizontal sparkles square square-check

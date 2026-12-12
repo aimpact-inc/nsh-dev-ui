@@ -42,7 +42,7 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Activity](src/activity.tsx) | StatusPill |
 | [Calendar](src/calendar.tsx) | EventCalendar, MeetingCard |
 | [Chart](src/chart.tsx) | LineChart |
-| [Collaboration](src/collaboration.tsx) | SegmentedControl, Tooltip, ContextMenu, SearchInput, Form, Banner, Comments, Notifications, ProfileMenu |
+| [Collaboration](src/collaboration.tsx) | SegmentedControl, Tooltip, ContextMenu, Banner, ProfileMenu |
 | [Composer](src/composer.tsx) | ModelPicker, AttachmentTray, Composer |
 | [Content](src/content.tsx) | LiveAnswer |
 | [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, FeedbackSheet |
@@ -50,7 +50,9 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Dates](src/dates.tsx) | DatePicker |
 | [Decisions](src/decisions.tsx) | DecisionPrompt, ActionCards, InlineTextDiff |
 | [Explorer](src/explorer.tsx) | CommandPalette, FileExplorer |
+| [Inputs](src/inputs.tsx) | SearchInput, Form |
 | [Jobs](src/jobs.tsx) | RecurringJobs |
+| [Messages](src/messages.tsx) | Comments, Notifications |
 | [Notices](src/notices.tsx) | Toast, ToastStack |
 | [Output](src/output.tsx) | WebSearch, TerminalStream |
 | [Review](src/review.tsx) | PermissionGate, PlanReview |

@@ -1,5 +1,5 @@
 import { DevText as Text } from "dev-ui";
-import { signal, View } from "nsh";
+import { signal, View, setColorScheme } from "nsh";
 import * as UI from "dev-ui";
 import { Chip, Row } from "../../src/parts.tsx";
 import { Sample } from "./Sample.tsx";
@@ -92,10 +92,23 @@ export function Collaboration() {
   const options = [{id: "team", label: "Team"}, {id: "solo", label: "Personal"}];
   const active = signal("team");
   const query = signal("");
-  const name = signal("");
+  const form = signal<Record<string,string>>({name: "", notes: "", access: "team"});
+  const scope = signal<string | undefined>();
+  const sources: UI.Option[] = [
+    {id: "files", icon: "files", label: "Files"}, {id: "reviews", icon: "git-pull-request", label: "Reviews"},
+  ];
+  const resolved = signal(false);
+  const banner = signal(true);
+  const scheme = signal("system");
   const answer = signal("");
   const comments = signal<UI.Comment[]>([]);
-  const read = signal(false);
+  const notifications = signal<UI.NotificationItem[]>([
+    {id: "one", label: "Review ready", read: false, icon: "git-pull-request", time: "2 min ago", tone: "ok"},
+    {id: "two", label: "New comment", read: false, icon: "message-circle", detail: "Alex asked about the release.", tone: "accent"},
+  ]);
+  function mark(id: string, read: boolean) {
+    notifications.set(notifications().map(n => n.id === id ? {...n, read} : n));
+  }
   const message = signal("");
   const show = (s: string) => message.set(s);
   return (
@@ -106,32 +119,61 @@ export function Collaboration() {
       </Sample>
       <Sample title="SearchInput">
         <UI.SearchInput query={query()} placeholder="Find a review" recent={["Last review"]} answer={answer()}
-          onChange={v => { query.set(v); answer.set(""); }} onSearch={q => answer.set("Searching " + active() + " for " + q)} />
+          sources={sources} scope={scope()} onScopeChange={id => scope.set(id)} clearLabel="Clear query" empty="No matching reviews"
+          results={[{id: "files", label: "Review notes.md"}, {id: "reviews", label: "Last review"}]
+            .filter(r => (!scope() || scope() === r.id) && r.label.toLowerCase().includes(query().toLowerCase()))
+            .map(r => ({ ...r, detail: sources.find(s => s.id === r.id)?.label, run: () => show("Opened " + r.label) }))}
+          onChange={v => { query.set(v); answer.set(""); }}
+          onSearch={q => answer.set("Searching " + (scope() ?? active()) + " for " + q)} />
       </Sample>
       <Sample title="Form">
-        <UI.Form fields={[{id: "name", label: "Project name", value: name(), validate: s => s.trim() ? undefined : "Name required"}]}
-          onChange={(_, text) => name.set(text)} draft={{id: "draft", label: "Draft", run: () => name.set("Review assistant")}}
-          submitLabel="Create" onSubmit={() => show("Created " + name())} />
+        <UI.Form fields={[
+          {id: "name", label: "Project name", value: form().name!, maxLength: 40, validate: s => s.trim() ? undefined : "Name required"},
+          {id: "notes", label: "Project notes", detail: "What should the agent check?", value: form().notes!, multiline: true, maxLength: 100},
+          {id: "access", label: "Visibility", value: form().access!, choices: [
+            {id: "team", label: "Everyone", icon: "users-round"}, {id: "solo", label: "Only me", icon: "lock-keyhole"},
+          ]},
+        ]} onChange={(id, text) => form.set({...form(), [id]: text})}
+          draft={{id: "draft", label: "Draft", run: async () => form.set({...form(), name: "Review assistant", notes: "Check coverage and dependencies."})}}
+          submitLabel="Create" onSubmit={() => show("Created " + form().name + (form().access === "solo" ? " · Private" : ""))} />
       </Sample>
       <Sample title="Comments">
         <UI.Comments comments={comments()} placeholder="Leave a comment" sendLabel="Post" mentions={["Ada", "Alex"]}
-          onSend={text => comments.set([...comments(), {id: String(comments().length), author: "You", text}])} />
+          agree={{label: "Agree", undo: "Undo agreement", onChange: (id, value) => comments.set(comments().map(c =>
+            c.id === id ? {...c, agreed: value, agreements: value ? 1 : 0} : c))}}
+          thread={{resolved: resolved(), resolve: "Resolve", reopen: "Reopen", onChange: v => resolved.set(v)}}
+          onSend={text => comments.set([...comments(), {id: String(comments().length), author: "You", time: "Just now", text}])} />
       </Sample>
       <Sample title="Notifications">
-        <UI.Notifications items={[{id: "one", label: "Review ready", read: read()}]} unreadLabel="Unread" markLabel="Mark all read"
-          onOpen={() => read.set(true)} onMarkAll={() => read.set(true)} />
+        <UI.Notifications items={notifications()} unreadLabel="Unread" markLabel="Mark all read" empty="All caught up"
+          toggle={{markRead: "Mark read", markUnread: "Mark unread", onChange: mark}} onOpen={id => { mark(id, true); show("Opened " + id); }}
+          onMarkAll={() => notifications.set(notifications().map(n => ({...n, read: true})))} />
       </Sample>
       <Sample title="ProfileMenu">
-        <UI.ProfileMenu name="Ada" workspace={active()} workspaces={options} onSwitch={id => active.set(id)}
-          actions={[{id: "settings", label: "Settings", run: () => show("Settings requested")}]} />
+        <UI.ProfileMenu name="Ada" email="ada@example.org" workspace={active()} workspaces={options} onSwitch={id => active.set(id)}
+          theme={{label: "Appearance", choices: [
+            {id: "system", label: "Auto", icon: "monitor"}, {id: "light", label: "Light", icon: "sun"}, {id: "dark", label: "Dark", icon: "moon"},
+          ], value: scheme(), onChange: id => { if (id === "system" || id === "light" || id === "dark") { scheme.set(id); setColorScheme(id); } }}}
+          shortcuts={{label: "Keyboard shortcuts", items: [{id: "commands", label: "Show commands", detail: "Ctrl K"}]}}
+          actions={[{id: "settings", label: "Settings", icon: "settings", run: () => show("Settings requested")}]} />
       </Sample>
-      <Sample title="Banner"><UI.Banner title="Review complete" message="All checks passed." tone="success" /></Sample>
+      <Sample title="Banner">
+        <If when={banner()} else={<Chip label="Show banner" onPress={() => banner.set(true)} />}>
+          <UI.Banner title="Review complete" message="All checks passed." tone="success"
+            art={<UI.Icon name="git-pull-request" class="text-success" size={30} />}
+            dismiss={{id: "hide", label: "Hide banner", run: () => banner.set(false)}} />
+        </If>
+      </Sample>
       <Sample title="Tooltip">
-        <UI.Tooltip label="Show commands" shortcut="⌘K"><Chip label="Commands" onPress={() => show("Commands requested")} /></UI.Tooltip>
+        <UI.Tooltip label="Show commands" shortcut="Ctrl K" delay={240}><Chip label="Commands" icon="command" onPress={() => show("Commands requested")} /></UI.Tooltip>
       </Sample>
       <Sample title="ContextMenu">
-        <UI.ContextMenu items={[{id: "ask", label: "Ask agent", items: [{id: "summarize", label: "Summarize"}]}]} onSelect={show}>
-          <Text class="p-3 text-sm text-foreground">Right-click or hold for actions</Text>
+        <UI.ContextMenu items={[{id: "ask", label: "Ask agent", icon: "bot", items: [{id: "summarize", label: "Summarize"}]},
+          {id: "inspect", label: "Inspect project", icon: "eye"}, {id: "archived", label: "Archive", icon: "archive", disabled: true}]} onSelect={show}>
+          <View class="flex-row items-center gap-2 rounded-lg bg-muted p-3">
+            <UI.Icon name="mouse-pointer-2" class="text-muted-foreground" />
+            <Text class="text-sm text-foreground">Right-click or hold for actions</Text>
+          </View>
         </UI.ContextMenu>
       </Sample>
     </View>
