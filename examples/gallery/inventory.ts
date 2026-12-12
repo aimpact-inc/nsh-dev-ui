@@ -51,6 +51,9 @@ export const extendedGroups = [
   { id: "Edit", icon: "pencil-line", label: "Authoring", items: [
     "CodeViewer", "DraftReview", "ProposalCard", "RewriteToolbar", "RichTextEditor", "DesignTuner", "Carousel", "ImageGeneration",
   ] },
+  { id: "Agent", icon: "bot", label: "Agent sessions", items: [
+    "ToolCall", "Steering", "AgentSettings", "EvalResults", "HumanHandoff", "BrowserSession", "VoiceOrb", "ArtifactCard", "AgentHarness",
+  ] },
 ] as const satisfies readonly {
   id: string;
   icon: UI.IconName;
