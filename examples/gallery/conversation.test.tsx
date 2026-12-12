@@ -42,6 +42,7 @@ test("regenerate, navigate, rate and pause reading a response", async () => {
 
 test("retain feedback for a retry and copy the answer without citation numbers", async () => {
   const app = await open("./ConversationFixture.tsx");
+  await app.waitFor("text:Rate answer");
   expect(app.enabled("Submit")).toBe(false);
   await app.press("Incorrect");
   await app.press("Too long");

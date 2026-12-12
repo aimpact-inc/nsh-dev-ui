@@ -156,6 +156,12 @@ export function FeedbackSheet(p: {
   note?: string; cancelLabel?: string; errorLabel?: string; busyLabel?: string;
   onClose: () => void; onSubmit: (reasons: readonly string[], note: string) => void | Promise<void>;
 }) {
+  // An initially open sheet needs a host window before GTK can attach the overlay.
+  const ready = signal(!p.open);
+  if (!ready()) {
+    const frame = requestAnimationFrame(() => ready.set(true));
+    cleanup(() => cancelAnimationFrame(frame));
+  }
   const reasons = signal<string[]>([]);
   const note = signal("");
   const busy = signal(false);
@@ -187,7 +193,7 @@ export function FeedbackSheet(p: {
     }
   }
   return (
-    <Sheet open={p.open} side="bottom" onOpenChange={e => { if (!e.open && !busy()) p.onClose(); }}
+    <Sheet open={ready() && p.open} side="bottom" onOpenChange={e => { if (!e.open && !busy()) p.onClose(); }}
       accessibilityLabel={p.title} popupClass="gap-4 rounded-t-xl bg-card p-5" backdropClass="bg-black/30">
       <Text role="header" class="text-lg font-semibold text-foreground">{p.title}</Text>
       <View class="flex-row flex-wrap gap-2">
