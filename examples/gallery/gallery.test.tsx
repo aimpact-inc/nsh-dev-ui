@@ -78,3 +78,40 @@ test("panning moves the scene and rejecting cancels the simulated review", async
   await app.press("id:flow-node-send");
   expect(app.shows("text:Review cancelled.")).toBe(true);
 });
+
+test("version edits and inspect a previous run after replay", async () => {
+  const app = await open("./App.tsx", { width: 1440, height: 1060 });
+  await app.press("id:edit-flow");
+  await app.type("id:step-title", "Notify owner");
+  await app.press("id:insert");
+  expect(app.shows("id:flow-node-step-1")).toBe(true);
+  await app.press("id:version");
+  expect(app.shows("id:flow-node-step-1")).toBe(false);
+  await app.press("id:decision-approve");
+  await app.press("id:restart");
+  await app.press("id:run-log");
+  await app.press("Log");
+  expect(app.texts().join(" ")).toContain("Run 128 approved");
+  expect(app.shows("id:decision-approve")).toBe(true);
+});
+
+test("draw and undo ink, then add a comment scoped to the selected note", async () => {
+  const app = await open("./App.tsx", { width: 1360, height: 900 });
+  await app.press("id:whiteboard");
+  await app.press("Pen");
+  await app.touch([{id: 1, actions: [
+    {type: "down", target: "id:board-ink", position: {x: 160, y: 140}},
+    {type: "move", position: {x: 270, y: 190}},
+    {type: "up"},
+  ]}]);
+  expect(app.shows("id:strokes")).toBe(true);
+  await app.press("id:undo");
+  expect(app.shows("id:strokes")).toBe(false);
+  await app.press("Select");
+  await app.press("id:comments");
+  await app.type("Add a comment", "Review here");
+  await app.press("Post");
+  expect(app.shows("text:Review here")).toBe(true);
+  await app.press("id:board-node-two");
+  expect(app.shows("text:Review here")).toBe(false);
+});

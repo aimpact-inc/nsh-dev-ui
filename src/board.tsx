@@ -1,4 +1,4 @@
-import { effect, untracked, Canvas, colorScheme, createAnimatedValue, signal, Text, View, type Point } from "nsh";
+import { effect, untracked, Canvas, colorScheme, createAnimatedValue, signal, Text, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
 import type { RunState } from "./activity.tsx";
 
@@ -13,6 +13,7 @@ export interface WorkflowNode extends BoardNode {
   state: RunState;
 }
 export interface StickyNote extends BoardNode {
+  shape?: "note" | "ellipse" | "label";
   color: "lemon" | "lilac" | "mint" | "sky";
 }
 export interface Connection {
@@ -45,14 +46,61 @@ const motion = () => ({ x: createAnimatedValue(0), y: createAnimatedValue(0) });
 export function Workflow(props: BoardProps<WorkflowNode>) {
   return <Board {...props} />;
 }
-export function Whiteboard(props: BoardProps<StickyNote>) {
+export interface Stroke {
+  id: string;
+  points: readonly Point[];
+}
+export interface BoardCursor extends Point { id: string; name: string }
+interface Drawing {
+  strokes?: readonly Stroke[];
+  drawing?: "pen" | "eraser";
+  onStroke?: (points: readonly Point[]) => void;
+  onErase?: (id: string) => void;
+  cursors?: readonly BoardCursor[];
+  follow?: string;
+}
+export function Whiteboard(props: BoardProps<StickyNote> & Drawing) {
   return <Board {...props} />;
 }
 
-function Board(props: BoardProps<Item>) {
+// Fast strokes can have samples farther apart than the eraser diameter.
+function touchesStroke(points: readonly Point[], point: Point, radius: number) {
+  return points.some((b, index) => {
+    const a = points[index - 1] ?? b;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const length2 = dx * dx + dy * dy;
+    const t = length2 === 0 ? 0 : Math.min(1, Math.max(0,
+      ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2));
+    return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy) <= radius;
+  });
+}
+
+function Board(props: BoardProps<Item> & Drawing) {
   const size = signal({ width: 0, height: 0 });
   const camera = signal({ x: 0, y: 0, zoom: 1 });
   const pan = motion();
+  const ink = signal<readonly Point[]>([]);
+  let pointer: number | undefined;
+  function track(e: GestureResponderEvent) {
+    if (pointer !== e.identifier) return;
+    const { x, y, zoom } = camera();
+    const points = [...e.coalesced, e].map(sample => ({
+      x: (sample.locationX - x) / zoom, y: (sample.locationY - y) / zoom,
+    }));
+    if (props.drawing === "pen") {
+      ink.set([...ink(), ...points]);
+    } else {
+      const hit = props.strokes?.find(line => points.some(q =>
+        touchesStroke(line.points, q, 12 / zoom)));
+      if (hit) props.onErase?.(hit.id);
+    }
+  }
+  effect(() => {
+    const cursor = props.cursors?.find(c => c.id === props.follow);
+    if (!cursor) return;
+    const zoom = untracked(camera).zoom;
+    camera.set({ x: size().width / 2 - cursor.x * zoom, y: size().height / 2 - cursor.y * zoom, zoom });
+  });
   // Both edge endpoints and node transforms follow the same native pan values.
   const offsets = new Map<string, ReturnType<typeof motion>>();
   const offset = (id: string) => {
@@ -61,7 +109,7 @@ function Board(props: BoardProps<Item>) {
   };
   function fit() {
     const { width, height } = size();
-    if (!props.nodes.length || width < 1 || height < 1) return;
+    if (width < 1 || height < 1) return;
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
     for (const node of props.nodes) {
       left = Math.min(left, node.x);
@@ -69,7 +117,14 @@ function Board(props: BoardProps<Item>) {
       right = Math.max(right, node.x + widthOf(node));
       bottom = Math.max(bottom, node.y + heightOf(node));
     }
-    const zoom = Math.max(0.25, Math.min(1.25, (width - 48) / (right - left), (height - 96) / (bottom - top)));
+    for (const line of props.strokes ?? []) for (const point of line.points) {
+      left = Math.min(left, point.x);
+      right = Math.max(right, point.x);
+      top = Math.min(top, point.y);
+      bottom = Math.max(bottom, point.y);
+    }
+    if (left === Infinity) return;
+    const zoom = Math.max(0.05, Math.min(1.25, (width - 48) / (right - left), (height - 96) / (bottom - top)));
     camera.set({ x: (width - (left + right) * zoom) / 2, y: (height - 48 - (top + bottom) * zoom) / 2, zoom });
   }
   effect(() => {
@@ -78,7 +133,7 @@ function Board(props: BoardProps<Item>) {
   });
   function zoomBy(factor: number, anchor = { x: size().width / 2, y: size().height / 2 }) {
     const old = camera();
-    const zoom = Math.max(0.25, Math.min(2, old.zoom * factor));
+    const zoom = Math.max(0.05, Math.min(2, old.zoom * factor));
     camera.set({
       x: anchor.x + (old.x - anchor.x) * zoom / old.zoom,
       y: anchor.y + (old.y - anchor.y) * zoom / old.zoom,
@@ -167,6 +222,8 @@ function Board(props: BoardProps<Item>) {
                 top: camera().y + node().y * camera().zoom + heightOf(node()) * (camera().zoom - 1) / 2,
                 transform: [{ translateX: pan.x.add(drag.x) }, { translateY: pan.y.add(drag.y) }, { scale: camera().zoom }],
                 ...(note() ? { backgroundColor: noteColors[note()!.color] } : {}),
+                ...(note()?.shape === "ellipse" ? { borderRadius: 80, paddingHorizontal: 24 } : {}),
+                ...(note()?.shape === "label" ? { backgroundColor: "transparent", borderWidth: selected() ? 2 : 0 } : {}),
               }}>
               <If when={note()} else={
                 <View class="flex-row items-center gap-2">
@@ -180,14 +237,63 @@ function Board(props: BoardProps<Item>) {
                 </View>
               }>
                 <View class="flex-1 justify-between py-4">
-                  <Text class="text-base font-medium text-slate-900 line-clamp-4">{node().title}</Text>
-                  <Text class="text-xs text-slate-700 line-clamp-1">{node().caption}</Text>
+                  <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" : "text-base font-medium text-slate-900 line-clamp-4"}>{node().title}</Text>
+                  <Text class={note()?.shape === "label" ? "text-xs text-muted-foreground" : "text-xs text-slate-700 line-clamp-1"}>{node().caption}</Text>
                 </View>
               </If>
             </View>
           );
         }}
       </Each>
+      <If when={props.strokes || props.cursors || props.drawing}>
+        <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} draw={cx => {
+          const { x, y, zoom } = camera();
+          cx.translate(pan.x.add(x), pan.y.add(y));
+          cx.scale(zoom, zoom);
+          cx.strokeStyle = colorScheme() === "dark" ? "#b3a4ff" : "#5541bb";
+          cx.lineWidth = 3;
+          cx.lineCap = "round";
+          cx.lineJoin = "round";
+          function stroke(points: readonly Point[]) {
+            if (!points.length) return;
+            cx.beginPath();
+            cx.moveTo(points[0]!.x, points[0]!.y);
+            for (const p of points) cx.lineTo(p.x, p.y);
+            cx.stroke();
+          }
+          for (const path of props.strokes ?? []) stroke(path.points);
+          stroke(ink());
+          for (const c of props.cursors ?? []) {
+            cx.fillStyle = "#5142bc";
+            cx.beginPath();
+            cx.moveTo(c.x, c.y);
+            cx.lineTo(c.x + 5, c.y + 16);
+            cx.lineTo(c.x + 15, c.y + 6);
+            cx.fill();
+            cx.fillRect(c.x + 10, c.y + 12, 78, 22);
+            cx.fillStyle = "#ffffff";
+            cx.font = "12px sans-serif";
+            cx.fillText(c.name, c.x + 16, c.y + 27, 66);
+          }
+        }} />
+      </If>
+      <If when={props.drawing}>
+        <View class="absolute inset-0" testID={props.testID + "-ink"}
+          onTouchStart={e => {
+            if (pointer !== undefined) return;
+            pointer = e.identifier;
+            track(e);
+          }}
+          onTouchMove={track}
+          onTouchCancel={() => { pointer = undefined; ink.set([]); }}
+          onTouchEnd={e => {
+            if (pointer !== e.identifier) return;
+            track(e);
+            if (ink().length) props.onStroke?.(ink());
+            ink.set([]);
+            pointer = undefined;
+          }} />
+      </If>
       <View class="absolute bottom-3 right-3">
         <ZoomBar testID={props.testID} zoom={camera().zoom} labels={props.labels} onZoom={zoomBy} onFit={fit} />
       </View>

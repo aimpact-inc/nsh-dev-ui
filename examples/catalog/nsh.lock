@@ -7,7 +7,8 @@
       "path": "../..",
       "exports": {
         "dev-ui": "./src/index.ts",
-        "dev-ui/catalog": "./src/catalog.tsx"
+        "dev-ui/catalog": "./src/catalog.tsx",
+        "dev-ui/templates": "./src/templates.tsx"
       }
     },
     {
