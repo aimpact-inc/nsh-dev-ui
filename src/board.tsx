@@ -1,5 +1,5 @@
 import { Text } from "./typography.tsx";
-import { effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
+import { computed, effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
 import { Icon, type IconName } from "./icons.tsx";
 import { runStyles, type RunState } from "./activity.tsx";
@@ -125,7 +125,7 @@ function Board(props: BoardProps<Item> & Drawing) {
     if (!offsets.has(id)) offsets.set(id, motion());
     return offsets.get(id)!;
   };
-  function fit() {
+  const framing = computed(() => {
     const { width, height } = size();
     if (width < 1 || height < 1) return;
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
@@ -149,14 +149,23 @@ function Board(props: BoardProps<Item> & Drawing) {
     }
     if (left === Infinity) return;
     const inset = width < 660 ? 12 : 24;
-    const zoom = Math.max(0.05, Math.min(1.25,
-      (width - 2 * inset) / Math.max(1, right - left), (height - 2 * inset - 48) / Math.max(1, bottom - top)));
-    camera.set({ x: (width - (left + right) * zoom) / 2, y: (height - 48 - (top + bottom) * zoom) / 2, zoom });
+    const availableHeight = Math.max(1, height - 48);
+    const zoom = Math.min(1.25,
+      Math.max(1, width - 2 * inset) / Math.max(1, right - left),
+      Math.max(1, availableHeight - 2 * inset) / Math.max(1, bottom - top));
+    return { x: (width - (left + right) * zoom) / 2, y: (availableHeight - (top + bottom) * zoom) / 2, zoom };
+  });
+  function fit() {
+    const next = framing();
+    if (next) camera.set(next);
   }
+  // A long dependency chain can need less than 1%. Allow one step out
+  // beyond Fit, without making a wheel gesture disappear into empty space.
+  const minZoom = () => Math.min(0.05, (framing()?.zoom ?? 1) * 0.8);
   effect(() => {
     const saved = props.fitKey;
     if (saved && typeof saved !== "string" && [saved.x, saved.y, saved.zoom].every(Number.isFinite)) {
-      camera.set({ x: saved.x, y: saved.y, zoom: Math.max(0.05, Math.min(2, saved.zoom)) });
+      camera.set({ x: saved.x, y: saved.y, zoom: Math.max(untracked(minZoom), Math.min(2, saved.zoom)) });
     } else untracked(fit);
   });
   effect(() => {
@@ -165,7 +174,7 @@ function Board(props: BoardProps<Item> & Drawing) {
   });
   function zoomBy(factor: number, anchor = { x: size().width / 2, y: size().height / 2 }) {
     const old = camera();
-    const zoom = Math.max(0.05, Math.min(2, old.zoom * factor));
+    const zoom = Math.max(minZoom(), Math.min(2, old.zoom * factor));
     camera.set({
       x: anchor.x + (old.x - anchor.x) * zoom / old.zoom,
       y: anchor.y + (old.y - anchor.y) * zoom / old.zoom,

@@ -29,7 +29,7 @@ export function ZoomBar(p: ZoomControls) {
     <View class="flex-row items-center rounded-xl border border-border bg-card shadow-sm">
       <If when={p.history?.length}><Actions actions={p.history ?? []} /></If>
       <IconButton testID={p.testID && p.testID + "-out"} icon="minus" label={p.labels.zoomOut} onPress={() => p.onZoom(0.8)} />
-      <Text testID={p.testID && p.testID + "-zoom"} class="w-12 text-center text-sm font-medium tabular-nums text-foreground">{Math.round(p.zoom * 100)}%</Text>
+      <Text testID={p.testID && p.testID + "-zoom"} class="w-12 text-center text-sm font-medium tabular-nums text-foreground">{p.zoom < 0.01 ? "<1%" : Math.round(p.zoom * 100) + "%"}</Text>
       <IconButton testID={p.testID && p.testID + "-in"} icon="plus" label={p.labels.zoomIn} onPress={() => p.onZoom(1.25)} />
       <View class="h-5 w-px bg-border" />
       <IconButton testID={p.testID && p.testID + "-fit"} icon="maximize" label={p.labels.fit} onPress={p.onFit} />
