@@ -118,3 +118,23 @@ test("reveal nested file hits, preserve parent folders and restore the original 
   await app.press(tree + "src");
   expect(app.shows(tree + "text:index.ts")).toBe(true);
 });
+
+test("restore manual folders after empty and successive queries in the standalone explorer", async () => {
+  const app = await open("./App.tsx", {width: 1120, height: 840});
+  await app.press("id:library");
+  await app.press("id:group-Tools");
+  await app.press("id:pick-FileExplorer");
+  const tree = "id:sample-FileExplorer >> ";
+  const filter = tree + "Filter files";
+  await app.press(tree + "src");
+  expect(app.shows(tree + "text:index.ts")).toBe(true);
+  for (const query of ["App", "preview"]) {
+    await app.type(filter, query);
+    expect(app.shows(tree + (query === "App" ? "text:App.tsx" : "text:preview.ts"))).toBe(true);
+    await app.type(filter, "unmatched");
+    expect(app.shows(tree + "text:No files found")).toBe(true);
+    await app.clear(filter);
+    expect(app.shows(tree + "text:index.ts")).toBe(true);
+    expect(app.shows(tree + "text:App.tsx")).toBe(false);
+  }
+});

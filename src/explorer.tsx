@@ -105,7 +105,7 @@ function projectTree(files: readonly ProjectFile[], query: string, changed: bool
     }
     return visible;
   }
-  return { items: visit(files, "", false), index, parents, count };
+  return { items: visit(files, "", false), index, parents, count, filtered: changed || !!query };
 }
 
 export function FileExplorer(p: {
@@ -117,8 +117,6 @@ export function FileExplorer(p: {
   const onlyChanges = signal(false);
   const expanded = signal<string[]>([]);
   const tree = computed(() => projectTree(p.files, query().trim().toLowerCase(), onlyChanges()));
-  const filtering = () => !!query().trim() || onlyChanges();
-  const visible = () => filtering() ? tree().parents : expanded();
   return (
     <View class="gap-2">
       <If when={p.filter}>{f =>
@@ -128,31 +126,38 @@ export function FileExplorer(p: {
           <Chip label={f().changed} icon="list-filter" active={onlyChanges()} onPress={() => onlyChanges.set(!onlyChanges())} />
         </View>
       }</If>
-      <Tree accessibilityLabel={p.label ?? p.filter?.placeholder ?? "Files"} items={tree().items}
-        style={{height: p.height ?? 224}} expanded={visible()} selected={p.selected}
-        onExpandedChange={e => { if (!filtering()) expanded.set(e.expanded); }}
-        onSelectedChange={e => {
-          const next = tree().index.get(e.selected)?.file;
-          if (next && !next.disabled && !next.children) p.onOpen(next.id);
-        }}
-        listClass="flex-1" itemClass="min-h-10 justify-center rounded-lg px-2 hover:bg-muted selected:bg-primary/10 focus-visible:ring-2"
-        empty={<Text class="p-3 text-sm text-muted-foreground">{p.filter?.empty}</Text>}
-        renderItem={entry => {
-          const meta = () => tree().index.get(entry.id);
-          const change = () => meta()?.file.change;
-          return (
-            <View style={{paddingLeft: entry.depth * 14}}>
-              <Row title={entry.label} detail={meta()?.file.detail}
-                icon={meta()?.file.icon ?? (entry.folder ? visible().includes(entry.id) ? "folder-open" : "folder"
-                  : /\.(tsx?|jsx?|rs|py|css|html)$/i.test(entry.label) ? "file-code" : "file-text")}>
-                <If when={meta()?.dirty && entry.folder}><View class="size-2 rounded-full bg-primary" /></If>
-                <If when={change()}>{letter =>
-                  <Text class={"font-mono text-xs " + (letter() === "D" ? "text-destructive" : letter() === "A" ? "text-success" : "text-primary")}>{letter()}</Text>
-                }</If>
-              </Row>
-            </View>
-          );
-        }} />
+      {/* Search expands matching ancestors. Give the manually expanded tree its own
+          native rows so clearing an empty search never recycles stale row indices. */}
+      <Each of={[tree()]} key={item => item.filtered ? "matches" : "all"}>{data => {
+        const active = () => data().filtered ? data().parents : expanded();
+        return (
+          <Tree accessibilityLabel={p.label ?? p.filter?.placeholder ?? "Files"} items={data().items}
+            style={{height: p.height ?? 224}} expanded={active()} selected={p.selected}
+            onExpandedChange={e => { if (!data().filtered) expanded.set(e.expanded); }}
+            onSelectedChange={e => {
+              const next = data().index.get(e.selected)?.file;
+              if (next && !next.disabled && !next.children) p.onOpen(next.id);
+            }}
+            listClass="flex-1" itemClass="min-h-10 justify-center rounded-lg px-2 hover:bg-muted selected:bg-primary/10 focus-visible:ring-2"
+            empty={<Text class="p-3 text-sm text-muted-foreground">{p.filter?.empty}</Text>}
+            renderItem={entry => {
+              const meta = () => data().index.get(entry.id);
+              const change = () => meta()?.file.change;
+              return (
+                <View style={{paddingLeft: entry.depth * 14}}>
+                  <Row title={entry.label} detail={meta()?.file.detail}
+                    icon={meta()?.file.icon ?? (entry.folder ? active().includes(entry.id) ? "folder-open" : "folder"
+                      : /\.(tsx?|jsx?|rs|py|css|html)$/i.test(entry.label) ? "file-code" : "file-text")}>
+                    <If when={meta()?.dirty && entry.folder}><View class="size-2 rounded-full bg-primary" /></If>
+                    <If when={change()}>{letter =>
+                      <Text class={"font-mono text-xs " + (letter() === "D" ? "text-destructive" : letter() === "A" ? "text-success" : "text-primary")}>{letter()}</Text>
+                    }</If>
+                  </Row>
+                </View>
+              );
+            }} />
+        );
+      }}</Each>
       <If when={onlyChanges() && p.filter?.summary(tree().count)}>{summary => <Text class="text-xs text-muted-foreground">{summary()}</Text>}</If>
       <If when={p.selected && tree().index.get(p.selected)?.path}>{path =>
         <Text class="font-mono text-xs text-muted-foreground">{path()}</Text>
