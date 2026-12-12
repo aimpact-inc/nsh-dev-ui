@@ -105,3 +105,19 @@ test("show the latest notice first and let the user inspect older work", async (
   expect(app.shows("id:sample-ToastStack >> text:Tests complete")).toBe(true);
   expect(app.shows("Updates · 2")).toBe(false);
 });
+
+test("keep inline controls stable on hover and expand the standalone notice stack", async () => {
+  const app = await open("./App.tsx", {platform: "linux", width: 1120, height: 2700});
+  await app.press("id:library");
+  await app.press("id:group-Tools");
+  const panel = "id:sample-ToastStack >> ";
+  const before = app.layout("id:sample-RunDrawer")!.y;
+  await app.hover(panel + "text:Building");
+  expect(app.shows(panel + "text:Tests complete")).toBe(false);
+  expect(app.layout("id:sample-RunDrawer")!.y).toBe(before);
+  await app.press("id:pick-ToastStack");
+  await app.hover(panel + "text:Building");
+  expect(app.shows(panel + "text:Tests complete")).toBe(true);
+  await app.hover("id:library");
+  expect(app.shows(panel + "text:Tests complete")).toBe(false);
+});

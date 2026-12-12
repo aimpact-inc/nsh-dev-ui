@@ -1,9 +1,10 @@
 import { signal, View } from "nsh";
 import * as UI from "dev-ui";
 import { Row } from "../../src/parts.tsx";
-import { Sample } from "./Sample.tsx";
+import { Sample, SampleFilter } from "./Sample.tsx";
 
 export function Tools() {
+  const filter = SampleFilter();
   const message = signal("No action yet");
   const notify = (value: string) => message.set(value);
   const tools = [{ id: "select", label: "Select", icon: "mouse-pointer-2" }, { id: "note", label: "Sticky note", icon: "sticky-note" }] as const;
@@ -48,7 +49,8 @@ export function Tools() {
           onDecision={(id, decision) => edits.set(edits().map(e => e.id === id ? { ...e, decision } : e))} />
       </Sample>
       <Sample title="ToastStack">
-        <UI.ToastStack notices={notices()} expandLabel="Updates" dismissLabel="Dismiss" onDismiss={id => notices.set(notices().filter(n => n.id !== id))} />
+        <UI.ToastStack notices={notices()} expandOnHover={filter() === "ToastStack"}
+          expandLabel="Updates" dismissLabel="Dismiss" onDismiss={id => notices.set(notices().filter(n => n.id !== id))} />
       </Sample>
       <Sample title="ActionCards">
         <UI.ActionCards cards={[{id: "1", label: "Preview update", detail: "One change", action: command,

@@ -25,7 +25,7 @@ test("show distributed cost, timing and folded logs", async () => {
 });
 
 test("review edits and inspect command output", async () => {
-  const app = await open("./App.tsx", { width: 960, height: 3200 });
+  const app = await open("./App.tsx", { width: 960, height: 4800 });
   await app.press("id:library");
   await app.press("id:group-Tools");
   await app.press("Desktop");

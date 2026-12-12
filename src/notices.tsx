@@ -82,16 +82,18 @@ export function Toast(p: DismissProps & { notice: Notice }) {
 /** Oldest first in the model. Keep hidden rows mounted so durations keep running. */
 export function ToastStack(p: DismissProps & {
   notices: readonly Notice[]; expandLabel: string;
+  /** Disable for inline stacks where hovering would shift other controls under the pointer. */
+  expandOnHover?: boolean;
 }) {
   const expanded = signal(false);
   const hover = signal(false);
-  const visible = () => p.notices.length > 1 && (expanded() || hover());
+  const visible = () => p.notices.length > 1 && (expanded() || (p.expandOnHover !== false && hover()));
   effect(() => { if (p.notices.length < 2) expanded.set(false); });
   return (
     <View class="gap-2" onMouseEnter={() => hover.set(true)} onMouseLeave={() => hover.set(false)}>
       <Each of={[...p.notices].reverse()} key={n => n.id}>
         {(n, index) => <View class={index() === 0 || visible() ? "" : "hidden"}>
-          <Toast notice={n()} paused={p.paused || visible()} dismissLabel={p.dismissLabel} onDismiss={p.onDismiss} />
+          <Toast notice={n()} paused={p.paused || hover() || visible()} dismissLabel={p.dismissLabel} onDismiss={p.onDismiss} />
         </View>}
       </Each>
       <If when={p.notices.length > 1}>
