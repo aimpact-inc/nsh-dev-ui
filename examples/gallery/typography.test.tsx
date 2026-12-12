@@ -47,3 +47,20 @@ test("keep the status action and progress bar inside the phone card", async () =
   await app.press("Open review");
   expect(app.shows("text:Review App.tsx")).toBe(true);
 });
+
+test("search local vectors, resize a sample and return to the component library", async () => {
+  const app = await open("./App.tsx", {width: 390, height: 844});
+  await app.press("id:library");
+  await app.press("id:type-icons");
+  await app.waitFor("text:Inter / JetBrains Mono");
+  expect(app.shows("id:icon-activity")).toBe(true);
+  await app.type("id:icon-query", "file diff");
+  expect(app.shows("id:icon-activity")).toBe(false);
+  await app.press("id:icon-file-diff");
+  await app.press("32");
+  expect(app.layout("id:chosen-icon")!.width).toBe(32);
+  expect(app.shows('text:<Icon name="file-diff" size={32} />')).toBe(true);
+  await app.press("id:group-Data");
+  expect(app.shows("id:sample-LineChart")).toBe(true);
+  expect(app.shows("id:chosen-icon")).toBe(false);
+});

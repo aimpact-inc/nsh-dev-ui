@@ -13,6 +13,7 @@ function iconURL(name: IconName) {
 }
 
 export type IconName = keyof typeof shapes;
+export const iconNames: readonly IconName[] = Object.freeze(Object.keys(shapes) as IconName[]);
 
 export interface IconProps {
   name: IconName;

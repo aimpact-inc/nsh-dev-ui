@@ -1,3 +1,4 @@
+import { Symbols } from "./Symbols.tsx";
 import { ControlsSamples } from "./extended/Controls.tsx";
 import { PickersSamples } from "./extended/Pickers.tsx";
 import { ChartsSamples } from "./extended/Charts.tsx";
@@ -269,6 +270,7 @@ function Runs() {
 export function Library() {
   const group = signal<Group>(groups[0]);
   const query = signal("");
+  const symbols = signal(false);
   const selection = signal<ComponentName | null>(null);
   const wide = () => windowSize().width >= 850;
   const keyword = () => query().toLowerCase().replace(/[\s_-]/g, "");
@@ -277,6 +279,7 @@ export function Library() {
   let menu: ScrollRef | undefined;
   function navigate(next: Group, name: ComponentName | null = null) {
     query.set("");
+    symbols.set(false);
     group.set(next);
     selection.set(name);
     content?.scrollTo({ y: 0, animated: false });
@@ -300,19 +303,31 @@ export function Library() {
             <Text class="rounded-md bg-muted px-2 py-1 text-xs tabular-nums text-muted-foreground">{inventory.length}</Text>
           </View>
         </If>
-        <View class="flex-row items-center gap-2 rounded-lg border border-border bg-background pl-3 focus-within:border-primary">
-          <Icon name="search" class="text-muted-foreground" />
-          <Input testID="find-component" class="h-10 flex-1 text-sm text-foreground" placeholder="Find a component" accessibilityLabel="Find a component"
-            value={query()} onChange={e => query.set(e.value)}
-            onSubmit={() => { const first = results()[0]; if (first) navigate(first.group, first.name); }} />
-          <If when={query()}><IconButton compact label="Clear search" icon="x" onPress={() => query.set("")} /></If>
+        <View class={wide() ? "gap-2" : "flex-row items-center gap-2"}>
+          <Button testID="type-icons" accessibilityLabel="Type & icons" selected={symbols()}
+            class="h-11 min-w-11 flex-row items-center justify-center gap-2 rounded-lg border border-border hover:bg-muted selected:bg-primary/10 focus-visible:ring-2"
+            onPress={() => {
+              symbols.set(!symbols());
+              query.set("");
+              content?.scrollTo({y: 0, animated: false});
+            }}>
+            <Icon name="type" size={18} class={symbols() ? "text-primary" : "text-muted-foreground"} />
+            <If when={wide()}><Text class="text-sm font-semibold text-foreground">Type & icons</Text></If>
+          </Button>
+          <View class={`flex-row items-center gap-2 rounded-lg border border-border bg-background pl-3 focus-within:border-primary ${wide() ? "" : "flex-1"}`}>
+            <Icon name="search" class="text-muted-foreground" />
+            <Input testID="find-component" class="h-10 flex-1 text-sm text-foreground" placeholder="Find a component" accessibilityLabel="Find a component"
+              value={query()} onChange={e => query.set(e.value)}
+              onSubmit={() => { const first = results()[0]; if (first) navigate(first.group, first.name); }} />
+            <If when={query()}><IconButton compact label="Clear search" icon="x" onPress={() => query.set("")} /></If>
+          </View>
         </View>
         <If when={keyword()} else={
-          <Scroll ref={node => { menu = node; }} horizontal={!wide()} class={wide() ? "flex-1" : "h-11"}>
+          <Scroll ref={node => { menu = node; }} horizontal={!wide()} scrollbar={wide()} class={wide() ? "flex-1" : "h-11"}>
             <View class={wide() ? "gap-1 pb-5" : "flex-row items-center gap-1"}>
               <Each of={groups} key={g => g.id}>
                 {g => {
-                  const active = () => g().id === group().id;
+                  const active = () => !symbols() && g().id === group().id;
                   return (
                     <View class={wide() ? "gap-1" : "shrink-0"}
                       onLayout={({bounds}) => {
@@ -356,34 +371,39 @@ export function Library() {
       </View>
       <Scroll ref={ref => { content = ref; }} class="flex-1">
         <View class={wide() ? "mx-auto w-full max-w-3xl gap-3 p-7" : "gap-3 p-3"}>
-          <If when={isExtended(group()) && !selection()}>
-            <View class="flex-row items-center gap-2">
-              <Icon name={group().icon} class="text-primary" size={18} />
-              <Text class="flex-1 text-sm font-semibold text-foreground">{group().label}</Text>
-              <Text class="font-mono text-xs text-muted-foreground">dev-ui/extended</Text>
-            </View>
+          <If when={symbols()} else={
+            <View class="gap-3">
+              <If when={isExtended(group()) && !selection()}>
+                <View class="flex-row items-center gap-2">
+                  <Icon name={group().icon} class="text-primary" size={18} />
+                  <Text class="flex-1 text-sm font-semibold text-foreground">{group().label}</Text>
+                  <Text class="font-mono text-xs text-muted-foreground">dev-ui/extended</Text>
+                </View>
+              </If>
+              <If when={selection()}>{name =>
+                <View class="flex-row flex-wrap items-center justify-between gap-2">
+                  <Chip quiet icon="arrow-left" label={group().label} onPress={() => navigate(group())} />
+                  <Text class="font-mono text-xs text-muted-foreground">{isExtended(group()) ? "dev-ui/extended" : "dev-ui"}</Text>
+                </View>
+              }</If>
+              <SampleFilter.Provider value={selection}>
+                <If when={group().id === "Chat"}><Conversation /></If>
+                <If when={group().id === "Data"}><Data /></If>
+                <If when={group().id === "Team"}><Collaboration /></If>
+                <If when={group().id === "Tools"}><Tools /></If>
+                <If when={group().id === "Runs"}><Runs /></If>
+                <If when={group().id === "Controls"}><ControlsSamples /></If>
+                <If when={group().id === "Pickers"}><PickersSamples /></If>
+                <If when={group().id === "Charts"}><ChartsSamples /></If>
+                <If when={group().id === "Work"}><WorkSamples /></If>
+                <If when={group().id === "Account"}><AccountSamples /></If>
+                <If when={group().id === "Edit"}><EditSamples /></If>
+                <If when={group().id === "Agent"}><AgentSamples /></If>
+                <If when={group().id === "Canvas"}><CanvasSamples /></If>
+              </SampleFilter.Provider>
+            </View>}>
+            <Symbols />
           </If>
-          <If when={selection()}>{name =>
-            <View class="flex-row flex-wrap items-center justify-between gap-2">
-              <Chip quiet icon="arrow-left" label={group().label} onPress={() => navigate(group())} />
-              <Text class="font-mono text-xs text-muted-foreground">{isExtended(group()) ? "dev-ui/extended" : "dev-ui"}</Text>
-            </View>
-          }</If>
-          <SampleFilter.Provider value={selection}>
-            <If when={group().id === "Chat"}><Conversation /></If>
-            <If when={group().id === "Data"}><Data /></If>
-            <If when={group().id === "Team"}><Collaboration /></If>
-            <If when={group().id === "Tools"}><Tools /></If>
-            <If when={group().id === "Runs"}><Runs /></If>
-            <If when={group().id === "Controls"}><ControlsSamples /></If>
-            <If when={group().id === "Pickers"}><PickersSamples /></If>
-            <If when={group().id === "Charts"}><ChartsSamples /></If>
-            <If when={group().id === "Work"}><WorkSamples /></If>
-            <If when={group().id === "Account"}><AccountSamples /></If>
-            <If when={group().id === "Edit"}><EditSamples /></If>
-            <If when={group().id === "Agent"}><AgentSamples /></If>
-            <If when={group().id === "Canvas"}><CanvasSamples /></If>
-          </SampleFilter.Provider>
         </View>
       </Scroll>
     </View>
