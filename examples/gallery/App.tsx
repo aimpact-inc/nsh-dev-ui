@@ -1,4 +1,5 @@
 import { colorScheme, mount, Scroll, setColorScheme, signal, Text, View, windowSize, type Point } from "nsh";
+import { Library } from "./Library.tsx";
 import { Button, Input } from "nsh/base";
 import {
   AgentAvatar, CodeBlock, ContextMeter, DiffViewer, FileChange, LiveAnswer, PermissionGate,
@@ -196,7 +197,7 @@ function BoardDemo() {
 }
 
 function App() {
-  const board = signal(false);
+  const page = signal("flow");
   return (
     <View class="flex-1 bg-background">
       <View class="flex-row flex-wrap items-center justify-between gap-1 border-b border-border bg-card px-3 py-2">
@@ -210,14 +211,16 @@ function App() {
           </View>
         </If>
         <View class="flex-row items-center gap-1">
-          <Action id="workflow" text="Workflow" active={!board()} onPress={() => board.set(false)} />
-          <Action id="whiteboard" text="Whiteboard" active={board()} onPress={() => board.set(true)} />
+          <Action id="workflow" text="Workflow" active={page() === "flow"} onPress={() => page.set("flow")} />
+          <Action id="library" text="Library" active={page() === "library"} onPress={() => page.set("library")} />
+          <Action id="whiteboard" text="Whiteboard" active={page() === "board"} onPress={() => page.set("board")} />
         </View>
         <Action id="theme" text={colorScheme() === "dark" ? "Light" : "Dark"}
           onPress={() => setColorScheme(colorScheme() === "dark" ? "light" : "dark")} />
       </View>
-      <View class={board() ? "hidden" : "flex-1"}><FlowDemo /></View>
-      <View class={board() ? "flex-1" : "hidden"}><BoardDemo /></View>
+      <If when={page() === "library"}><Library /></If>
+      <View class={page() === "flow" ? "flex-1" : "hidden"}><FlowDemo /></View>
+      <View class={page() === "board" ? "flex-1" : "hidden"}><BoardDemo /></View>
     </View>
   );
 }
