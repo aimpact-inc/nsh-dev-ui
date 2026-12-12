@@ -1,6 +1,7 @@
+import * as Extended from "dev-ui/extended";
 import { expect, test, open } from "nsh/test";
 import * as Dev from "dev-ui";
-import { inventory, groups } from "./inventory.ts";
+import { coreGroups, extendedGroups, inventory, groups } from "./inventory.ts";
 import * as Templates from "dev-ui/templates";
 
 // bydesignme/designme-dev 4af23ba, packages/react/src/index.ts, components/ only.
@@ -22,7 +23,7 @@ const components = [
 ] as const satisfies readonly (keyof typeof Dev)[];
 
 test("expose the 55 DesignMe components and both NSH templates", () => {
-  expect(inventory.map(item => item.name).sort()).toEqual([...components].sort());
+  expect(coreGroups.flatMap(g => [...g.items]).sort()).toEqual([...components].sort());
   expect(new Set(components).size).toBe(55);
   for (const name of components) expect(typeof Dev[name]).toBe("function");
   expect(typeof Templates.WorkflowEditor).toBe("function");
@@ -49,4 +50,11 @@ test("search the entire library and focus a single component", async () => {
   expect(app.shows("id:sample-ParallelAgents")).toBe(false);
   await app.press("id:group-Runs");
   expect(app.shows("id:sample-ParallelAgents")).toBe(true);
+});
+
+test("export every unlisted sample only once in the combined inventory", () => {
+  expect(new Set(inventory.map(c => c.name)).size).toBe(inventory.length);
+  for (const group of extendedGroups) {
+    for (const name of group.items) expect(typeof Extended[name]).toBe("function");
+  }
 });

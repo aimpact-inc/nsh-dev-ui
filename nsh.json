@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "exports": {
     "dev-ui": "./src/index.ts",
+    "dev-ui/extended": "./src/extended.ts",
     "dev-ui/templates": "./src/templates.tsx",
     "dev-ui/themes": "./src/themes.ts",
     "dev-ui/catalog": "./src/catalog.tsx"

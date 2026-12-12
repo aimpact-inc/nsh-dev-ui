@@ -8,6 +8,7 @@
       "exports": {
         "dev-ui": "./src/index.ts",
         "dev-ui/catalog": "./src/catalog.tsx",
+        "dev-ui/extended": "./src/extended.ts",
         "dev-ui/templates": "./src/templates.tsx",
         "dev-ui/themes": "./src/themes.ts"
       }

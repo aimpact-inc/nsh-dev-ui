@@ -1,6 +1,7 @@
+import type * as Extended from "dev-ui/extended";
 import type * as UI from "dev-ui";
 
-export const groups = [
+export const coreGroups = [
   { id: "Chat", icon: "messages-square", label: "Conversation", items: [
     "Composer", "ModelPicker", "AttachmentTray", "AnswerActionBar", "ResponseVersions",
     "FeedbackSheet", "CitationHoverCard", "LiveAnswer", "PlanReview", "ContextMeter",
@@ -31,7 +32,20 @@ export const groups = [
   items: readonly (keyof typeof UI)[];
 }[];
 
+export const extendedGroups = [
+  { id: "Controls", icon: "sliders-horizontal", label: "Controls", items: [
+    "Badge", "Buttons", "Progress", "Slider", "NumberField", "Stepper", "MultiSelect", "OtpField",
+  ] },
+] as const satisfies readonly {
+  id: string;
+  icon: UI.IconName;
+  label: string;
+  items: readonly (keyof typeof Extended)[];
+}[];
+
+export const groups = [...coreGroups, ...extendedGroups] as const;
 export type Group = typeof groups[number];
 export type ComponentName = Group["items"][number];
 export const inventory = groups.flatMap(g => g.items.map(name => ({ name, group: g })));
+export const isExtended = (g: Group) => extendedGroups.some(other => other.id === g.id);
 export const displayName = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1 $2");

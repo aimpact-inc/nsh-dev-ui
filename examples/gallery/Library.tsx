@@ -1,8 +1,9 @@
+import { ControlsSamples } from "./extended/Controls.tsx";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
 import { Input } from "../../src/typography.tsx";
 import { IconButton } from "../../src/parts.tsx";
-import { displayName, groups, inventory, type Group, type ComponentName } from "./inventory.ts";
+import { displayName, isExtended, extendedGroups, groups, inventory, type Group, type ComponentName } from "./inventory.ts";
 import { Data, Collaboration } from "./Basics.tsx";
 import { cleanup, Clipboard, effect, Scroll, signal, View, windowSize, type ScrollRef } from "nsh";
 import { Tools } from "./Tools.tsx";
@@ -299,13 +300,16 @@ export function Library() {
           <If when={query()}><IconButton compact label="Clear search" icon="x" onPress={() => query.set("")} /></If>
         </View>
         <If when={keyword()} else={
-          <Scroll class={wide() ? "flex-1" : "h-11"}>
+          <Scroll horizontal={!wide()} class={wide() ? "flex-1" : "h-11"}>
             <View class={wide() ? "gap-1 pb-5" : "flex-row items-center gap-1"}>
               <Each of={groups} key={g => g.id}>
                 {g => {
                   const active = () => g().id === group().id;
                   return (
-                    <View class={wide() ? "gap-1" : "flex-1"}>
+                    <View class={wide() ? "gap-1" : "shrink-0"}>
+                      <If when={wide() && g().id === extendedGroups[0].id}>
+                        <Text class="mt-3 border-t border-border px-2 py-2 text-xs font-semibold text-muted-foreground">Extended</Text>
+                      </If>
                       <Button testID={"group-" + g().id} accessibilityLabel={g().label} selected={active()}
                         class="h-10 flex-row items-center justify-center gap-2 rounded-lg px-2 hover:bg-muted selected:bg-muted"
                         onPress={() => navigate(g())}>
@@ -339,6 +343,13 @@ export function Library() {
       </View>
       <Scroll ref={ref => { content = ref; }} class="flex-1">
         <View class={wide() ? "mx-auto w-full max-w-3xl gap-3 p-7" : "gap-3 p-3"}>
+          <If when={isExtended(group())}>
+            <View class="flex-row items-center gap-2">
+              <Icon name={group().icon} class="text-primary" size={18} />
+              <Text class="flex-1 text-sm font-semibold text-foreground">{group().label}</Text>
+              <Text class="font-mono text-xs text-muted-foreground">dev-ui/extended</Text>
+            </View>
+          </If>
           <If when={selection()}>{name =>
             <View class="self-start">
               <Chip quiet icon="arrow-left" label={group().label} onPress={() => navigate(group())} />
@@ -350,6 +361,7 @@ export function Library() {
             <If when={group().id === "Team"}><Collaboration /></If>
             <If when={group().id === "Tools"}><Tools /></If>
             <If when={group().id === "Runs"}><Runs /></If>
+            <If when={group().id === "Controls"}><ControlsSamples /></If>
           </SampleFilter.Provider>
         </View>
       </Scroll>
