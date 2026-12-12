@@ -40,3 +40,35 @@ test("review edits and inspect command output", async () => {
   await app.press("id:sample-FileExplorer >> preview.ts");
   expect(app.shows("text:File preview")).toBe(true);
 });
+
+test("inspect health factors and find a gap in the week", async () => {
+  const app = await open("./App.tsx", { width: 990, height: 2600 });
+  await app.press("id:library");
+  await app.press("id:group-Data");
+  await app.press("Test coverage");
+  expect(app.shows("text:84% of statements")).toBe(true);
+  await app.press("Find time");
+  expect(app.shows("text:Mon at minute 570")).toBe(true);
+  await app.press("Join");
+  expect(app.shows("text:Join requested")).toBe(true);
+});
+
+test("scope search, validate a draft and post a comment", async () => {
+  const app = await open("./App.tsx", { width: 1000, height: 2300 });
+  await app.press("id:library");
+  await app.press("id:group-Team");
+  await app.press("id:sample-SegmentedControl >> Personal");
+  await app.press("Last review");
+  expect(app.shows("text:Searching solo for Last review")).toBe(true);
+  await app.press("Create");
+  expect(app.shows("text:Name required")).toBe(true);
+  await app.press("Draft");
+  await app.press("Create");
+  expect(app.shows("text:Created Review assistant")).toBe(true);
+  await app.type("Leave a comment", "@Ad");
+  await app.press("@Ada");
+  await app.press("Post");
+  expect(app.shows("text:@Ada")).toBe(true);
+  await app.press("Mark all read");
+  expect(app.shows("text:Unread · 0")).toBe(true);
+});

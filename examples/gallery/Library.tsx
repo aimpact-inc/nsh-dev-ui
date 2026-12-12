@@ -1,3 +1,4 @@
+import { Data, Collaboration } from "./Basics.tsx";
 import { Scroll, signal, View } from "nsh";
 import { Tools } from "./Tools.tsx";
 import { Sample } from "./Sample.tsx";
@@ -102,13 +103,15 @@ export function Library() {
   return (
     <View class="flex-1">
       <View class="flex-row flex-wrap gap-2 border-b border-border bg-card p-3">
-        <Each of={["Chat", "Runs", "Tools"]} key={name => name}>
+        <Each of={["Chat", "Runs", "Tools", "Data", "Team"]} key={name => name}>
           {name => <Chip testID={"group-" + name()} label={name()} active={group() === name()} onPress={() => group.set(name())} />}
         </Each>
       </View>
       <Scroll class="flex-1">
         <View class="mx-auto w-full max-w-2xl gap-4 p-4">
           <If when={group() === "Chat"}><Conversation /></If>
+          <If when={group() === "Data"}><Data /></If>
+          <If when={group() === "Team"}><Collaboration /></If>
           <If when={group() === "Tools"}><Tools /></If>
           <If when={group() === "Runs"}><Runs /></If>
         </View>
