@@ -46,7 +46,8 @@ export function Symbols() {
   const query = signal("");
   const selected = signal("");
   const available = signal(320);
-  const matching = computed(() => iconNames.filter(icon =>
+  const icons = iconNames();
+  const matching = computed(() => icons.filter(icon =>
     icon.replace(/-/g, "").includes(query().toLowerCase().replace(/[\s_-]/g, ""))));
   const width = () => Math.floor(available() / Math.max(2, Math.floor(available() / 100)));
   const snippet = () => '<Icon name="' + name() + '" size={' + size() + '} />';

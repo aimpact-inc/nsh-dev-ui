@@ -13,7 +13,11 @@ function iconURL(name: IconName) {
 }
 
 export type IconName = keyof typeof shapes;
-export const iconNames: readonly IconName[] = Object.freeze(Object.keys(shapes) as IconName[]);
+/** Enumerate only when the icon picker is used. Eager enumeration retains all
+ * SVG strings in bundles that only import text and code components. */
+export function iconNames(): readonly IconName[] {
+  return Object.keys(shapes) as IconName[];
+}
 
 export interface IconProps {
   name: IconName;

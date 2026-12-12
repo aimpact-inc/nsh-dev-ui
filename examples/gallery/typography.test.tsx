@@ -1,3 +1,4 @@
+import { iconNames } from "dev-ui";
 import { expect, open, test } from "nsh/test";
 
 test("both bundled fonts register and the UI and code keep separate fallback stacks", async () => {
@@ -52,6 +53,7 @@ test("search local vectors, resize a sample and return to the component library"
   const app = await open("./App.tsx", {width: 390, height: 844});
   await app.press("id:library");
   await app.press("id:type-icons");
+  expect(new Set(iconNames()).size).toBe(167);
   await app.waitFor("text:Inter / JetBrains Mono");
   expect(app.shows("id:icon-activity")).toBe(true);
   await app.type("id:icon-query", "file diff");
