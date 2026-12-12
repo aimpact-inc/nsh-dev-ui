@@ -1,6 +1,6 @@
 # dev-ui
 
-NSH components for coding agents. Explore a pull request as a workflow, inspect a diff, and arrange review ideas on a whiteboard. The gallery uses local example data. Approving a change in it never writes a file.
+NSH 0.9 components for coding agents. The package covers the 55 components in the [DesignMe component index](https://github.com/bydesignme/designme-dev/blob/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/index.ts) and two interactive templates. Explore a pull request as a workflow, inspect a diff, and arrange review ideas on a whiteboard. The gallery uses local example data. Approving a change in it never writes a file.
 
 ![Workflow with a review inspector](docs/workflow.png)
 ![Whiteboard with connected notes in dark mode](docs/whiteboard.png)
@@ -17,7 +17,31 @@ nsh build
 nsh dev
 ```
 
-Choose a workflow step to inspect its result. Drag a card to move it or drag the background to pan. The wheel and the plus and minus buttons zoom. Fit returns to the whole graph. On the whiteboard, select a note and use Connect, then select its target. Enter text to add or replace a note. Undo and redo keep up to 50 edits in this session.
+The gallery imports both examples from `dev-ui/templates`. Mount `<WorkflowEditor />` or `<WhiteboardTemplate />` in a bounded view for the complete local demo. Use `Workflow` and `Whiteboard` from `dev-ui` for application data.
+
+Choose a workflow step to inspect its result. Rename it or insert another step. Restore returns to the previous graph edit. Replay starts another simulated review. Open Run log to compare decisions and inspect JSON.
+
+Drag a card to move it or drag the background to pan. The wheel and the plus and minus buttons zoom. Fit returns to the whole graph. On the whiteboard, select a note and use Connect, then select its target. Enter text to add or replace a note. The tool rail supports pen, eraser, shapes and plain text. Comments belong to the selected note. Follow Ada tracks a simulated cursor. Undo and redo keep up to 50 edits in this session.
+
+## Component inventory
+
+The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream list. The NSH APIs use signals, host actions, native controls and app light/dark tokens. They have their own props and styling. The React hooks, HTML/CSS themes and web animation assets stay upstream.
+
+| Source | Components |
+| --- | --- |
+| [Activity](src/activity.tsx) | StatusPill |
+| [Collaboration](src/collaboration.tsx) | SegmentedControl, Tooltip, ContextMenu, SearchInput, Form, Banner, Comments, Notifications, ProfileMenu |
+| [Content](src/content.tsx) | LiveAnswer |
+| [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, ModelPicker, AttachmentTray, Composer, FeedbackSheet, CitationHoverCard, SourceStack |
+| [Data](src/data.tsx) | LineChart, StatCards, HealthScore, SetLimit, DatePicker, EventCalendar, MeetingCard |
+| [Review](src/review.tsx) | PermissionGate, PlanReview |
+| [Runs](src/runs.tsx) | ThinkingStates, Thinking, ReasoningTrail, StepLoader, ParallelAgents, DelegationTree, ApprovalQueue, AgentRunTimeline, TraceView, WebSearch, TerminalStream |
+| [Tools](src/tools.tsx) | DecisionPrompt, ActionCards, InlineTextDiff, Toast, ToastStack, ToolRail, ZoomBar, RunDrawer, CommandPalette, TeamMemory, ToolConnections, KnowledgeSources, RecurringJobs, FileExplorer |
+| [Usage](src/usage.tsx) | ContextMeter, RunCost |
+
+Open Library to explore [Chat and Runs](examples/gallery/Library.tsx), [Tools](examples/gallery/Tools.tsx), [Data and Team](examples/gallery/Basics.tsx). The gallery simulates requests locally. Supply host callbacks for jobs, billing, storage, collaboration and account actions.
+
+![Library charts and reports in dark mode](docs/library.png)
 
 ## Use the components
 
@@ -69,4 +93,4 @@ The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders li
 
 ## License
 
-Apache-2.0. The workflow editor and whiteboard templates in [DesignMe](https://github.com/bydesignme/designme-dev) inspired the interaction design. The components here use NSH APIs.
+Apache-2.0. The MIT-licensed library and templates in [DesignMe](https://github.com/bydesignme/designme-dev) inspired the interaction design. The components here use NSH APIs.
