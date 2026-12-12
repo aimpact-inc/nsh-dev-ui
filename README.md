@@ -23,6 +23,8 @@ nsh dev
 
 To check the browser build, run `nsh test --target web --browser /path/to/chromium` in the gallery directory. The web tests use a pointer drag and a right click where the headless tests use touch and a long press. Run `nsh package --target web` for a static gallery to serve over HTTP.
 
+For a native pass on a Linux workstation with GTK, run `nsh test --target linux`. When using Xvfb, give the virtual display enough space for the tall sample groups. We tested both the gallery and catalog with `xvfb-run -a --server-args="-screen 0 1650x6630x24" nsh test --target linux`.
+
 The gallery imports both examples from `dev-ui/templates`. Mount `<WorkflowEditor />` or `<WhiteboardTemplate />` in a bounded view for the complete local demo. Use `Workflow` and `Whiteboard` from `dev-ui` for application data.
 
 Select a workflow step to inspect its inputs and output. Edit the step or insert a new one, set an upstream input and replay the run. The demo evaluates the edited graph in dependency order. Restore an earlier version or compare the log, decisions and JSON saved with each run.
@@ -112,7 +114,7 @@ Open Library and search by component name. Press Enter to isolate the first resu
 # From a local checkout
 nsh add --path ../nsh-dev-ui
 # Or pin a reviewed commit in your app
-nsh add github:aimpact-inc/nsh-dev-ui --rev b7f2eb43fa93ded2f975ba93f3fe563a40966688
+nsh add github:aimpact-inc/nsh-dev-ui --rev 748c8ab9677d9b64663dd7ec96942c1d5e80bf1a
 ```
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.
