@@ -2,3 +2,4 @@ export * from "./extended/controls.tsx";
 export * from "./extended/pickers.tsx";
 export * from "./extended/charts.tsx";
 export * from "./extended/work.tsx";
+export * from "./extended/account.tsx";

@@ -45,6 +45,9 @@ export const extendedGroups = [
   { id: "Work", icon: "panels-top-left", label: "Workspaces", items: [
     "WorkspaceRail", "DetailsPanel", "AccountTable", "TaskTable", "TicketList", "KanbanBoard", "InviteToCollaborate", "Reactions",
   ] },
+  { id: "Account", icon: "credit-card", label: "Account and billing", items: [
+    "SignIn", "SocialSignIn", "PricingCards", "PaymentForm",
+  ] },
 ] as const satisfies readonly {
   id: string;
   icon: UI.IconName;
