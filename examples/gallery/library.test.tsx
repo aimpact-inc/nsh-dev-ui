@@ -30,8 +30,9 @@ test("review edits and inspect command output", async () => {
   await app.press("id:group-Tools");
   await app.press("Desktop");
   await app.press("Continue");
+  await app.press("Agent decides");
   expect(app.shows("text:Target Desktop")).toBe(true);
-  await app.press("Keep");
+  await app.press("Keep remaining");
   expect(app.shows("text:Possibly fixes previews")).toBe(false);
   await app.press("Run 128");
   await app.press("Log");

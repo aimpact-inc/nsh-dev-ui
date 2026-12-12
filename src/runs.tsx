@@ -32,7 +32,7 @@ export function ParallelAgents(p: {
                 accessibilityLabel={a().label} expanded={a().log?.length ? open() : null} disabled={a().disabled}
                 onPress={() => { expanded.set(open() ? null : a().id); p.onInspect?.(a().id); }}>
                 <Row title={a().label} detail={a().detail} icon={a().icon ?? "bot"}>
-                  <StatusPill {...a().status} />
+                  <StatusPill state={a().status.state} label={a().status.label} icon={a().status.icon} meta={a().status.meta} />
                   <If when={a().log?.length}>
                     <Icon name={open() ? "chevron-down" : "chevron-right"} class="text-muted-foreground" />
                   </If>
@@ -90,7 +90,7 @@ export function DelegationTree(p: {
           }}>
           <Row icon={q.item.children.length ? open() ? "chevron-down" : "chevron-right" : "bot"}
             title={q.item.label} detail={q.item.detail}>
-            <If when={q.item.status}>{status => <StatusPill {...status()} />}</If>
+            <If when={q.item.status}>{status => <StatusPill state={status().state} label={status().label} icon={status().icon} meta={status().meta} />}</If>
             <Text class="text-sm tabular-nums text-foreground">{p.format(q.item.total)}</Text>
           </Row>
         </Button>
@@ -146,7 +146,7 @@ export function ApprovalQueue(p: {
                     <Button disabled={run().disabled} accessibilityLabel={run().label} onPress={() => p.onOpen(run().id)}
                       class="min-w-44 flex-1 rounded-lg hover:bg-muted focus-visible:ring-2">
                       <Row title={run().label} icon={run().icon ?? "bot"} detail={[run().agent, run().detail].filter(Boolean).join(" · ")}>
-                        <StatusPill {...run().status} />
+                        <StatusPill state={run().status.state} label={run().status.label} icon={run().status.icon} meta={run().status.meta} />
                       </Row>
                     </Button>
                     <If when={run().action}>{a => <Chip active label={a().label} disabled={run().disabled || a().disabled}

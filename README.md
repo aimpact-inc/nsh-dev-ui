@@ -45,12 +45,14 @@ The [export test](examples/gallery/exports.test.tsx) checks the pinned upstream 
 | [Content](src/content.tsx) | LiveAnswer |
 | [Conversation](src/conversation.tsx) | AnswerActionBar, ResponseVersions, FeedbackSheet |
 | [Data](src/data.tsx) | LineChart, StatCards, HealthScore, SetLimit, DatePicker, EventCalendar, MeetingCard |
+| [Decisions](src/decisions.tsx) | DecisionPrompt, ActionCards, InlineTextDiff |
+| [Notices](src/notices.tsx) | Toast, ToastStack |
 | [Output](src/output.tsx) | WebSearch, TerminalStream |
 | [Review](src/review.tsx) | PermissionGate, PlanReview |
 | [Runs](src/runs.tsx) | ParallelAgents, DelegationTree, ApprovalQueue |
 | [Sources](src/sources.tsx) | CitationHoverCard, SourceStack |
 | [Thinking](src/thinking.tsx) | ThinkingStates, Thinking, ReasoningTrail, StepLoader |
-| [Tools](src/tools.tsx) | DecisionPrompt, ActionCards, InlineTextDiff, Toast, ToastStack, ToolRail, ZoomBar, RunDrawer, CommandPalette, TeamMemory, ToolConnections, KnowledgeSources, RecurringJobs, FileExplorer |
+| [Tools](src/tools.tsx) | ToolRail, ZoomBar, RunDrawer, CommandPalette, TeamMemory, ToolConnections, KnowledgeSources, RecurringJobs, FileExplorer |
 | [Trace](src/trace.tsx) | AgentRunTimeline, TraceView |
 | [Usage](src/usage.tsx) | ContextMeter, RunCost |
 

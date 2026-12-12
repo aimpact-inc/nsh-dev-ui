@@ -9,8 +9,9 @@ export function Tools() {
   const tools = [{ id: "select", label: "Select", icon: "mouse-pointer-2" }, { id: "note", label: "Sticky note", icon: "sticky-note" }] as const;
   const current = signal("select");
   const zoom = signal(1);
-  const notices = signal<UI.Notice[]>([{id: "1", label: "Tests complete", tone: "success"}, {id: "2", label: "Building", progress: 42}]);
-  const edits = signal<UI.Edit[]>([{id: "1", before: "Possibly fixes previews", after: "Fix preview length"}]);
+  const notices = signal<UI.Notice[]>([{id: "1", label: "Tests complete", tone: "success"}, {id: "2", label: "Building", tone: "working", progress: 42}]);
+  const edits = signal<UI.Edit[]>([{id: "1", before: "Possibly fixes previews", after: "Fix preview length", note: "Use a direct verb" },
+    {id: "2", before: "Tests passed", after: "All tests passed"}]);
   const memory = signal([{ id: "m", label: "Always write a test" }]);
   const enabled = signal(true);
   const access = signal("read");
@@ -20,11 +21,14 @@ export function Tools() {
     <View class="gap-4">
       <Row title="Local tool demo" detail={message()} />
       <Sample title="DecisionPrompt">
-        <UI.DecisionPrompt questions={[{id: "target", label: "Which target?", choices: [{id: "Web", label: "Web"}, {id: "Desktop", label: "Desktop"}]}]}
-          submit="Continue" onSubmit={answers => notify("Target " + answers.target)} />
+        <UI.DecisionPrompt questions={[{id: "target", label: "Which target?", choices: [{id: "Web", label: "Web"}, {id: "Desktop", label: "Desktop"}]},
+          {id: "channel", label: "Choose a channel", choices: [{id: "stable", label: "Stable"}, {id: "beta", label: "Beta"}], skipLabel: "Agent decides"}]}
+          backLabel="Back" doneLabel="Ready to build"
+          submit="Continue" onSubmit={answers => notify("Target " + answers.target + (answers.channel ? " · " + answers.channel : ""))} />
       </Sample>
       <Sample title="InlineTextDiff">
-        <UI.InlineTextDiff edits={edits()} acceptLabel="Keep" rejectLabel="Discard"
+        <UI.InlineTextDiff edits={[edits()[0]!, "Verification", edits()[1]!]}
+          bulk={{accept: "Keep remaining", reject: "Discard remaining", done: "Review complete"}} acceptLabel="Keep" rejectLabel="Discard"
           onDecision={(id, decision) => edits.set(edits().map(e => e.id === id ? { ...e, decision } : e))} />
       </Sample>
       <Sample title="ToastStack">

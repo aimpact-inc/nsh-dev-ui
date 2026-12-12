@@ -70,7 +70,7 @@ export function ModelPicker(p: {
       </Each>
       <If when={p.effort}>{e => <View class="gap-2">
         <Text class="text-sm font-medium text-foreground">{e().label}</Text>
-        <Choices {...e()} />
+        <Choices label={e().label} choices={e().choices} value={e().value} onChange={e().onChange} />
       </View>}</If>
       <If when={p.note}>{note => <Row title={note()} icon="circle-check" iconClass="text-success" />}</If>
     </View>
@@ -161,13 +161,15 @@ export function Composer(p: {
   return (
     <View class="gap-3 rounded-xl border border-border bg-card p-3 focus-within:border-primary">
       {p.children}
-      <If when={p.attachments}>{tray => <AttachmentTray {...tray()} />}</If>
+      <If when={p.attachments}>{tray => <AttachmentTray files={tray().files} onDrop={tray().onDrop}
+        onRemove={tray().onRemove} onRetry={tray().onRetry} removeLabel={tray().removeLabel}
+        retryLabel={tray().retryLabel} emptyLabel={tray().emptyLabel} add={tray().add} summary={tray().summary} />}</If>
       <Input multiline submitBehavior="submit" returnKeyType="send" onSubmit={e => submit(e.text)}
         class="min-h-16 max-h-40 text-sm leading-5 text-foreground" value={p.text} placeholder={p.placeholder}
         accessibilityLabel={p.placeholder} onChange={e => p.onChange(e.value)} />
-      <If when={p.contexts}>{choices => <Choices {...choices()} />}</If>
+      <If when={p.contexts}>{choices => <Choices label={choices().label} choices={choices().choices} value={choices().value} onChange={choices().onChange} />}</If>
       <View class="flex-row flex-wrap items-center gap-2">
-        <If when={p.modes}>{choices => <Choices {...choices()} />}</If>
+        <If when={p.modes}>{choices => <Choices label={choices().label} choices={choices().choices} value={choices().value} onChange={choices().onChange} />}</If>
         <If when={p.tools?.length}><Actions actions={p.tools ?? []} /></If>
         <View class="flex-1" />
         <If when={p.dictation}>{d =>

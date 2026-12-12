@@ -13,7 +13,7 @@ export function loadDevFonts() {
   return loading ??= Promise.all([register(Inter), register(JetBrainsMono)]);
 }
 
-function ensureFonts() {
+export function ensureFonts() {
   if (!loading) loadDevFonts().catch(e => console.warn("dev-ui uses the system font", e));
 }
 

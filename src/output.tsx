@@ -28,7 +28,7 @@ export function WebSearch(p: {
           {q => <View class="gap-2">
             <If when={q().detail || q().status}>
               <Row icon={q().icon ?? "search"} title={q().label} detail={q().detail}>
-                <If when={q().status}>{status => <StatusPill {...status()} />}</If>
+                <If when={q().status}>{status => <StatusPill state={status().state} label={status().label} icon={status().icon} meta={status().meta} />}</If>
               </Row>
             </If>
             <If when={q().results.length} else={<Text class="text-sm text-warning">{q().label} · {p.empty ?? "0"}</Text>}>
@@ -66,7 +66,7 @@ export function TerminalStream(p: {
       <View class="gap-2">
         <View class="flex-row flex-wrap items-center gap-2">
           <Text class="min-w-32 flex-1 font-mono text-sm font-semibold text-foreground">{"$ " + q.entry.command}</Text>
-          <StatusPill {...q.entry.status} meta={q.entry.exitCode === undefined ? q.entry.status.meta : String(q.entry.exitCode)} />
+          <StatusPill state={q.entry.status.state} label={q.entry.status.label} icon={q.entry.status.icon} meta={q.entry.exitCode === undefined ? q.entry.status.meta : String(q.entry.exitCode)} />
         </View>
         <If when={hidden()}>
           <Chip label={full() && p.lessLabel ? p.lessLabel : p.moreLabel + " · " + hidden()} expanded={full()}
@@ -93,7 +93,7 @@ export function TerminalStream(p: {
   return (
     <View class="gap-3 rounded-lg bg-muted p-3">
       <Row title={p.cwd} icon="square-terminal">
-        <If when={p.status}>{status => <StatusPill {...status()} />}</If>
+        <If when={p.status}>{status => <StatusPill state={status().state} label={status().label} icon={status().icon} meta={status().meta} />}</If>
         <If when={p.controls}>{controls => <Actions actions={controls()} />}</If>
       </Row>
       <Each of={p.entries} key={e => e.id}>

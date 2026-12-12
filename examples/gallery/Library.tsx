@@ -25,6 +25,7 @@ function Conversation() {
   const input = signal("");
   const compact = signal(false);
   const capped = signal(true);
+  const limitOn = signal(true);
   const plan = signal<UI.PlanItem[]>([{id: "test", title: "Check the build", done: false}]);
   const sending = signal(false);
   const model = signal("fast");
@@ -130,14 +131,18 @@ function Conversation() {
             run: () => plan.set(plan().map(item => ({...item, done: true})))}]} />
       </Sample>
       <Sample title="ContextMeter">
-        <UI.ContextMeter label="Context" used={compact() ? 2300 : 8200} limit={9000}
-          rows={[{id: "history", label: "Conversation", detail: compact() ? "300 tokens" : "6200 tokens"},
-            {id: "files", label: "Files", detail: "2000 tokens"}]}
+        <UI.ContextMeter label="Context" limit={9000}
+          parts={[{id: "history", label: "Conversation", tokens: compact() ? 300 : 6200, items: [compact() ? "1 summary" : "20 messages"]},
+            {id: "files", label: "Files", tokens: 2000, items: ["App.tsx", "preview.ts"]}]}
+          warning={compact() ? undefined : "Context almost full"}
           actions={[{id: "compact", label: compact() ? "Undo compact" : "Compact", run: () => compact.set(!compact())}]} />
       </Sample>
       <Sample title="RunCost">
         <UI.RunCost label="Run cost" amount="$0.45" budget={{used: 45, limit: 50, label: capped() ? "Paused at 90%" : "Budget $0.50"}}
-          actions={[{id: "cap", label: capped() ? "Resume" : "Pause at 90%", run: () => capped.set(!capped())}]} />
+          cap={{percent: 90, enabled: limitOn(), label: "Pause at 90%", onChange: v => limitOn.set(v)}}
+          status={capped() ? {state: "paused", label: "Paused"} : {state: "working", label: "Running"}}
+          rows={[{id: "compute", label: "Compute", detail: "$0.30"}, {id: "storage", label: "Storage", detail: "$0.15"}]}
+          actions={[{id: "toggle", icon: capped() ? "play" : "pause", label: capped() ? "Resume" : "Pause", run: () => capped.set(!capped())}]} />
       </Sample>
       <Sample title="SourceStack"><UI.SourceStack label="Sources" sources={[...sources, { id: "example", kind: "file", label: "App.tsx",
           icon: "file-code", quote: "The view reads <mark>count()</mark>.", relevance: 0.84 }]}
@@ -156,7 +161,10 @@ function Runs() {
     { id: "b", label: "Tester", status: working, percent: 65 },
   ];
   const selected = signal("");
-  const gate = signal("pending");
+  const gate = signal("");
+  const scope = signal(["read"]);
+  const duration = signal("once");
+  const stopped = signal(false);
   const notice = signal(true);
   const inspect = (id: string) => selected.set(id);
   return (
@@ -164,22 +172,38 @@ function Runs() {
       <Row title="Execution" detail={selected()} />
       <Sample title="StatusPill">
         <View class="flex-row flex-wrap gap-2">
-          <UI.StatusPill state="working" label="Reviewing" meta="3 / 5" />
+          <UI.StatusPill state="working" label="Reviewing" meta="3 / 5" file="App.tsx" progress={60}
+            action={{id: "show", label: "Open review", icon: "file-diff", run: () => inspect("Review App.tsx")}} />
           <UI.StatusPill state="completed" label="Passed" />
           <UI.StatusPill state="failed" label="Timed out" />
         </View>
       </Sample>
       <Sample title="PermissionGate">
-        <If when={gate() === "pending"} else={
-          <Chip label={gate()} icon="rotate-ccw" onPress={() => gate.set("pending")} />
-        }>
-          <UI.PermissionGate title="Read the patch?" description="One file in the demo project." busy={false}
-            rejectLabel="Deny" approveLabel="Allow" onApprove={() => gate.set("Allowed")} onReject={() => gate.set("Denied")} />
-        </If>
+        <UI.PermissionGate title="Review the patch?" description="Choose what the reviewer may do in this project." busy={false}
+          scopes={[
+            { id: "read", label: "Read files", checked: scope().includes("read") },
+            { id: "edit", label: "Suggest changes", risk: "Writes a draft", checked: scope().includes("edit") },
+          ]}
+          durations={[{id: "once", label: "Just once"}, {id: "session", label: "This session"}]}
+          duration={duration()} onDurationChange={id => duration.set(id)}
+          onScopeChange={(id, yes) => scope.set(yes ? [...scope(), id] : scope().filter(x => x !== id))}
+          rejectLabel="Deny" approveLabel="Allow" onReject={() => gate.set("Denied")}
+          onApprove={d => gate.set("Allowed " + d.scopes.join(", ") + " · " + d.duration)}
+          result={gate() ? { label: gate(), actions: [
+            {id: "reset", label: gate() === "Denied" ? "Review again" : "Revoke", icon: "rotate-ccw", run: () => gate.set("")},
+          ]} : undefined} />
       </Sample>
       <Sample title="Toast">
         <If when={notice()} else={<Chip label="Show toast" onPress={() => notice.set(true)} />}>
-          <UI.Toast notice={{id: "index", label: "Indexing docs", progress: 70, icon: "book-open"}}
+          <UI.Toast notice={{id: "index", label: stopped() ? "Indexing stopped" : "Indexing docs",
+            icon: "book-open", tone: stopped() ? "stopped" : "working", progress: 70,
+            stop: {id: "stop", label: "Stop indexing", run: () => stopped.set(true)},
+            action: stopped() ? {id: "again", label: "Retry indexing", icon: "rotate-ccw", run: () => stopped.set(false)} : undefined,
+            timeline: {label: "Index steps", steps: [
+              {id: "read", title: "Read 120 documents", status: done},
+              {id: "save", title: "Save index", status: stopped() ? {state: "paused", label: "Paused"} : working},
+            ]},
+          }}
             dismissLabel="Dismiss" onDismiss={() => notice.set(false)} />
         </If>
       </Sample>

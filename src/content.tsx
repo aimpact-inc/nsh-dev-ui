@@ -1,4 +1,4 @@
-import { Text, devFonts } from "./typography.tsx";
+import { Text, devFonts, ensureFonts } from "./typography.tsx";
 import { signal, View } from "nsh";
 import { Chip, type Action } from "./parts.tsx";
 import { CitationHoverCard, SourceStack, type SourceList } from "./sources.tsx";
@@ -18,6 +18,7 @@ export function FileChange(props: { path: string; added: number; removed: number
 
 /** Use a structured block so backticks inside the sample cannot end it. */
 export function CodeBlock(props: { code: string; language?: string; testID?: string; modelText?: boolean }) {
+  ensureFonts();
   return (
     <TextView testID={props.testID} selectable links="report" codeBlockLanguageLabel={false}
       document={{ blocks: [{ type: "codeBlock", code: props.code, language: props.language }] }}
@@ -32,6 +33,7 @@ export function CodeBlock(props: { code: string; language?: string; testID?: str
 export function DiffViewer(props: {
   before: string; after: string; language?: string; layout?: "unified" | "split"; height?: number; testID?: string;
 }) {
+  ensureFonts();
   return (
     <DiffView testID={props.testID} oldValue={props.before} newValue={props.after}
       language={props.language} layout={props.layout ?? "unified"} indicators="classic" softWrap style={{ height: props.height ?? 180 }}
@@ -52,6 +54,7 @@ export function LiveAnswer(props: {
   controls?: ResponseActions;
   followUps?: readonly Action[];
 }) {
+  ensureFonts();
   const pinned = signal<string | undefined>(undefined);
   const open = signal(false);
   const ref = (n: string) => props.references?.sources[Number(n) - 1];
@@ -70,7 +73,7 @@ export function LiveAnswer(props: {
   return (
     <View class="gap-3">
       <If when={props.question}>{q => <Text class="self-end rounded-xl bg-muted px-3 py-2 text-sm text-foreground">{q()}</Text>}</If>
-      <If when={props.activity}>{activity => <Thinking {...activity()} />}</If>
+      <If when={props.activity}>{activity => <Thinking label={activity().label} active={activity().active} summary={activity().summary} />}</If>
       <TextView testID={props.testID} selectable markdown={visible()} links="report"
         extensions={props.references ? numberedCitations : []}
         renderCustom={node => {
@@ -91,12 +94,14 @@ export function LiveAnswer(props: {
         classes={{ root: "text-sm text-foreground", code: "font-mono text-xs bg-muted" }}
         streamingCaret={props.streaming ? <View class="h-4 w-0.5 bg-primary" /> : null} />
       <If when={props.references}>{refs =>
-        <SourceStack {...refs()} selected={pinned()} open={open()}
+        <SourceStack label={refs().label} sources={refs().sources} filters={refs().filters} allLabel={refs().allLabel}
+          selected={pinned()} open={open()}
           onOpenChange={v => { open.set(v); if (!v) pinned.set(undefined); }} />
       }</If>
       <If when={!props.streaming}>
         <If when={props.controls}>{controls =>
-          <AnswerActionBar {...controls()} text={copyText()} />
+          <AnswerActionBar text={copyText()} actions={controls().actions} copy={controls().copy} meta={controls().meta}
+            playback={controls().playback} rating={controls().rating} streaming={controls().streaming} />
         }</If>
         <Each of={props.followUps ?? []} key={item => item.id}>
           {item => <Chip icon="arrow-up-right" quiet label={item().label} disabled={item().disabled} onPress={() => item().run()} />}

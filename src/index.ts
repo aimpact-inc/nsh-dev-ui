@@ -16,3 +16,5 @@ export * from "./icons.tsx";
 export * from "./thinking.tsx";
 export * from "./trace.tsx";
 export * from "./output.tsx";
+export * from "./decisions.tsx";
+export * from "./notices.tsx";
