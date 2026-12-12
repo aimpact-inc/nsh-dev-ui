@@ -3,6 +3,7 @@ import { PickersSamples } from "./extended/Pickers.tsx";
 import { ChartsSamples } from "./extended/Charts.tsx";
 import { WorkSamples } from "./extended/Work.tsx";
 import { AccountSamples } from "./extended/Account.tsx";
+import { EditSamples } from "./extended/Edit.tsx";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
 import { Input } from "../../src/typography.tsx";
@@ -377,6 +378,7 @@ export function Library() {
             <If when={group().id === "Charts"}><ChartsSamples /></If>
             <If when={group().id === "Work"}><WorkSamples /></If>
             <If when={group().id === "Account"}><AccountSamples /></If>
+            <If when={group().id === "Edit"}><EditSamples /></If>
           </SampleFilter.Provider>
         </View>
       </Scroll>

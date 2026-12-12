@@ -27,7 +27,7 @@ Drag a card to move it or drag the background to pan. The wheel and the plus and
 
 Components use bundled Inter for Latin text and JetBrains Mono for code. Chinese text uses local PingFang, Microsoft YaHei or Noto Sans CJK. To match adjacent UI, import `DevText`, use `devFonts.sans` or `devFonts.mono` in a native style, or apply a preset from `dev-ui/themes`. Rendering a component registers both faces once. Hosts can also await `loadDevFonts()` before showing text. The library does not change the app theme.
 
-Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 137 Lucide vectors. The `IconName` union lists available names. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
+Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 167 Lucide vectors. The `IconName` union lists available names. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
 
 ![Chinese, Latin and code samples](docs/type.png)
 
