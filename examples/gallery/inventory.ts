@@ -39,6 +39,9 @@ export const extendedGroups = [
   { id: "Pickers", icon: "list-filter", label: "Pickers and filters", items: [
     "CountrySelect", "CurrencyConverter", "FilterMenu", "DataPicker", "ContextSwitcher", "DateRangePicker", "Agenda",
   ] },
+  { id: "Charts", icon: "chart-no-axes-combined", label: "More charts", items: [
+    "BarChart", "DonutChart", "RadarChart", "RadialGoals", "FunnelChart", "ScatterChart", "ActivityHeatmap", "MetricInsight", "TopPages", "ScoreBreakdown",
+  ] },
 ] as const satisfies readonly {
   id: string;
   icon: UI.IconName;
