@@ -1,5 +1,6 @@
 import { DevText as Text } from "dev-ui";
-import { signal, View, setColorScheme } from "nsh";
+import { signal, View } from "nsh";
+import { scheme, changeScheme } from "./Appearance.tsx";
 import * as UI from "dev-ui";
 import { Chip, Row } from "../../src/parts.tsx";
 import { Sample } from "./Sample.tsx";
@@ -99,7 +100,6 @@ export function Collaboration() {
   ];
   const resolved = signal(false);
   const banner = signal(true);
-  const scheme = signal("system");
   const answer = signal("");
   const comments = signal<UI.Comment[]>([]);
   const notifications = signal<UI.NotificationItem[]>([
@@ -153,7 +153,7 @@ export function Collaboration() {
         <UI.ProfileMenu name="Ada" email="ada@example.org" workspace={active()} workspaces={options} onSwitch={id => active.set(id)}
           theme={{label: "Appearance", choices: [
             {id: "system", label: "Auto", icon: "monitor"}, {id: "light", label: "Light", icon: "sun"}, {id: "dark", label: "Dark", icon: "moon"},
-          ], value: scheme(), onChange: id => { if (id === "system" || id === "light" || id === "dark") { scheme.set(id); setColorScheme(id); } }}}
+          ], value: scheme(), onChange: changeScheme}}
           shortcuts={{label: "Keyboard shortcuts", items: [{id: "commands", label: "Show commands", detail: "Ctrl K"}]}}
           actions={[{id: "settings", label: "Settings", icon: "settings", run: () => show("Settings requested")}]} />
       </Sample>

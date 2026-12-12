@@ -4,6 +4,7 @@
   "exports": {
     "dev-ui": "./src/index.ts",
     "dev-ui/templates": "./src/templates.tsx",
+    "dev-ui/themes": "./src/themes.ts",
     "dev-ui/catalog": "./src/catalog.tsx"
   }
 }

@@ -1,7 +1,9 @@
-import { colorScheme, mount, setColorScheme, signal, View, windowSize } from "nsh";
+import { mount, setTheme, signal, View, windowSize } from "nsh";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
 import { WorkflowEditor, WhiteboardTemplate } from "dev-ui/templates";
+import { devTheme } from "dev-ui/themes";
+import { Appearance } from "./Appearance.tsx";
 import { Library } from "./Library.tsx";
 
 const pages = [
@@ -12,7 +14,6 @@ const pages = [
 
 function App() {
   const page = signal<typeof pages[number]["id"]>("workflow");
-  const dark = () => colorScheme() === "dark";
   const wide = () => windowSize().width >= 760;
   return (
     <View class="flex-1 bg-background">
@@ -42,13 +43,7 @@ function App() {
             }}
           </Each>
         </View>
-        <View class={wide() ? "flex-1 items-end" : "items-end"}>
-          <Button testID="theme" class="min-h-11 min-w-11 flex-row items-center justify-center gap-2 rounded-lg px-2 hover:bg-muted focus-visible:ring-2"
-            accessibilityLabel={dark() ? "Light" : "Dark"} onPress={() => setColorScheme(dark() ? "light" : "dark")}>
-            <Icon name={dark() ? "sun" : "moon"} class="text-muted-foreground" size={18} />
-            <If when={wide()}><Text class="text-sm font-medium text-muted-foreground">{dark() ? "Light" : "Dark"}</Text></If>
-          </Button>
-        </View>
+        <Appearance />
       </View>
       <If when={page() === "library"}><Library /></If>
       <View class={page() === "workflow" ? "flex-1" : "hidden"}><WorkflowEditor /></View>
@@ -56,4 +51,5 @@ function App() {
     </View>
   );
 }
+setTheme(devTheme("soft"));
 mount(App);

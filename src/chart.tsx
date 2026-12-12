@@ -1,4 +1,4 @@
-import { Canvas, colorScheme, computed, signal, View } from "nsh";
+import { Canvas, colorScheme, computed, signal, token, View } from "nsh";
 import { Button } from "nsh/base";
 import { Text } from "./typography.tsx";
 import { Actions, IconButton, type Action, type Option } from "./parts.tsx";
@@ -11,6 +11,7 @@ export interface Series extends Option {
 }
 
 function palette(index: number) {
+  if (index === 0) return token("primary");
   const colors = colorScheme() === "dark"
     ? ["#b6a8ff", "#5cdec1", "#ffc776", "#ff93af"] : ["#5642cc", "#087c65", "#965205", "#bf3357"];
   return colors[index % colors.length]!;

@@ -1,4 +1,4 @@
-import { View, type JSX } from "nsh";
+import { token, View, type JSX } from "nsh";
 import { Button, Progress, Switch, Tooltip } from "nsh/base";
 import { Text } from "./typography.tsx";
 import { Icon, type IconName } from "./icons.tsx";
@@ -46,7 +46,7 @@ export function IconButton(p: ButtonProps & {
 export function Chip(p: ButtonProps & { detail?: string; icon?: IconName; quiet?: boolean }) {
   const color = () => p.active ? "text-primary-foreground" : "text-foreground";
   return (
-    <Button testID={p.testID} onPress={p.onPress} disabled={p.disabled} selected={p.active}
+    <Button testID={p.testID} style={{borderRadius: Math.min(12, token("radius"))}} onPress={p.onPress} disabled={p.disabled} selected={p.active}
       expanded={p.expanded} accessibilityLabel={p.label}
       class={`min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 disabled:opacity-50 focus-visible:ring-2 ${p.active ? "bg-primary hover:opacity-90" : p.quiet ? "hover:bg-muted" : "bg-muted hover:opacity-80"}`}>
       <If when={p.icon}>{i => <Icon name={i()} class={color()} />}</If>

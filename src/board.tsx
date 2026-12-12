@@ -1,5 +1,5 @@
 import { Text } from "./typography.tsx";
-import { effect, untracked, Canvas, colorScheme, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
+import { effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
 import { Icon, type IconName } from "./icons.tsx";
 import { runStyles, type RunState } from "./activity.tsx";
@@ -196,12 +196,12 @@ function Board(props: BoardProps<Item> & Drawing) {
           const { x, y, zoom } = camera();
           const dark = colorScheme() === "dark";
           const pitch = Math.max(14, 22 * zoom);
-          cx.fillStyle = dark ? "#34384a" : "#d4d8e4";
+          cx.fillStyle = token("border");
           for (let i = x % pitch; i < size.width; i += pitch) {
             for (let j = y % pitch; j < size.height; j += pitch) cx.fillRect(i, j, 1.6, 1.6);
           }
           for (const frame of props.frames ?? []) {
-            cx.fillStyle = dark ? "#989ae518" : "#a09bed15";
+            cx.fillStyle = token("primary").slice(0, 7) + (dark ? "16" : "0e");
             cx.fillRect(pan.x.add(x + frame.x * zoom), pan.y.add(y + frame.y * zoom),
               frame.width * zoom, frame.height * zoom);
           }
@@ -221,7 +221,7 @@ function Board(props: BoardProps<Item> & Drawing) {
             const by = pan.y.add(offset(to).y).add(y + (b.y + (1 - dy) * heightOf(b) / 2) * zoom);
             const mid = vertical ? ay.add(by).mul(0.5) : ax.add(bx).mul(0.5);
             const active = selected(from) || selected(to);
-            cx.strokeStyle = active ? (dark ? "#b3a4ff" : "#6652db") : (dark ? "#737c94" : "#9ea7bb");
+            cx.strokeStyle = active ? token("primary") : (dark ? "#737c94" : "#9ea7bb");
             cx.lineWidth = active ? 2.5 : 1.6;
             cx.beginPath();
             cx.moveTo(ax, ay);
@@ -276,7 +276,7 @@ function Board(props: BoardProps<Item> & Drawing) {
               }}
               class={`absolute justify-center gap-1 rounded-xl bg-card shadow-sm focus-visible:ring-2 ${compact() ? "px-2" : "px-3"} ${chosen() ? "border-2 border-primary" : "border border-border"}`}
               style={{
-                width: widthOf(node()), height: heightOf(node()),
+                width: widthOf(node()), height: heightOf(node()), borderRadius: token("radius"),
                 left: camera().x + node().x * camera().zoom + widthOf(node()) * (camera().zoom - 1) / 2,
                 top: camera().y + node().y * camera().zoom + heightOf(node()) * (camera().zoom - 1) / 2,
                 transform: [{ translateX: pan.x.add(drag().x) }, { translateY: pan.y.add(drag().y) }, { scale: camera().zoom }],
@@ -317,7 +317,7 @@ function Board(props: BoardProps<Item> & Drawing) {
           const { x, y, zoom } = camera();
           cx.translate(pan.x.add(x), pan.y.add(y));
           cx.scale(zoom, zoom);
-          cx.strokeStyle = colorScheme() === "dark" ? "#b3a4ff" : "#5541bb";
+          cx.strokeStyle = token("primary");
           cx.lineWidth = 3;
           cx.lineCap = "round";
           cx.lineJoin = "round";

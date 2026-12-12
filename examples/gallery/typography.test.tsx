@@ -18,3 +18,20 @@ test("phone layouts keep the initial labels readable and buttons named", async (
   await app.press("label:Pen");
   expect(app.shows("id:board-ink")).toBe(true);
 });
+
+test("switch style and appearance without remounting the graph or losing the selected step", async () => {
+  const app = await open("./App.tsx", {width: 1360, height: 840});
+  await app.press("id:flow-node-scan");
+  const initial = app.spanStyle("id:workflow >> text:Workflow")?.color;
+  for (const name of ["blueprint", "studio", "soft"]) {
+    await app.press("id:styles");
+    await app.press("id:style-" + name);
+    const border = app.spanStyle("id:workflow >> text:Workflow")?.color;
+    if (name === "soft") expect(border).toBe(initial);
+    else expect(border).not.toBe(initial);
+    expect(app.shows("id:decision-approve")).toBe(false);
+    await app.press("id:theme");
+    expect(app.spanStyle("id:workflow >> text:Workflow")?.color).not.toBe(border);
+    await app.press("id:theme");
+  }
+});
