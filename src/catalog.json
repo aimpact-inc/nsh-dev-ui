@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "protocolVersion": "1.0",
+  "catalogId": "aimpact-inc/nsh-dev-ui/dev/v1",
+  "title": "Developer samples",
+  "components": {
+    "CodeSample": {
+      "type": "object",
+      "description": "A model-written example for reading. Displays literal code and never runs it.",
+      "properties": {
+        "component": { "const": "CodeSample" },
+        "sourceCode": { "type": "string", "minLength": 1 },
+        "codeLanguage": { "type": "string", "minLength": 1 }
+      },
+      "required": ["component", "sourceCode"]
+    }
+  }
+}

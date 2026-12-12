@@ -1,0 +1,72 @@
+# dev-ui
+
+NSH components for coding agents. Explore a pull request as a workflow, inspect a diff, and arrange review ideas on a whiteboard. The gallery uses local example data. Approving a change in it never writes a file.
+
+![Workflow with a review inspector](docs/workflow.png)
+![Whiteboard with connected notes in dark mode](docs/whiteboard.png)
+
+## Try the gallery
+
+Use [NSH 0.9.0](https://github.com/longbridge/nsh/releases/tag/v0.9.0). From this checkout run these commands.
+
+```sh
+cd examples/gallery
+nsh check
+nsh test
+nsh build
+nsh dev
+```
+
+Choose a workflow step to inspect its result. Drag a card to move it or drag the background to pan. The wheel and the plus and minus buttons zoom. Fit returns to the whole graph. On the whiteboard, select a note and use Connect, then select its target. Enter text to add or replace a note. Undo and redo keep up to 50 edits in this session.
+
+## Use the components
+
+```sh
+nsh add --path ../nsh-dev-ui
+```
+
+Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.
+
+```tsx
+import { View } from "nsh";
+import { Workflow, type WorkflowNode } from "dev-ui";
+
+const nodes: WorkflowNode[] = [
+  { id: "test", title: "Run tests", caption: "Passed", state: "completed", x: 0, y: 0 },
+  { id: "review", title: "Review", caption: "Pending", state: "waiting", x: 260, y: 0 },
+];
+
+export function ReviewFlow(props: { inspect: (id: string) => void }) {
+  return (
+    <View class="h-80">
+      <Workflow testID="review" nodes={nodes} edges={[{ from: "test", to: "review" }]}
+        labels={{ zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit" }}
+        onSelect={props.inspect} />
+    </View>
+  );
+}
+```
+
+- **Workflow and Whiteboard** take unique node IDs, world coordinates in points and directed edges. Put them in a container with a height. Use `selected` and `onSelect` to drive an inspector. Supply `onMove` to store new positions on drop. Change `fitKey` when filtering or replacing the graph. Edges with a hidden endpoint are skipped.
+- **AgentAvatar, StatusPill, StepTimeline and ToolCall** display the run. ToolCall expands the supplied output.
+- **PlanReview and PermissionGate** display the plan and a host request. The host owns the decision, error and busy state. Set busy while a decision is pending.
+- **FileChange, CodeBlock, DiffViewer and LiveAnswer** present content. LiveAnswer disables HTML, links and remote images. DiffViewer accepts a viewport height in points.
+- **ContextMeter and RunCost** display context usage and host-formatted amounts.
+
+## Optional gen-ui integration
+
+The [catalog example](examples/catalog) pins gen-ui v0.1.2. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
+
+```tsx
+import { CatalogRegistry } from "gen-ui";
+import { devCatalog } from "dev-ui/catalog";
+
+const registry = new CatalogRegistry();
+registry.register(devCatalog({ sampleLabel: "AI code sample" }));
+```
+
+The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host. The core dev-ui import works without gen-ui.
+
+## License
+
+Apache-2.0. The workflow editor and whiteboard templates in [DesignMe](https://github.com/bydesignme/designme-dev) inspired the interaction design. The components here use NSH APIs.

@@ -1,0 +1,8 @@
+{
+  "name": "dev-ui",
+  "version": "0.1.0",
+  "exports": {
+    "dev-ui": "./src/index.ts",
+    "dev-ui/catalog": "./src/catalog.tsx"
+  }
+}

@@ -1,0 +1,63 @@
+import { Text, View } from "nsh";
+import { Button } from "nsh/base";
+
+export interface PermissionGateProps {
+  title: string;
+  description: string;
+  approveLabel: string;
+  rejectLabel: string;
+  busy: boolean;
+  error?: string;
+  onApprove: () => void;
+  onReject: () => void;
+  testID?: string;
+}
+
+/** The host owns the request, its pending state, and both decisions. */
+export function PermissionGate(props: PermissionGateProps) {
+  return (
+    <View role="group" accessibilityLabel={props.title} class="gap-2 rounded-xl border border-border bg-card p-4">
+      <Text role="header" class="text-sm font-semibold text-foreground">{props.title}</Text>
+      <Text class="text-sm text-muted-foreground">{props.description}</Text>
+      <If when={props.error}>{error => <Text role="alert" class="text-sm text-destructive">{error()}</Text>}</If>
+      <View class="flex-row flex-wrap justify-end gap-2 pt-1">
+        <Button testID={props.testID && props.testID + "-reject"} disabled={props.busy}
+          onPress={() => { if (!props.busy) props.onReject(); }}
+          class="min-h-11 justify-center rounded-lg border border-border px-4 hover:bg-muted focus-visible:ring-2 disabled:opacity-50">
+          <Text class="text-sm font-medium text-foreground">{props.rejectLabel}</Text>
+        </Button>
+        <Button testID={props.testID && props.testID + "-approve"} disabled={props.busy}
+          onPress={() => { if (!props.busy) props.onApprove(); }}
+          class="min-h-11 justify-center rounded-lg bg-primary px-4 hover:opacity-90 focus-visible:ring-2 disabled:opacity-50">
+          <Text class="text-sm font-medium text-primary-foreground">{props.approveLabel}</Text>
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+export interface PlanItem {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export function PlanReview(props: { title: string; items: readonly PlanItem[] }) {
+  return (
+    <View class="gap-3">
+      <View class="flex-row items-center gap-2">
+        <Text role="header" class="flex-1 text-sm font-semibold text-foreground">{props.title}</Text>
+        <Text class="text-xs tabular-nums text-muted-foreground">{props.items.filter(item => item.done).length} / {props.items.length}</Text>
+      </View>
+      <Each of={props.items} key={item => item.id}>
+        {item => (
+          <View accessible accessibilityLabel={item().title} accessibilityState={{ checked: item().done }}
+            role="checkbox" class="flex-row items-center gap-2">
+            <Text class={item().done ? "text-sm text-success" : "text-sm text-muted-foreground"}>{item().done ? "✓" : "○"}</Text>
+            <Text class="flex-1 text-sm text-foreground">{item().title}</Text>
+          </View>
+        )}
+      </Each>
+    </View>
+  );
+}
