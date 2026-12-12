@@ -5,3 +5,4 @@ export * from "./extended/work.tsx";
 export * from "./extended/account.tsx";
 export * from "./extended/edit.tsx";
 export * from "./extended/agent.tsx";
+export * from "./extended/canvas.tsx";

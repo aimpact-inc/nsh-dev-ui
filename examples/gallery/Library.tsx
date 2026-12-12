@@ -5,6 +5,7 @@ import { WorkSamples } from "./extended/Work.tsx";
 import { AccountSamples } from "./extended/Account.tsx";
 import { EditSamples } from "./extended/Edit.tsx";
 import { AgentSamples } from "./extended/Agent.tsx";
+import { CanvasSamples } from "./extended/Canvas.tsx";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
 import { Input } from "../../src/typography.tsx";
@@ -381,6 +382,7 @@ export function Library() {
             <If when={group().id === "Account"}><AccountSamples /></If>
             <If when={group().id === "Edit"}><EditSamples /></If>
             <If when={group().id === "Agent"}><AgentSamples /></If>
+            <If when={group().id === "Canvas"}><CanvasSamples /></If>
           </SampleFilter.Provider>
         </View>
       </Scroll>

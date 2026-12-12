@@ -1,5 +1,5 @@
 import { Text } from "./typography.tsx";
-import { computed, effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
+import { cleanup, computed, effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
 import { Icon, type IconName } from "./icons.tsx";
 import { runStyles, type RunState } from "./activity.tsx";
@@ -27,10 +27,18 @@ export interface Connection {
   to: string;
   /** Auto routes overlapping columns vertically. */
   axis?: "horizontal" | "vertical";
+  active?: boolean;
 }
 export interface BoardViewport extends Point {
   zoom: number;
 }
+
+export interface BoardControls {
+  panBy: (delta: Point) => void;
+  zoomTo: (zoom: number) => void;
+  fit: () => void;
+}
+export interface BoardPin extends Point { id: string; label: string }
 
 export interface BoardProps<T extends BoardNode> {
   nodes: readonly T[];
@@ -45,6 +53,12 @@ export interface BoardProps<T extends BoardNode> {
   /** A new string fits the scene. A viewport restores a previous framing. */
   fitKey?: string | BoardViewport;
   onViewportChange?: (viewport: BoardViewport) => void;
+  controls?: (api: BoardControls | null) => void;
+  /** Let the surface receive pointer events over nodes, e.g. while panning. */
+  surfaceOnly?: boolean;
+  onSurfacePress?: (position: Point) => void;
+  pins?: readonly BoardPin[];
+  onPin?: (id: string) => void;
   labels: { zoomIn: string; zoomOut: string; fit: string };
 }
 
@@ -162,8 +176,11 @@ function Board(props: BoardProps<Item> & Drawing) {
   // A long dependency chain can need less than 1%. Allow one step out
   // beyond Fit, without making a wheel gesture disappear into empty space.
   const minZoom = () => Math.min(0.05, (framing()?.zoom ?? 1) * 0.8);
+  // Derived host keys can read the positions and be recomputed after a
+  // drag. Reframe only when the key itself changes.
+  const fitKey = computed(() => props.fitKey);
   effect(() => {
-    const saved = props.fitKey;
+    const saved = fitKey();
     if (saved && typeof saved !== "string" && [saved.x, saved.y, saved.zoom].every(Number.isFinite)) {
       camera.set({ x: saved.x, y: saved.y, zoom: Math.max(untracked(minZoom), Math.min(2, saved.zoom)) });
     } else untracked(fit);
@@ -185,6 +202,15 @@ function Board(props: BoardProps<Item> & Drawing) {
     const { x, y, zoom } = camera();
     camera.set({ x: x + delta.x, y: y + delta.y, zoom });
   }
+  effect(() => {
+    const register = props.controls;
+    if (!register) return;
+    untracked(() => register({
+      panBy: translate, fit,
+      zoomTo: zoom => { if (Number.isFinite(zoom) && zoom > 0) zoomBy(zoom / camera().zoom); },
+    }));
+    cleanup(() => register(null));
+  });
   function reset(v: ReturnType<typeof motion>) {
     v.x.set(0);
     v.y.set(0);
@@ -201,6 +227,10 @@ function Board(props: BoardProps<Item> & Drawing) {
       onPinch={e => zoomBy(1 + e.delta, e.position)}>
       <Canvas class="absolute inset-0" pan={pan} testID={props.testID + "-surface"}
         onPanEnd={e => { if (!e.cancelled) translate(e.translation); reset(pan); }}
+        onPress={props.onSurfacePress ? e => {
+          const { x, y, zoom } = camera();
+          props.onSurfacePress?.({x: (e.position.x - x) / zoom, y: (e.position.y - y) / zoom});
+        } : undefined}
         draw={(cx, size) => {
           const { x, y, zoom } = camera();
           const dark = colorScheme() === "dark";
@@ -216,7 +246,7 @@ function Board(props: BoardProps<Item> & Drawing) {
           }
           const nodes = new Map(props.nodes.map(n => [n.id, n]));
           for (const id of offsets.keys()) if (!nodes.has(id)) offsets.delete(id);
-          for (const { from, to, axis } of props.edges) {
+          for (const { from, to, axis, active: lit } of props.edges) {
             const a = nodes.get(from), b = nodes.get(to);
             if (!a || !b) continue;
             const vertical = axis ? axis === "vertical" :
@@ -229,7 +259,7 @@ function Board(props: BoardProps<Item> & Drawing) {
             const ay = pan.y.add(offset(from).y).add(y + (a.y + (1 + dy) * heightOf(a) / 2) * zoom);
             const by = pan.y.add(offset(to).y).add(y + (b.y + (1 - dy) * heightOf(b) / 2) * zoom);
             const mid = vertical ? ay.add(by).mul(0.5) : ax.add(bx).mul(0.5);
-            const active = selected(from) || selected(to);
+            const active = lit || selected(from) || selected(to);
             cx.strokeStyle = active ? token("primary") : (dark ? "#737c94" : "#9ea7bb");
             cx.lineWidth = active ? 2.5 : 1.6;
             cx.beginPath();
@@ -286,6 +316,7 @@ function Board(props: BoardProps<Item> & Drawing) {
               class={`absolute justify-center gap-1 rounded-xl bg-card shadow-sm focus-visible:ring-2 ${compact() ? "px-2" : "px-3"} ${chosen() ? "border-2 border-primary" : "border border-border"}`}
               style={{
                 width: widthOf(node()), height: heightOf(node()), borderRadius: token("radius"),
+                pointerEvents: props.surfaceOnly ? "none" : "auto",
                 left: camera().x + node().x * camera().zoom + widthOf(node()) * (camera().zoom - 1) / 2,
                 top: camera().y + node().y * camera().zoom + heightOf(node()) * (camera().zoom - 1) / 2,
                 transform: [{ translateX: pan.x.add(drag().x) }, { translateY: pan.y.add(drag().y) }, { scale: camera().zoom }],
@@ -341,6 +372,16 @@ function Board(props: BoardProps<Item> & Drawing) {
           stroke(ink());
         }} />
       </If>
+      <Each of={props.pins ?? []} key={pin => pin.id}>
+        {pin =>
+          <View class="absolute size-8 items-center justify-center rounded-full rounded-bl-sm bg-primary shadow-sm"
+            testID={props.testID + "-marker-" + pin().id} role="button" accessible accessibilityLabel={pin().label}
+            hitSlop={6} onPress={() => props.onPin?.(pin().id)}
+            style={{left: camera().x + pin().x * camera().zoom, top: camera().y + pin().y * camera().zoom - 32,
+              transform: [{translateX: pan.x}, {translateY: pan.y}]}}>
+            <Icon name="message-circle" class="text-primary-foreground" size={16} />
+          </View>}
+      </Each>
       <Each of={props.cursors ?? []} key={cursor => cursor.id}>
         {cursor =>
           <View class="absolute items-start" style={{pointerEvents: "none",
