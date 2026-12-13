@@ -4,14 +4,16 @@ import { Button } from "nsh/base";
 import { Chip, Meter, type Action } from "./parts.tsx";
 import { Icon, type IconName } from "nsh-design/icons";
 
+// Small text on a primary tint needs more contrast than a primary fill.
+export const accentText = "text-[color-mix(in_srgb,var(--primary)_70%,var(--foreground))]";
 export const runStyles = {
   idle:      { icon: "circle", color: "text-muted-foreground", tint: "bg-muted" },
-  thinking:  { icon: "brain-circuit", color: "text-primary", tint: "bg-primary/10" },
-  reading:   { icon: "book-open", color: "text-primary", tint: "bg-primary/10" },
+  thinking:  { icon: "brain-circuit", color: accentText, tint: "bg-primary/10" },
+  reading:   { icon: "book-open", color: accentText, tint: "bg-primary/10" },
   paused:    { icon: "circle-pause", color: "text-warning", tint: "bg-warning/10" },
   retrying:  { icon: "rotate-ccw", color: "text-warning", tint: "bg-warning/10" },
   queued:    { icon: "circle-dashed", color: "text-muted-foreground", tint: "bg-muted" },
-  working:   { icon: "loader-circle", color: "text-primary", tint: "bg-primary/10" },
+  working:   { icon: "loader-circle", color: accentText, tint: "bg-primary/10" },
   waiting:   { icon: "clock", color: "text-warning", tint: "bg-warning/10" },
   completed: { icon: "circle-check", color: "text-success", tint: "bg-success/10" },
   failed:    { icon: "circle-alert", color: "text-destructive", tint: "bg-destructive/10" },

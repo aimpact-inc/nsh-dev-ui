@@ -11,8 +11,8 @@ export const boardTokens = {
     "note-lemon": "#fff0a8", "note-lilac": "#e2d6ff", "note-mint": "#bdeed9", "note-sky": "#c8e5ff",
     "note-foreground": "#0f172a", "note-muted-foreground": "#334155",
   },
-  light: { "board-connector": "#9ea7bb", "board-frame": frameFill(frameOpacity.light) },
-  dark: { "board-connector": "#737c94", "board-frame": frameFill(frameOpacity.dark) },
+  light: { "board-connector": "#9ba2ab", "board-frame": frameFill(frameOpacity.light) },
+  dark: { "board-connector": "#747b84", "board-frame": frameFill(frameOpacity.dark) },
 } as const satisfies DesignTokens;
 
 export function noteColor(name: keyof typeof boardTokens.theme) {
