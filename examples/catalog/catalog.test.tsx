@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
-import { standardCatalog } from "gen-ui/standard";
-import { checkPropNames, type CatalogDocument } from "gen-ui/testkit";
+import { standardCatalog } from "nsh-gen-ui/standard";
+import { checkPropNames, type CatalogDocument } from "nsh-gen-ui/testkit";
 import definition from "../../src/catalog.json";
 
 test("the model-facing catalog exposes only a passive sample", async () => {
