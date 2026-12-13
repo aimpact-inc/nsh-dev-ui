@@ -1,6 +1,6 @@
 import { Animated, Canvas, cleanup, createAnimatedValue, Easing, effect, reduceMotion, signal, token, View, type JSX } from "nsh";
-import { Icon } from "../icons.tsx";
-import { Input, Text } from "../typography.tsx";
+import { Icon } from "nsh-design/icons";
+import { Input, Text } from "nsh-design/typography";
 import { StatusPill, StepTimeline, type Status, type Step } from "../activity.tsx";
 import { Chip, IconButton, Meter, Row, type Option } from "../parts.tsx";
 import { Badge, Buttons, type ButtonAction } from "./controls.tsx";

@@ -1,6 +1,6 @@
 import type { Point } from "nsh";
 import type { Connection, WorkflowNode } from "../board.tsx";
-import type { IconName } from "../icons.tsx";
+import type { IconName } from "nsh-design/icons";
 
 export const fields = {
   request: "Request number",

@@ -3,8 +3,8 @@ import {
   ContextMenu as NativeMenu, MenuItem, MenuSeparator, Submenu, Popover, RadioGroup, Radio, Tab, Tabs, Tooltip as NativeTooltip,
   type Placement,
 } from "nsh/base";
-import { Text } from "./typography.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Text } from "nsh-design/typography";
+import { Icon, type IconName } from "nsh-design/icons";
 import { Actions, Chip, Row, type Action, type Option } from "./parts.tsx";
 
 export function SegmentedControl(p: {

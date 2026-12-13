@@ -37,11 +37,13 @@ Open **Library → [Type & icons](docs/symbols.png)** or tap the [T button on a 
 
 Components use bundled Inter for Latin text and JetBrains Mono for code. Chinese text uses local PingFang, Microsoft YaHei or Noto Sans CJK. To match adjacent UI, import `DevText`, use `devFonts.sans` or `devFonts.mono` in a native style, or apply a preset from `dev-ui/themes`. Rendering a component registers both faces once. Hosts can also await `loadDevFonts()` before showing text. The library does not change the app theme.
 
-Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 167 Lucide vectors. The `IconName` union checks names at compile time. Call `iconNames()` to build a picker at runtime. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
+Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 197 Lucide vectors. The `IconName` union checks names at compile time. Call `iconNames()` to build a picker at runtime. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
 
 ![Chinese, Latin and code samples](docs/type.png)
 
-NSH 0.9 requires static font and image imports inside the consuming app. The package embeds the two WOFF2 files and a selection of Lucide shapes in TypeScript for both path and Git installs. No network or npm step is needed in the app. Maintainers regenerate the files from pinned packages with `cd tools && npm ci --ignore-scripts && npm run generate`. The [fonts](src/generated/LICENSE-Inter.txt) and [code font](src/generated/LICENSE-JetBrainsMono.txt) use the SIL Open Font License. The [Lucide notice](src/generated/LICENSE-Lucide.txt) includes the ISC and MIT terms.
+[NSH Design](https://github.com/aimpact-inc/nsh-design) supplies the typography, vector icons, theme presets, motion, icon buttons, switches and meters. NSH installs it transitively with `dev-ui`. The public `DevText`, `devFonts`, `loadDevFonts`, `Icon`, `iconNames` and `devTheme` exports point to the shared implementations. A host that also imports `nsh-design` directly should use the same [pinned revision](nsh.json) so both packages share one font registration and icon cache.
+
+The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/d101880101cdd421cb104079f30d2410f075bd85/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
 
 ### Theme presets
 
@@ -113,8 +115,8 @@ Open Library and search by component name. Press Enter to isolate the first resu
 ```sh
 # From a local checkout
 nsh add --path ../nsh-dev-ui
-# Or pin a reviewed commit in your app
-nsh add github:aimpact-inc/nsh-dev-ui --rev 748c8ab9677d9b64663dd7ec96942c1d5e80bf1a
+# Or set REV to the full Git commit you reviewed
+nsh add github:aimpact-inc/nsh-dev-ui --rev "$REV"
 ```
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.

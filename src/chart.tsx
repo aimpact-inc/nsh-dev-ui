@@ -1,6 +1,6 @@
 import { Canvas, colorScheme, computed, signal, token, View } from "nsh";
 import { Button } from "nsh/base";
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { Actions, IconButton, type Action, type Option } from "./parts.tsx";
 
 export interface Series extends Option {

@@ -1,7 +1,7 @@
 import { Clipboard, computed, signal, View, windowSize } from "nsh";
 import { Button } from "nsh/base";
 import { DevText, Icon, iconNames, loadDevFonts, StatusPill, type IconName } from "dev-ui";
-import { Input } from "../../src/typography.tsx";
+import { Input } from "nsh-design/typography";
 import { Chip, IconButton } from "../../src/parts.tsx";
 
 const symbols = ["git-pull-request", "file-diff", "flask-conical", "shield-check",

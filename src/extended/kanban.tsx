@@ -1,7 +1,7 @@
 import { createAnimatedValue, signal, View } from "nsh";
 import { Button } from "nsh/base";
-import { Icon } from "../icons.tsx";
-import { Input, Text } from "../typography.tsx";
+import { Icon } from "nsh-design/icons";
+import { Input, Text } from "nsh-design/typography";
 import { Chip, Row, type Option } from "../parts.tsx";
 import { Badge } from "./controls.tsx";
 

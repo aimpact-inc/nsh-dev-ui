@@ -1,8 +1,8 @@
 import { signal, View } from "nsh";
 import { Button, Progress } from "nsh/base";
 import { StatusPill, type Status } from "./activity.tsx";
-import { Actions, Toggle, Row, type Action, type Option } from "./parts.tsx";
-import { Text } from "./typography.tsx";
+import { Actions, Switch, Row, type Action, type Option } from "./parts.tsx";
+import { Text } from "nsh-design/typography";
 
 interface BreakdownProps {
   rows?: readonly Option[];
@@ -127,7 +127,7 @@ export function RunCost(props: BreakdownProps & {
         </View>
         <If when={props.cap}>{cap =>
           <Row title={cap().label}>
-            <Toggle label={cap().label} checked={cap().enabled} onChange={cap().onChange} />
+            <Switch size="lg" accessibilityLabel={cap().label} checked={cap().enabled} onChange={cap().onChange} />
           </Row>
         }</If>
       </If>

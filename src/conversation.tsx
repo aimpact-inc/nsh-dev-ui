@@ -1,6 +1,6 @@
 import { cleanup, effect, signal, View } from "nsh";
 import { Sheet } from "nsh/base";
-import { Text, Input } from "./typography.tsx";
+import { Text, Input } from "nsh-design/typography";
 import { Chip, IconButton, Meter, type Action, type Option } from "./parts.tsx";
 
 export type Rating = "up" | "down" | null;

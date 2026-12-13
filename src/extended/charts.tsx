@@ -1,6 +1,6 @@
 import { Canvas, colorScheme, computed, signal, token, View } from "nsh";
 import { Button } from "nsh/base";
-import { Text } from "../typography.tsx";
+import { Text } from "nsh-design/typography";
 import { Actions, Chip, IconButton, Meter, Row, type Action, type Option } from "../parts.tsx";
 import { LineChart } from "../chart.tsx";
 import { HealthScore } from "../data.tsx";

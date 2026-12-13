@@ -1,8 +1,8 @@
 import { signal, View, type JSX } from "nsh";
 import { Button } from "nsh/base";
-import { Text, Input } from "../typography.tsx";
-import { Icon } from "../icons.tsx";
-import { Actions, Chip, IconButton, Row, Toggle, type Action, type Option } from "../parts.tsx";
+import { Text, Input } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
+import { Actions, Chip, IconButton, Row, Switch, type Action, type Option } from "../parts.tsx";
 import { StatusPill, StepTimeline, ToolCall as Call, type Status, type Step } from "../activity.tsx";
 import { Composer } from "../composer.tsx";
 import { LiveAnswer } from "../content.tsx";
@@ -172,7 +172,7 @@ export function AgentSettings(p: {
       </View>
       <Each of={p.toggles} key={o => o.id}>{o =>
         <Row title={o().label} detail={o().detail} icon={o().icon}>
-          <Toggle label={o().label} disabled={o().disabled} checked={!!p.value.toggles[o().id]}
+          <Switch size="lg" accessibilityLabel={o().label} disabled={o().disabled} checked={!!p.value.toggles[o().id]}
             onChange={value => edit({toggles: {...p.value.toggles, [o().id]: value}})} />
         </Row>}
       </Each>

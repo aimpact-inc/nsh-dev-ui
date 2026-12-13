@@ -1,6 +1,6 @@
 import { signal, View, type JSX } from "nsh";
 import { HoverCard } from "nsh/base";
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { Chip, IconButton, Meter, Row, type Option } from "./parts.tsx";
 
 export interface Citation extends Option {

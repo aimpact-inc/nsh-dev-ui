@@ -1,7 +1,7 @@
 import { signal, View, type JSX, type ViewProps } from "nsh";
 import { Button, Tooltip } from "nsh/base";
-import { Text, Input } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text, Input } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Actions, Chip, IconButton, Meter, Row, type Action, type Option } from "./parts.tsx";
 
 export interface ModelChoice extends Option {

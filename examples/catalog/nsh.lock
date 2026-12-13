@@ -11,7 +11,10 @@
         "dev-ui/extended": "./src/extended.ts",
         "dev-ui/templates": "./src/templates.tsx",
         "dev-ui/themes": "./src/themes.ts"
-      }
+      },
+      "dependencies": [
+        "nsh-design"
+      ]
     },
     {
       "name": "gen-ui",
@@ -25,6 +28,20 @@
         "gen-ui/standard": "./catalogs/standard/nsh/index.ts",
         "gen-ui/testkit": "./testkit/catalog-checks.ts",
         "gen-ui/testkit/render": "./testkit/render-checks.ts"
+      }
+    },
+    {
+      "name": "nsh-design",
+      "version": "0.1.0",
+      "source": "git+https://github.com/aimpact-inc/nsh-design?rev=d101880101cdd421cb104079f30d2410f075bd85",
+      "commit": "d101880101cdd421cb104079f30d2410f075bd85",
+      "dir": "github.com/aimpact-inc/nsh-design/d101880101cd",
+      "exports": {
+        "nsh-design": "./src/index.ts",
+        "nsh-design/icons": "./src/icon.tsx",
+        "nsh-design/motion": "./src/motion.ts",
+        "nsh-design/themes": "./src/themes.ts",
+        "nsh-design/typography": "./src/typography.tsx"
       }
     }
   ]

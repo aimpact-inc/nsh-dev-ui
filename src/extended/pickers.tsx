@@ -1,7 +1,7 @@
 import { computed, signal, Scroll, View } from "nsh";
 import { Button } from "nsh/base";
-import { Input, Text } from "../typography.tsx";
-import { Icon } from "../icons.tsx";
+import { Input, Text } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Actions, Chip, Row, type Action, type Option } from "../parts.tsx";
 import { DatePicker } from "../dates.tsx";
 import { Badge, NumberField } from "./controls.tsx";

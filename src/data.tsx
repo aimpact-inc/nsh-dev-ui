@@ -1,8 +1,8 @@
-import { Icon } from "./icons.tsx";
-import { Text, devFonts } from "./typography.tsx";
+import { Icon } from "nsh-design/icons";
+import { Text, fonts as devFonts } from "nsh-design/typography";
 import { Canvas, colorScheme, signal, View } from "nsh";
 import { Button, NumberInput, Slider } from "nsh/base";
-import { Actions, Toggle, Chip, Row, type Action, type Option } from "./parts.tsx";
+import { Actions, Switch, Chip, Row, type Action, type Option } from "./parts.tsx";
 import { LineChart, type Series } from "./chart.tsx";
 import { RangeTrack } from "./range.tsx";
 
@@ -152,7 +152,7 @@ export function SetLimit(p: {
       </If>
       <If when={p.pause}>{pause =>
         <Row title={pause().label}>
-          <Toggle label={pause().label} checked={pause().checked} onChange={pause().onChange} />
+          <Switch size="lg" accessibilityLabel={pause().label} checked={pause().checked} onChange={pause().onChange} />
         </Row>
       }</If>
     </View>

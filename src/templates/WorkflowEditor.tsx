@@ -1,6 +1,6 @@
 import { computed, Scroll, signal, View, windowSize } from "nsh";
-import { Text, Input } from "../typography.tsx";
-import { Icon } from "../icons.tsx";
+import { Text, Input } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Chip, IconButton, Row } from "../parts.tsx";
 import {
   AgentAvatar, CodeBlock, ContextMeter, DiffViewer, FileChange, LiveAnswer, PermissionGate,

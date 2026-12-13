@@ -1,7 +1,10 @@
 import { token, View, type JSX } from "nsh";
-import { Button, Progress, Switch, Tooltip } from "nsh/base";
-import { Text } from "./typography.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Button } from "nsh/base";
+import { motion } from "nsh-design/motion";
+import { Text } from "nsh-design/typography";
+import { Icon, type IconName } from "nsh-design/icons";
+
+export { IconButton, Meter, Switch } from "nsh-design";
 
 export interface Option {
   id: string;
@@ -23,32 +26,12 @@ interface ButtonProps {
   expanded?: boolean;
 }
 
-export function IconButton(p: ButtonProps & {
-  icon: IconName;
-  shortcut?: string;
-  size?: number;
-  compact?: boolean;
-}) {
-  return (
-    <View tooltip={<Tooltip class="flex-row items-center gap-3 rounded-lg bg-foreground px-3 py-2">
-      <Text class="text-xs font-medium text-background">{p.label}</Text>
-      <If when={p.shortcut}>{s => <Text class="font-mono text-xs text-background">{s()}</Text>}</If>
-    </Tooltip>}>
-      <Button testID={p.testID} accessibilityLabel={p.label} disabled={p.disabled}
-        expanded={p.expanded} selected={p.active} onPress={p.onPress}
-        class={`items-center justify-center rounded-lg hover:bg-muted focus-visible:ring-2 disabled:opacity-40 selected:bg-primary/10 ${p.compact ? "size-9" : "size-11"}`}>
-        <Icon name={p.icon} size={p.size ?? 18} class={p.active ? "text-primary" : "text-foreground"} />
-      </Button>
-    </View>
-  );
-}
-
 export function Chip(p: ButtonProps & { detail?: string; icon?: IconName; quiet?: boolean }) {
   const color = () => p.active ? "text-primary-foreground" : "text-foreground";
   return (
     <Button testID={p.testID} style={{borderRadius: Math.min(12, token("radius"))}} onPress={p.onPress} disabled={p.disabled} selected={p.active}
       expanded={p.expanded} accessibilityLabel={p.label}
-      class={`min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 disabled:opacity-50 focus-visible:ring-2 ${p.active ? "bg-primary hover:opacity-90" : p.quiet ? "hover:bg-muted" : "bg-muted hover:opacity-80"}`}>
+      class={`min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 disabled:opacity-50 focus-visible:ring-2 ${motion.color} ${p.active ? "bg-primary hover:opacity-90" : p.quiet ? "hover:bg-muted" : "bg-muted hover:opacity-80"}`}>
       <If when={p.icon}>{i => <Icon name={i()} class={color()} />}</If>
       <View class="shrink gap-0.5">
         <Text class={"text-sm font-medium " + color()}>{p.label}</Text>
@@ -68,11 +51,6 @@ export function Actions(p: { actions: readonly Action[] }) {
   );
 }
 
-export function Meter(p: { value: number; label: string }) {
-  return <Progress accessibilityLabel={p.label} value={Number.isFinite(p.value) ? Math.min(100, Math.max(0, p.value)) : 0}
-    trackClass="h-1.5 rounded-full bg-muted" indicatorClass="h-full rounded-full bg-primary" />;
-}
-
 export function Row(p: {
   title: string; detail?: string; children?: JSX.Element; icon?: IconName; iconClass?: string;
 }) {
@@ -85,16 +63,5 @@ export function Row(p: {
       </View>
       {p.children}
     </View>
-  );
-}
-
-
-export function Toggle(p: {
-  label: string; checked: boolean; disabled?: boolean; onChange: (value: boolean) => void;
-}) {
-  return (
-    <Switch accessibilityLabel={p.label} checked={p.checked} disabled={p.disabled} hitSlop={8}
-      trackClass="h-6 w-11 rounded-full bg-muted-foreground p-1 checked:bg-primary disabled:opacity-50"
-      thumbClass="size-4 rounded-full bg-white checked:translate-x-5" onChange={e => p.onChange(e.checked)} />
   );
 }

@@ -1,8 +1,8 @@
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { signal, View } from "nsh";
 import { Button } from "nsh/base";
 import { Chip, Meter, type Action } from "./parts.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon, type IconName } from "nsh-design/icons";
 
 export const runStyles = {
   idle:      { icon: "circle", color: "text-muted-foreground", tint: "bg-muted" },

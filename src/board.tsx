@@ -1,7 +1,7 @@
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { cleanup, computed, effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon, type IconName } from "nsh-design/icons";
 import { runStyles, type RunState } from "./activity.tsx";
 
 export interface BoardNode extends Point {

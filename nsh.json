@@ -7,5 +7,11 @@
     "dev-ui/templates": "./src/templates.tsx",
     "dev-ui/themes": "./src/themes.ts",
     "dev-ui/catalog": "./src/catalog.tsx"
+  },
+  "dependencies": {
+    "nsh-design": {
+      "github": "aimpact-inc/nsh-design",
+      "rev": "d101880101cdd421cb104079f30d2410f075bd85"
+    }
   }
 }

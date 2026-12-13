@@ -1,6 +1,6 @@
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { signal, View } from "nsh";
-import type { IconName } from "./icons.tsx";
+import type { IconName } from "nsh-design/icons";
 import { Actions, Chip, IconButton, type Action, type Option } from "./parts.tsx";
 import { StatusPill, StepTimeline, type Step, type Status } from "./activity.tsx";
 

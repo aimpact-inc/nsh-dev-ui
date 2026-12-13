@@ -1,7 +1,7 @@
 import { computed, signal, View } from "nsh";
 import { Button } from "nsh/base";
-import { Text } from "./typography.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Text } from "nsh-design/typography";
+import { Icon, type IconName } from "nsh-design/icons";
 import { Row, type Option } from "./parts.tsx";
 
 export interface Span extends Option {

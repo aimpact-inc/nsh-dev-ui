@@ -1,7 +1,7 @@
 import { computed, signal, View } from "nsh";
 import { Button } from "nsh/base";
-import { Text } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { StatusPill, type Status } from "./activity.tsx";
 import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
 

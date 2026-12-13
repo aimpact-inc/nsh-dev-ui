@@ -1,7 +1,7 @@
 import { cleanup, effect, signal, View } from "nsh";
 import { Button, RichEditor, type RichCommand, type RichEditorSession } from "nsh/base";
-import { Text, Input, devFonts } from "../typography.tsx";
-import { Icon, type IconName } from "../icons.tsx";
+import { Text, Input, fonts as devFonts } from "nsh-design/typography";
+import { Icon, type IconName } from "nsh-design/icons";
 import { Chip, IconButton, Row, type Option } from "../parts.tsx";
 import { Badge, Buttons, type ButtonAction } from "./controls.tsx";
 
