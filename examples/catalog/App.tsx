@@ -1,5 +1,5 @@
 import { mount, View } from "nsh";
-import { CatalogRegistry, GenUiItem, GenUiRenderer } from "gen-ui";
+import { CatalogRegistry, GenUiItem, GenUiRenderer } from "nsh-gen-ui";
 import { devCatalog } from "dev-ui/catalog";
 
 const registry = new CatalogRegistry();

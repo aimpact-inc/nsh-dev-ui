@@ -140,11 +140,11 @@ nsh add --path ../nsh-dev-ui
 # Or the release from crates.io
 nsh add dev-ui
 # Or its Git tag
-nsh add github:aimpact-inc/nsh-dev-ui --tag v0.4.5
+nsh add github:aimpact-inc/nsh-dev-ui --tag v0.4.6
 ```
 
 To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
-If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.2.4 for Dev UI 0.4.5,
+If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.2.4 for Dev UI 0.4.6,
 so both packages share one set of controls and fonts.
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.
@@ -183,19 +183,19 @@ Workflow and Whiteboard draw the grid, links and ink on Canvas, with named NSH c
 
 LineChart uses one scale for lines, tick labels and sample selection. NSH handles device pixel scaling. Missing or nonfinite samples leave gaps. Tap or hover to inspect a point, or pass `navigate` labels for focusable previous and next controls. The point readout and legend are native text.
 
-## Optional gen-ui integration
+## Optional nsh-gen-ui integration
 
-The [catalog example](examples/catalog) pins gen-ui v0.1.2. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
+The [catalog example](examples/catalog) pins nsh-gen-ui v0.2.0. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
 
 ```tsx
-import { CatalogRegistry } from "gen-ui";
+import { CatalogRegistry } from "nsh-gen-ui";
 import { devCatalog } from "dev-ui/catalog";
 
 const registry = new CatalogRegistry();
 registry.register(devCatalog({ sampleLabel: "AI code sample" }));
 ```
 
-The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host. The core dev-ui import works without gen-ui.
+The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host. The core dev-ui import works without nsh-gen-ui.
 
 ## License
 

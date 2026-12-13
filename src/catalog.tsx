@@ -1,6 +1,6 @@
 import { Text } from "nsh-design/typography";
 import { View } from "nsh";
-import type { CatalogImplementation } from "gen-ui";
+import type { CatalogImplementation } from "nsh-gen-ui";
 import definition from "./catalog.json";
 import { CodeBlock } from "./content.tsx";
 
