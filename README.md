@@ -43,7 +43,7 @@ Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 197 Luc
 
 [NSH Design](https://github.com/aimpact-inc/nsh-design) supplies the typography, vector icons, theme presets, motion, icon buttons, switches and meters. NSH installs it transitively with `dev-ui`. The public `DevText`, `devFonts`, `loadDevFonts`, `Icon`, `iconNames` and `devTheme` exports point to the shared implementations. A host that also imports `nsh-design` directly should use the same [pinned revision](nsh.json) so both packages share one font registration and icon cache.
 
-The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/e2758f3e380e869ef119468abf8e5a070606aa70/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
+The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/bf3a6aa2544a6e1651a83be46ad61e98af79875b/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
 
 ### Theme presets
 
@@ -142,7 +142,7 @@ nsh add github:aimpact-inc/nsh-dev-ui --rev "$REV"
 ```
 
 To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
-Dev UI 0.3.0 and NSH Design 0.2.0 use fresh NSH 0.9 cache directories.
+Dev UI 0.3.1 and NSH Design 0.2.1 use fresh NSH 0.9 cache directories.
 If the app imports `nsh-design` directly, use the same revision as [Dev UI](nsh.json)
 so both packages share one set of controls and fonts.
 
