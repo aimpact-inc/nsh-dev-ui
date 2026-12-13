@@ -21,7 +21,7 @@
       "version": "0.2.2",
       "source": "git+https://github.com/aimpact-inc/nsh-design?rev=de6bebb1815184be06c5febb33477ad26c086d2c",
       "commit": "de6bebb1815184be06c5febb33477ad26c086d2c",
-      "dir": "github.com/aimpact-inc/nsh-design/de6bebb18151",
+      "dir": "github.com/aimpact-inc/nsh-design/0.2.2",
       "exports": {
         "nsh-design": "./src/index.ts",
         "nsh-design/icons": "./src/icon.tsx",
