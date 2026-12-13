@@ -1,6 +1,6 @@
 {
   "name": "dev-ui",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "exports": {
     "dev-ui": "./src/index.ts",
     "dev-ui/extended": "./src/extended.ts",

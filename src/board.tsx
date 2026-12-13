@@ -219,16 +219,22 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
       Math.max(1, availableHeight - 2 * inset) / Math.max(1, bottom - top));
     return { x: (width - (left + right) * zoom) / 2, y: (availableHeight - (top + bottom) * zoom) / 2, zoom, left, top, inset };
   });
+  // The last view that the board framed itself. A resize frames again only while it is still on screen.
+  let framed: ReturnType<typeof camera> | undefined;
+  function frame(x: number, y: number, zoom: number) {
+    framed = { x, y, zoom };
+    camera.set(framed);
+  }
   function open() {
     const next = framing();
     const zoom = props.readableZoom;
     if (next && zoom && next.zoom < zoom) {
-      camera.set({ x: next.inset - next.left * zoom, y: next.inset - next.top * zoom, zoom });
+      frame(next.inset - next.left * zoom, next.inset - next.top * zoom, zoom);
     } else fit();
   }
   function fit() {
     const next = framing();
-    if (next) camera.set({ x: next.x, y: next.y, zoom: next.zoom });
+    if (next) frame(next.x, next.y, next.zoom);
   }
   // A long dependency chain can need less than 1%. Allow one step out
   // beyond Fit, without making a wheel gesture disappear into empty space.
@@ -297,7 +303,7 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
         const first = !size().width;
         size.set(bounds.size);
         if (first) applyKey(fitKey());
-        else open();
+        else if (camera() === framed) open();
       }}
       onWheel={e => {
         if (props.wheel === "pan" && !e.modifiers.control && !e.modifiers.platform) {
