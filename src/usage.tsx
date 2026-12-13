@@ -3,6 +3,7 @@ import { Button, Progress } from "nsh/base";
 import { StatusPill, type Status } from "./activity.tsx";
 import { Actions, Switch, Row, type Action, type Option } from "./parts.tsx";
 import { Text } from "nsh-design/typography";
+import { palette } from "./palette.ts";
 
 interface BreakdownProps {
   rows?: readonly Option[];
@@ -28,7 +29,6 @@ export interface ContextPart {
   color?: string;
 }
 
-const fills = ["bg-primary", "bg-violet-500", "bg-teal-500", "bg-muted-foreground"];
 const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
 
 export type ContextMeterProps = BreakdownProps & {
@@ -63,8 +63,8 @@ export function ContextMeter(props: ContextMeterProps) {
           accessibilityValue={{min: 0, max: props.limit, now: Math.min(props.limit, used())}}
           class="h-2 flex-row overflow-hidden rounded-full bg-muted">
           <Each of={props.parts ?? []} key={part => part.id}>
-            {(part, index) => <View class={fills[index() % fills.length]} style={{
-              width: `${part().tokens / Math.max(used(), props.limit) * 100}%`, backgroundColor: part().color,
+            {(part, index) => <View style={{
+              width: `${part().tokens / Math.max(used(), props.limit) * 100}%`, backgroundColor: part().color ?? palette(index()),
               opacity: highlight() && highlight() !== part().id ? 0.35 : 1,
             }} />}
           </Each>
@@ -76,7 +76,7 @@ export function ContextMeter(props: ContextMeterProps) {
                 expanded={expanded() === part().id}
                 class="min-h-9 flex-row items-center gap-2 rounded-md px-1 hover:bg-muted focus-visible:ring-2"
                 onPress={() => expanded.set(expanded() === part().id ? "" : part().id)}>
-                <View class={"size-2 rounded-full " + fills[index() % fills.length]} style={{backgroundColor: part().color}} />
+                <View class="size-2 rounded-full" style={{backgroundColor: part().color ?? palette(index())}} />
                 <Text class="flex-1 text-sm text-foreground">{part().label}</Text>
                 <Text class="text-sm tabular-nums text-muted-foreground">{part().tokens}</Text>
               </Button>

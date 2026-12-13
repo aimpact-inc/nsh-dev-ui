@@ -35,7 +35,7 @@ Drag a card to move it or drag the background to pan. The wheel and the plus and
 
 Open **Library → [Type & icons](docs/symbols.png)** or tap the [T button on a phone](docs/icons-mobile.png). Preview mixed Chinese, English and code. Search the icon grid, select a size (16, 20, 24 or 32) and copy the TSX for one icon.
 
-Components use bundled Inter for Latin text and JetBrains Mono for code. Chinese text uses local PingFang, Microsoft YaHei or Noto Sans CJK. To match adjacent UI, import `DevText`, use `devFonts.sans` or `devFonts.mono` in a native style, or apply a preset from `dev-ui/themes`. Rendering a component registers both faces once. Hosts can also await `loadDevFonts()` before showing text. The library does not change the app theme.
+Components read `font-sans`, `font-mono` and `tracking-body` from the active NSH theme. The presets select bundled Inter for Latin text and JetBrains Mono for code, with local PingFang, Microsoft YaHei or Noto Sans CJK for Chinese. An app can select its own registered families or use the system defaults. Read `devFonts.sans` and `devFonts.mono` in render expressions to follow changes. Hosts can await `loadDevFonts()` to warm up the bundled faces. The library leaves the app theme in place.
 
 Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 197 Lucide vectors. The `IconName` union checks names at compile time. Call `iconNames()` to build a picker at runtime. Icons are decorative unless you set `accessibilityLabel`. Label the button that owns the action. Pass a vector name as `ToolRail`’s per-tool `icon`.
 
@@ -43,18 +43,40 @@ Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 197 Luc
 
 [NSH Design](https://github.com/aimpact-inc/nsh-design) supplies the typography, vector icons, theme presets, motion, icon buttons, switches and meters. NSH installs it transitively with `dev-ui`. The public `DevText`, `devFonts`, `loadDevFonts`, `Icon`, `iconNames` and `devTheme` exports point to the shared implementations. A host that also imports `nsh-design` directly should use the same [pinned revision](nsh.json) so both packages share one font registration and icon cache.
 
-The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/a12b82894f1d4ea5311a35c3717b5ce2b3847780/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
+The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/e2758f3e380e869ef119468abf8e5a070606aa70/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
 
 ### Theme presets
 
-The gallery palette menu switches between Soft, [Blueprint](docs/blueprint-dark.png) and [Studio](docs/studio.png). Each preset provides light and dark NSH tokens. To opt in, call `setTheme` before mounting your app. Declare the custom success and warning tokens in [nsh.json](examples/gallery/nsh.json) so the NSH class compiler recognizes them.
+The gallery palette menu offers Soft, [Blueprint](docs/blueprint-dark.png), [Studio](docs/studio.png) and the example app's [Tide brand](examples/gallery/brand.ts). The app selects a theme at startup and can switch it while Workflow and Whiteboard stay mounted. Try approving a step, adding a note, changing the brand and undoing the note.
 
 ```tsx
 import { setTheme } from "nsh";
-import { devTheme } from "dev-ui/themes";
+import { boardTokens, devTheme, mergeTokens, type DesignTokens } from "dev-ui/themes";
 
-setTheme(devTheme("soft"));
+const brand = {
+  theme: { "font-sans": "system-ui", "note-lemon": "#f6e3b6" },
+  light: { primary: "#00667b", "chart-2": "#a64925" },
+  dark: { primary: "#71d9e8", "chart-2": "#f8ac89" },
+} satisfies DesignTokens;
+
+setTheme(devTheme("soft", boardTokens, brand));
 ```
+
+For a fully app-owned palette, pass `{ cssVars: mergeTokens(boardTokens, appTokens) }` to
+`setTheme`. The rightmost layer wins. Each call replaces the running theme, so include the
+semantic colors your feature packages need. Call `setTheme(null)` to restore the manifest.
+Declare the custom success and warning tokens in [nsh.json](examples/gallery/nsh.json).
+
+| Token | Affects |
+| --- | --- |
+| `primary`, `border`, `scrim` | Selection, focus, outlines and sheets |
+| `chart-1` through `chart-5`, `chart-grid`, `chart-axis` | Series, usage breakdowns and plots. Explicit data colors take priority. |
+| `board-grid`, `board-frame`, `board-connector` | Workflow and Whiteboard canvases |
+| `note-lemon`, `note-lilac`, `note-mint`, `note-sky`, `note-foreground`, `note-muted-foreground` | Whiteboard notes and captions |
+| `banner-blue`, `banner-violet`, `banner-amber` | Named banner tones |
+
+`boardTokens` provides the default drawing colors. It is optional. Hosts that import
+NSH Design directly can include its `glassTokens` layer for floating controls in the same call.
 
 ## Component inventory
 
@@ -120,7 +142,7 @@ nsh add github:aimpact-inc/nsh-dev-ui --rev "$REV"
 ```
 
 To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
-Dev UI 0.2.0 uses a separate NSH 0.9 cache directory from the standalone 0.1.0 build.
+Dev UI 0.3.0 and NSH Design 0.2.0 use fresh NSH 0.9 cache directories.
 If the app imports `nsh-design` directly, use the same revision as [Dev UI](nsh.json)
 so both packages share one set of controls and fonts.
 

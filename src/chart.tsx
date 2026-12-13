@@ -1,4 +1,6 @@
-import { Canvas, colorScheme, computed, signal, token, View } from "nsh";
+import { Canvas, computed, signal, token, View } from "nsh";
+import { colorToken } from "nsh-design/themes";
+import { palette } from "./palette.ts";
 import { Button } from "nsh/base";
 import { Text } from "nsh-design/typography";
 import { Actions, IconButton, type Action, type Option } from "./parts.tsx";
@@ -8,13 +10,6 @@ export interface Series extends Option {
   color?: string;
   /** Index of the first projected point. */
   projectedFrom?: number;
-}
-
-function palette(index: number) {
-  if (index === 0) return token("primary");
-  const colors = colorScheme() === "dark"
-    ? ["#b6a8ff", "#5cdec1", "#ffc776", "#ff93af"] : ["#5642cc", "#087c65", "#965205", "#bf3357"];
-  return colors[index % colors.length]!;
 }
 
 // Use one domain for the tick labels and Canvas. Nonfinite samples break a line.
@@ -95,7 +90,8 @@ export function LineChart(p: {
           <If when={p.label}><Text class="text-sm text-muted-foreground">{p.labels[index()]}</Text></If>
           <Each of={visible()} key={s => s.id}>
             {s => <View class="flex-row items-center gap-1.5">
-              <View class="size-2 rounded-full" style={{backgroundColor: color(s())}} />
+              <View testID={p.testID && p.testID + "-swatch-" + s().id}
+                class="size-2 rounded-full" style={{backgroundColor: color(s())}} />
               <Text class="text-sm text-muted-foreground">{s().label}</Text>
               <Text class="text-base font-semibold tabular-nums text-foreground">{value(s())}</Text>
             </View>}
@@ -131,18 +127,17 @@ export function LineChart(p: {
               draw={(cx, size) => {
                 const d = domain();
                 if (!d) return;
-                const dark = colorScheme() === "dark";
                 const x = (i: number) => point(i, size.width);
                 const y = (v: number) => d.min === d.max ? size.height / 2 : 8 + (d.max - v) / (d.max - d.min) * (size.height - 16);
                 if (!p.compact) {
-                  cx.strokeStyle = dark ? "#393d50" : "#e4e5ec";
+                  cx.strokeStyle = colorToken("chart-grid", token("border"));
                   cx.lineWidth = 1;
                   cx.setLineDash([3, 4]);
                   cx.beginPath();
                   for (const i of grid()) { cx.moveTo(x(i), 7); cx.lineTo(x(i), size.height - 7); }
                   cx.stroke();
                   cx.setLineDash([]);
-                  cx.fillStyle = dark ? "#494d60" : "#d6d7e1";
+                  cx.fillStyle = colorToken("chart-axis", token("input"));
                   cx.fillRect(0, y(0), size.width, 1);
                   cx.fillRect(x(index()), 4, 1, size.height - 8);
                 }

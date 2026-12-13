@@ -1,4 +1,6 @@
-import { Canvas, colorScheme, computed, signal, token, View } from "nsh";
+import { Canvas, computed, signal, token, View } from "nsh";
+import { palette } from "../palette.ts";
+import { colorToken } from "nsh-design/themes";
 import { Button } from "nsh/base";
 import { Text } from "nsh-design/typography";
 import { Actions, Chip, IconButton, Meter, Row, type Action, type Option } from "../parts.tsx";
@@ -12,10 +14,6 @@ const positive = (n?: number) => real(n) && n > 0 ? n : 0;
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
 const show = (n: number | undefined, format?: (v: number) => string) => real(n) ? (format?.(n) ?? String(n)) : "—";
 const pct = (value: number, total: number) => positive(total) && real(value) ? Math.round(value / total * 100) + "%" : "—";
-const palette = (i: number) => {
-  const colors = colorScheme() === "dark" ? ["#5cdec1", "#ffc776", "#ff93af", "#8ec2ff"] : ["#087c65", "#965205", "#bf3357", "#2563b8"];
-  return i === 0 ? token("primary") : colors[(i - 1) % colors.length]!;
-};
 export interface ChartKey extends Option { color?: string }
 export interface ChartNav { previous: string; next: string }
 function Nav(p: { labels: ChartNav; index: number; length: number; move: (i: number) => void }) {
@@ -236,7 +234,7 @@ export function RadarChart(p: {
         <View class="min-w-48 flex-1">
           <Each of={p.axes} key={row => row.id}>{(axis, i) =>
             <Legend label={(i() + 1) + "  " + axis().label} value={show(axis().value) + " / " + show(axis().baseline)}
-              color={axis().value < (p.weakBelow ?? 0) ? token("warning") : token("primary")} selected={highlight() === i()}
+              color={axis().value < (p.weakBelow ?? 0) ? colorToken("warning", token("chart-3")) : token("primary")} selected={highlight() === i()}
               pick={() => highlight.set(i() === highlight() ? -1 : i())} />}</Each>
         </View>
       </View>

@@ -5,6 +5,7 @@ import {
 } from "nsh/base";
 import { Text } from "nsh-design/typography";
 import { Icon, type IconName } from "nsh-design/icons";
+import { bannerSurface } from "./palette.ts";
 import { Actions, Chip, Row, type Action, type Option } from "./parts.tsx";
 
 export function SegmentedControl(p: {
@@ -115,8 +116,10 @@ export function ContextMenu(p: {
 
 const banners = {
   info: "border-primary bg-primary/10", success: "border-success bg-success/10", warning: "border-warning bg-warning/10",
-  neutral: "border-border bg-muted", blue: "border-blue-500 bg-blue-500/10", violet: "border-violet-500 bg-violet-500/10",
-  amber: "border-amber-500 bg-amber-500/10",
+  neutral: "border-border bg-muted",
+  get blue() { return bannerSurface("blue"); },
+  get violet() { return bannerSurface("violet"); },
+  get amber() { return bannerSurface("amber"); },
 };
 
 export function Banner(p: {

@@ -2,7 +2,7 @@ import { mount, setTheme, signal, View, windowSize } from "nsh";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
 import { WorkflowEditor, WhiteboardTemplate } from "dev-ui/templates";
-import { devTheme } from "dev-ui/themes";
+import { choices } from "./brand.ts";
 import { Appearance } from "./Appearance.tsx";
 import { Library } from "./Library.tsx";
 
@@ -51,5 +51,5 @@ function App() {
     </View>
   );
 }
-setTheme(devTheme("soft"));
+setTheme(choices[0].theme);
 mount(App);
