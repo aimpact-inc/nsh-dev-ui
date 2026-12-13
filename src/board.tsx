@@ -3,6 +3,8 @@ import { cleanup, computed, effect, untracked, Canvas, colorScheme, token, creat
 import { ZoomBar } from "./tools.tsx";
 import { Icon, type IconName } from "./icons.tsx";
 import { runStyles, type RunState } from "./activity.tsx";
+import { Path2D, type CanvasRenderingContext2D, type JSX } from "nsh";
+import { distanceTo, routeGeometry, routePath } from "./route.ts";
 
 export interface BoardNode extends Point {
   id: string;
@@ -22,9 +24,37 @@ export interface StickyNote extends BoardNode {
   comments?: number;
   resolved?: boolean;
 }
+/** A box that the host sizes and draws. Later nodes sit on top, so list a group before its members. */
+export interface DiagramNode extends Point {
+  id: string;
+  width: number;
+  height: number;
+  /** The spoken label. */
+  title: string;
+  caption?: string;
+  accessibilityLabel?: string;
+  /** False for groups and annotations. Presses go to the edges and the surface below. */
+  selectable?: boolean;
+}
+export interface EdgeLabel extends Point {
+  text: string;
+  width: number;
+  height: number;
+}
 export interface Connection {
   from: string;
   to: string;
+  /** Names the edge for `onSelectEdge`. */
+  id?: string;
+  /** World points from a layout engine, drawn by `routePath`. They stay put while a node is dragged. */
+  points?: readonly Point[];
+  width?: number;
+  dashed?: boolean;
+  tone?: "success" | "warning" | "destructive";
+  /** The default draws one arrow at `to`. */
+  arrows?: "end" | "start" | "both" | "none";
+  label?: EdgeLabel;
+  dimmed?: boolean;
   /** Auto routes overlapping columns vertically. */
   axis?: "horizontal" | "vertical";
   active?: boolean;
@@ -40,7 +70,7 @@ export interface BoardControls {
 }
 export interface BoardPin extends Point { id: string; label: string }
 
-export interface BoardProps<T extends BoardNode> {
+export interface BoardProps<T extends BoardNode | DiagramNode> {
   nodes: readonly T[];
   edges: readonly Connection[];
   selected?: string;
@@ -57,19 +87,38 @@ export interface BoardProps<T extends BoardNode> {
   /** Let the surface receive pointer events over nodes, e.g. while panning. */
   surfaceOnly?: boolean;
   onSurfacePress?: (position: Point) => void;
+  /** Receives the `id` of a pressed edge. Without it, or for an edge with no `id`, the surface gets the press. */
+  onSelectEdge?: (id: string) => void;
+  /** What an unmodified wheel does. With "pan", hold Control or the platform key to zoom. */
+  wheel?: "zoom" | "pan";
+  /** Open at this zoom from the top left when the whole scene would be smaller. Fit still shows everything. */
+  readableZoom?: number;
   pins?: readonly BoardPin[];
   onPin?: (id: string) => void;
   labels: { zoomIn: string; zoomOut: string; fit: string };
 }
 
 const noteColors = { lemon: "#fff0a8", lilac: "#e2d6ff", mint: "#bdeed9", sky: "#c8e5ff" };
-type Item = WorkflowNode | StickyNote;
-const widthOf = (item: Item) => "color" in item ? 156 : item.compact ? 168 : 188;
-const heightOf = (item: Item) => "color" in item ? 138 : item.compact ? 66 : 78;
+type Item = WorkflowNode | StickyNote | DiagramNode;
+const widthOf = (item: Item) => "width" in item ? item.width : "color" in item ? 156 : item.compact ? 168 : 188;
+const heightOf = (item: Item) => "height" in item ? item.height : "color" in item ? 138 : item.compact ? 66 : 78;
+const selectable = (item: Item) => !("selectable" in item && item.selectable === false);
 const motion = () => ({ x: createAnimatedValue(0), y: createAnimatedValue(0) });
 
 export function Workflow(props: BoardProps<WorkflowNode>) {
   return <Board {...props} />;
+}
+export interface DiagramProps<T extends DiagramNode> extends BoardProps<T> {
+  /** Fills the node's box. The board owns its position, scale, press and focus ring. */
+  renderNode: (node: () => T, state: { selected: () => boolean }) => JSX.Element;
+}
+/** A graph that the host has already laid out: boxes of any size, routed edges and labels. */
+export function Diagram<T extends DiagramNode>(props: DiagramProps<T>) {
+  // Board passes back only nodes from `nodes`, so each one is a T.
+  return <Board {...props as unknown as BoardProps<Item> & Drawing & Custom} />;
+}
+interface Custom {
+  renderNode?: (node: () => DiagramNode, state: { selected: () => boolean }) => JSX.Element;
 }
 export interface Stroke {
   id: string;
@@ -92,19 +141,18 @@ export function Whiteboard(props: BoardProps<StickyNote> & Drawing) {
   return <Board {...props} />;
 }
 
-// Fast strokes can have samples farther apart than the eraser diameter.
-function touchesStroke(points: readonly Point[], point: Point, radius: number) {
-  return points.some((b, index) => {
-    const a = points[index - 1] ?? b;
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const length2 = dx * dx + dy * dy;
-    const t = length2 === 0 ? 0 : Math.min(1, Math.max(0,
-      ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2));
-    return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy) <= radius;
-  });
+function arrowhead(cx: CanvasRenderingContext2D, from: Point, tip: Point, size: number) {
+  const angle = Math.atan2(tip.y - from.y, tip.x - from.x);
+  cx.beginPath();
+  cx.moveTo(tip.x, tip.y);
+  for (const turn of [-0.42, 0.42]) {
+    cx.lineTo(tip.x - size * Math.cos(angle + turn), tip.y - size * Math.sin(angle + turn));
+  }
+  cx.closePath();
+  cx.fill();
 }
 
-function Board(props: BoardProps<Item> & Drawing) {
+function Board(props: BoardProps<Item> & Drawing & Custom) {
   const size = signal({ width: 0, height: 0 });
   const camera = signal({ x: 0, y: 0, zoom: 1 });
   const pan = motion();
@@ -119,8 +167,9 @@ function Board(props: BoardProps<Item> & Drawing) {
     if (props.drawing === "pen") {
       ink.set([...ink(), ...points]);
     } else {
+      // Fast strokes can have samples farther apart than the eraser diameter.
       const hit = props.strokes?.find(line => points.some(q =>
-        touchesStroke(line.points, q, 12 / zoom)));
+        distanceTo(line.points, q) <= 12 / zoom));
       if (hit) props.onErase?.(hit.id);
     }
   }
@@ -149,13 +198,13 @@ function Board(props: BoardProps<Item> & Drawing) {
       right = Math.max(right, node.x + widthOf(node));
       bottom = Math.max(bottom, node.y + heightOf(node));
     }
-    for (const frame of props.frames ?? []) {
+    for (const frame of [...props.frames ?? [], ...props.edges.flatMap(edge => edge.label ?? [])]) {
       left = Math.min(left, frame.x);
       top = Math.min(top, frame.y);
       right = Math.max(right, frame.x + frame.width);
       bottom = Math.max(bottom, frame.y + frame.height);
     }
-    for (const line of props.strokes ?? []) for (const point of line.points) {
+    for (const line of [...props.strokes ?? [], ...props.edges]) for (const point of line.points ?? []) {
       left = Math.min(left, point.x);
       right = Math.max(right, point.x);
       top = Math.min(top, point.y);
@@ -167,11 +216,18 @@ function Board(props: BoardProps<Item> & Drawing) {
     const zoom = Math.min(1.25,
       Math.max(1, width - 2 * inset) / Math.max(1, right - left),
       Math.max(1, availableHeight - 2 * inset) / Math.max(1, bottom - top));
-    return { x: (width - (left + right) * zoom) / 2, y: (availableHeight - (top + bottom) * zoom) / 2, zoom };
+    return { x: (width - (left + right) * zoom) / 2, y: (availableHeight - (top + bottom) * zoom) / 2, zoom, left, top, inset };
   });
+  function open() {
+    const next = framing();
+    const zoom = props.readableZoom;
+    if (next && zoom && next.zoom < zoom) {
+      camera.set({ x: next.inset - next.left * zoom, y: next.inset - next.top * zoom, zoom });
+    } else fit();
+  }
   function fit() {
     const next = framing();
-    if (next) camera.set(next);
+    if (next) camera.set({ x: next.x, y: next.y, zoom: next.zoom });
   }
   // A long dependency chain can need less than 1%. Allow one step out
   // beyond Fit, without making a wheel gesture disappear into empty space.
@@ -184,7 +240,7 @@ function Board(props: BoardProps<Item> & Drawing) {
       const zoom = Math.max(minZoom(), Math.min(2, saved.zoom));
       const v = camera();
       if (saved.x !== v.x || saved.y !== v.y || zoom !== v.zoom) camera.set({ x: saved.x, y: saved.y, zoom });
-    } else fit();
+    } else open();
   }
   effect(() => {
     const key = fitKey();
@@ -216,6 +272,18 @@ function Board(props: BoardProps<Item> & Drawing) {
     }));
     cleanup(() => register(null));
   });
+  const geometry = computed(() => props.edges.flatMap(({ id, points }) =>
+    id !== undefined && points && points.length > 1 ? [{ id, line: routeGeometry(points) }] : []));
+  function edgeAt(point: Point) {
+    const near = geometry().map(({ id, line }) => ({ id, away: distanceTo(line, point) }))
+      .sort((a, b) => a.away - b.away)[0];
+    return near && near.away <= 8 / camera().zoom ? near.id : undefined;
+  }
+  // A box keeps its center while `scale` grows it, so shift it back to its top left corner.
+  const place = (box: Point, width: number, height: number) => {
+    const { x, y, zoom } = camera();
+    return { width, height, left: x + box.x * zoom + width * (zoom - 1) / 2, top: y + box.y * zoom + height * (zoom - 1) / 2 };
+  };
   function reset(v: ReturnType<typeof motion>) {
     v.x.set(0);
     v.y.set(0);
@@ -228,24 +296,42 @@ function Board(props: BoardProps<Item> & Drawing) {
         const first = !size().width;
         size.set(bounds.size);
         if (first) applyKey(fitKey());
-        else fit();
+        else open();
       }}
-      onWheel={e => zoomBy(Math.exp(-e.delta.y * (e.deltaMode === "lines" ? 0.12 : 0.003)), e.position)}
+      onWheel={e => {
+        if (props.wheel === "pan" && !e.modifiers.control && !e.modifiers.platform) {
+          const step = e.deltaMode === "lines" ? -16 : -1;
+          translate({ x: e.delta.x * step, y: e.delta.y * step });
+        } else zoomBy(Math.exp(-e.delta.y * (e.deltaMode === "lines" ? 0.12 : 0.003)), e.position);
+      }}
       onPinch={e => zoomBy(1 + e.delta, e.position)}>
+      <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} draw={(cx, size) => {
+        const { x, y, zoom } = camera();
+        const pitch = Math.max(14, 22 * zoom);
+        cx.fillStyle = token("border");
+        for (let i = x % pitch; i < size.width; i += pitch) {
+          for (let j = y % pitch; j < size.height; j += pitch) cx.fillRect(i, j, 1.6, 1.6);
+        }
+      }} />
+      <Each of={props.nodes.filter(node => !selectable(node))} key={node => node.id}>
+        {node => <View testID={props.testID + "-group-" + node().id} class="absolute"
+          style={{ ...place(node(), widthOf(node()), heightOf(node())), pointerEvents: "none",
+            transform: [{translateX: pan.x}, {translateY: pan.y}, {scale: camera().zoom}] }}>
+          {props.renderNode?.(node as () => DiagramNode, { selected: () => false })}
+        </View>}
+      </Each>
       <Canvas class="absolute inset-0" pan={pan} testID={props.testID + "-surface"}
         onPanEnd={e => { if (!e.cancelled) translate(e.translation); reset(pan); }}
-        onPress={props.onSurfacePress ? e => {
+        onPress={props.onSurfacePress || props.onSelectEdge ? e => {
           const { x, y, zoom } = camera();
-          props.onSurfacePress?.({x: (e.position.x - x) / zoom, y: (e.position.y - y) / zoom});
+          const point = {x: (e.position.x - x) / zoom, y: (e.position.y - y) / zoom};
+          const edge = props.onSelectEdge && edgeAt(point);
+          if (edge !== undefined) props.onSelectEdge?.(edge);
+          else props.onSurfacePress?.(point);
         } : undefined}
-        draw={(cx, size) => {
+        draw={cx => {
           const { x, y, zoom } = camera();
           const dark = colorScheme() === "dark";
-          const pitch = Math.max(14, 22 * zoom);
-          cx.fillStyle = token("border");
-          for (let i = x % pitch; i < size.width; i += pitch) {
-            for (let j = y % pitch; j < size.height; j += pitch) cx.fillRect(i, j, 1.6, 1.6);
-          }
           for (const frame of props.frames ?? []) {
             cx.fillStyle = token("primary").slice(0, 7) + (dark ? "16" : "0e");
             cx.fillRect(pan.x.add(x + frame.x * zoom), pan.y.add(y + frame.y * zoom),
@@ -253,9 +339,32 @@ function Board(props: BoardProps<Item> & Drawing) {
           }
           const nodes = new Map(props.nodes.map(n => [n.id, n]));
           for (const id of offsets.keys()) if (!nodes.has(id)) offsets.delete(id);
-          for (const { from, to, axis, active: lit } of props.edges) {
+          for (const edge of props.edges) {
+            const { from, to, axis, active: lit, points } = edge;
             const a = nodes.get(from), b = nodes.get(to);
             if (!a || !b) continue;
+            const active = lit || selected(from) || selected(to);
+            const color = active ? token("primary") : edge.tone ? token(edge.tone) : dark ? "#737c94" : "#9ea7bb";
+            cx.globalAlpha = edge.dimmed ? 0.3 : 1;
+            cx.strokeStyle = color;
+            cx.lineWidth = edge.width ?? 1.6;
+            if (active) cx.lineWidth = Math.max(2.5, cx.lineWidth);
+            cx.setLineDash(edge.dashed ? [6, 4] : []);
+            if (points && points.length > 1) {
+              cx.save();
+              cx.translate(pan.x.add(x), pan.y.add(y));
+              cx.scale(zoom, zoom);
+              // Keep a hairline visible when the whole graph is far away.
+              cx.lineWidth = Math.max(edge.width ?? 1.6, (active ? 2 : 1) / zoom);
+              cx.stroke(new Path2D(routePath(points)));
+              cx.fillStyle = color;
+              const head = 6 + cx.lineWidth * 2;
+              const arrows = edge.arrows ?? "end";
+              if (arrows === "end" || arrows === "both") arrowhead(cx, points[points.length - 2]!, points[points.length - 1]!, head);
+              if (arrows === "start" || arrows === "both") arrowhead(cx, points[1]!, points[0]!, head);
+              cx.restore();
+              continue;
+            }
             const vertical = axis ? axis === "vertical" :
               Math.abs(a.x - b.x) < Math.max(widthOf(a), widthOf(b)) && Math.abs(a.y - b.y) >= heightOf(a);
             const direction = (vertical ? b.y >= a.y : b.x >= a.x) ? 1 : -1;
@@ -266,18 +375,26 @@ function Board(props: BoardProps<Item> & Drawing) {
             const ay = pan.y.add(offset(from).y).add(y + (a.y + (1 + dy) * heightOf(a) / 2) * zoom);
             const by = pan.y.add(offset(to).y).add(y + (b.y + (1 - dy) * heightOf(b) / 2) * zoom);
             const mid = vertical ? ay.add(by).mul(0.5) : ax.add(bx).mul(0.5);
-            const active = lit || selected(from) || selected(to);
-            cx.strokeStyle = active ? token("primary") : (dark ? "#737c94" : "#9ea7bb");
-            cx.lineWidth = active ? 2.5 : 1.6;
             cx.beginPath();
             cx.moveTo(ax, ay);
             if (vertical) cx.bezierCurveTo(ax, mid, bx, mid, bx, by);
             else cx.bezierCurveTo(mid, ay, mid, by, bx, by);
-            cx.moveTo(bx.sub(7 * dx + 4 * dy), by.sub(7 * dy + 4 * dx));
-            cx.lineTo(bx, by);
-            cx.lineTo(bx.sub(7 * dx - 4 * dy), by.sub(7 * dy - 4 * dx));
+            cx.stroke();
+            cx.setLineDash([]);
+            cx.beginPath();
+            const arrows = edge.arrows ?? "end";
+            const tips = [
+              ...(arrows === "end" || arrows === "both" ? [[bx, by, 1] as const] : []),
+              ...(arrows === "start" || arrows === "both" ? [[ax, ay, -1] as const] : []),
+            ];
+            for (const [tx, ty, way] of tips) {
+              cx.moveTo(tx.sub(way * (7 * dx + 4 * dy)), ty.sub(way * (7 * dy + 4 * dx)));
+              cx.lineTo(tx, ty);
+              cx.lineTo(tx.sub(way * (7 * dx - 4 * dy)), ty.sub(way * (7 * dy - 4 * dx)));
+            }
             cx.stroke();
           }
+          cx.globalAlpha = 1;
         }} />
       <Each of={props.frames ?? []} key={frame => frame.id}>
         {frame => <View testID={props.testID + "-frame-" + frame().id}
@@ -288,7 +405,14 @@ function Board(props: BoardProps<Item> & Drawing) {
           <Text class="text-xs font-semibold text-foreground line-clamp-1">{frame().title}</Text>
         </View>}
       </Each>
-      <Each of={props.nodes} key={node => node.id}>
+      <Each of={props.edges.flatMap(edge => edge.label ? [{ key: edge.id ?? edge.from + "\n" + edge.to, dimmed: edge.dimmed, ...edge.label }] : [])} key={label => label.key}>
+        {label => <View class="absolute items-center justify-center rounded border border-border bg-card"
+          style={{ ...place(label(), label().width, label().height), pointerEvents: "none", opacity: label().dimmed ? 0.3 : 1,
+            transform: [{translateX: pan.x}, {translateY: pan.y}, {scale: camera().zoom}] }}>
+          <Text class="font-mono text-[11px] leading-4 text-foreground line-clamp-1">{label().text}</Text>
+        </View>}
+      </Each>
+      <Each of={props.nodes.filter(selectable)} key={node => node.id}>
         {node => {
           const drag = () => offset(node().id);
           const chosen = () => selected(node().id);
@@ -306,11 +430,16 @@ function Board(props: BoardProps<Item> & Drawing) {
             return runStyles["state" in item ? item.state : "queued"];
           };
           return (
-            <View role="button" accessible accessibilityLabel={node().accessibilityLabel ?? node().title + ", " + node().caption}
+            <View role="button" accessible accessibilityLabel={node().accessibilityLabel ?? [node().title, node().caption].filter(Boolean).join(", ")}
               accessibilityState={{ selected: chosen() }} testID={props.testID + "-node-" + node().id}
-              pan={props.onMove ? drag() : undefined}
+              pan={props.onMove ? drag() : pan}
               onPanEnd={e => {
-                if (!e.cancelled) props.onMove?.(node().id, {
+                if (!props.onMove) {
+                  if (!e.cancelled) translate(e.translation);
+                  reset(pan);
+                  return;
+                }
+                if (!e.cancelled) props.onMove(node().id, {
                   x: node().x + e.translation.x / camera().zoom,
                   y: node().y + e.translation.y / camera().zoom,
                 });
@@ -320,40 +449,40 @@ function Board(props: BoardProps<Item> & Drawing) {
                 if (e.clickCount === 2 && props.onEdit) props.onEdit(node().id);
                 else props.onSelect(node().id, e.modifiers.shift);
               }}
-              class={`absolute justify-center gap-1 rounded-xl bg-card shadow-sm focus-visible:ring-2 ${compact() ? "px-2" : "px-3"} ${chosen() ? "border-2 border-primary" : "border border-border"}`}
+              class={props.renderNode ? "absolute focus-visible:ring-2" : `absolute justify-center gap-1 rounded-xl bg-card shadow-sm focus-visible:ring-2 ${compact() ? "px-2" : "px-3"} ${chosen() ? "border-2 border-primary" : "border border-border"}`}
               style={{
-                width: widthOf(node()), height: heightOf(node()), borderRadius: token("radius"),
+                ...place(node(), widthOf(node()), heightOf(node())), borderRadius: token("radius"),
                 pointerEvents: props.surfaceOnly ? "none" : "auto",
-                left: camera().x + node().x * camera().zoom + widthOf(node()) * (camera().zoom - 1) / 2,
-                top: camera().y + node().y * camera().zoom + heightOf(node()) * (camera().zoom - 1) / 2,
                 transform: [{ translateX: pan.x.add(drag().x) }, { translateY: pan.y.add(drag().y) }, { scale: camera().zoom }],
                 ...(note() ? { backgroundColor: noteColors[note()!.color] } : {}),
                 ...(note()?.shape === "ellipse" ? { borderRadius: 80, paddingHorizontal: 24 } : {}),
                 ...(note()?.shape === "label" ? { backgroundColor: "transparent", borderWidth: chosen() ? 2 : 0 } : {}),
               }}>
-              <If when={note()} else={
-                <View class="flex-row items-center gap-2">
-                  <View class={(compact() ? "size-6 " : "size-9 ") + "items-center justify-center rounded-lg " + badge().tint}>
-                    <Icon name={icon()} size={compact() ? 16 : 20} class={badge().color} />
+              <If when={!props.renderNode} else={props.renderNode?.(node as () => DiagramNode, { selected: chosen })}>
+                <If when={note()} else={
+                  <View class="flex-row items-center gap-2">
+                    <View class={(compact() ? "size-6 " : "size-9 ") + "items-center justify-center rounded-lg " + badge().tint}>
+                      <Icon name={icon()} size={compact() ? 16 : 20} class={badge().color} />
+                    </View>
+                    <View class="flex-1 gap-1">
+                      <Text class={compact() ? "text-sm font-semibold leading-4 text-foreground line-clamp-2" : "text-sm font-semibold leading-5 text-foreground line-clamp-2"}>{node().title}</Text>
+                      <Text class="text-xs leading-4 text-muted-foreground line-clamp-1">{node().caption}</Text>
+                    </View>
                   </View>
-                  <View class="flex-1 gap-1">
-                    <Text class={compact() ? "text-sm font-semibold leading-4 text-foreground line-clamp-2" : "text-sm font-semibold leading-5 text-foreground line-clamp-2"}>{node().title}</Text>
-                    <Text class="text-xs leading-4 text-muted-foreground line-clamp-1">{node().caption}</Text>
+                }>
+                  <View class="flex-1 justify-between py-4">
+                    <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" : "text-base font-medium leading-5 text-slate-900 line-clamp-4"}>{node().title}</Text>
+                    <View class="flex-row items-center gap-1">
+                      <Text class={note()?.shape === "label" ? "flex-1 text-xs text-muted-foreground" : "flex-1 text-xs font-medium text-slate-700 line-clamp-1"}>{node().caption}</Text>
+                      <If when={note()?.comments}>
+                        <View class="flex-row items-center gap-1 rounded-full bg-card px-1.5 py-1" testID={props.testID + "-pin-" + node().id}>
+                          <Icon name={note()?.resolved ? "circle-check" : "message-circle"} size={12} class="text-primary" />
+                          <Text class="text-xs font-semibold text-foreground">{note()?.comments}</Text>
+                        </View>
+                      </If>
+                    </View>
                   </View>
-                </View>
-              }>
-                <View class="flex-1 justify-between py-4">
-                  <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" : "text-base font-medium leading-5 text-slate-900 line-clamp-4"}>{node().title}</Text>
-                  <View class="flex-row items-center gap-1">
-                    <Text class={note()?.shape === "label" ? "flex-1 text-xs text-muted-foreground" : "flex-1 text-xs font-medium text-slate-700 line-clamp-1"}>{node().caption}</Text>
-                    <If when={note()?.comments}>
-                      <View class="flex-row items-center gap-1 rounded-full bg-card px-1.5 py-1" testID={props.testID + "-pin-" + node().id}>
-                        <Icon name={note()?.resolved ? "circle-check" : "message-circle"} size={12} class="text-primary" />
-                        <Text class="text-xs font-semibold text-foreground">{note()?.comments}</Text>
-                      </View>
-                    </If>
-                  </View>
-                </View>
+                </If>
               </If>
             </View>
           );
