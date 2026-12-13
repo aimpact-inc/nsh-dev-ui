@@ -137,13 +137,12 @@ Open Library and search by component name. Press Enter to isolate the first resu
 ```sh
 # From a local checkout
 nsh add --path ../nsh-dev-ui
-# Or set REV to the full Git commit you reviewed
-nsh add github:aimpact-inc/nsh-dev-ui --rev "$REV"
+# Or the release
+nsh add github:aimpact-inc/nsh-dev-ui --tag v0.4.4
 ```
 
 To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
-Dev UI 0.4.1 and NSH Design 0.2.1 use fresh NSH 0.9 cache directories.
-If the app imports `nsh-design` directly, use the same revision as [Dev UI](nsh.json)
+If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.2.4 for Dev UI 0.4.4,
 so both packages share one set of controls and fonts.
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.
