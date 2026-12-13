@@ -1,5 +1,5 @@
 import { Image, signal, View, type JSX } from "nsh";
-import { Text, Input } from "../typography.tsx";
+import { Text, Input } from "nsh-design/typography";
 import { Chip, IconButton, Meter, Row, type Option } from "../parts.tsx";
 import { Buttons, NumberField, Slider, type ButtonAction } from "./controls.tsx";
 

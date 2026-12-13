@@ -1,6 +1,6 @@
 import { cleanup, effect, signal, View, type JSX } from "nsh";
-import { Text, Input } from "../typography.tsx";
-import { Icon } from "../icons.tsx";
+import { Text, Input } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Chip, Row, type Option } from "../parts.tsx";
 import { Badge, Buttons, NumberField, OtpField, type ButtonAction } from "./controls.tsx";
 

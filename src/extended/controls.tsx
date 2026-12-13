@@ -1,7 +1,7 @@
 import { computed, signal, View, type JSX } from "nsh";
 import { Button, NumberInput, OtpInput, Progress as Bar, Slider as Track, type SliderValue } from "nsh/base";
-import { Text, devFonts, Input } from "../typography.tsx";
-import { Icon, type IconName } from "../icons.tsx";
+import { Text, fonts as devFonts, Input } from "nsh-design/typography";
+import { Icon, type IconName } from "nsh-design/icons";
 import { accentText } from "../activity.tsx";
 import { Actions, Chip, IconButton, Row, type Action, type Option } from "../parts.tsx";
 

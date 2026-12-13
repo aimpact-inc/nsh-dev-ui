@@ -1,6 +1,6 @@
 import { Button } from "nsh/base";
-import { Icon, type IconName } from "../icons.tsx";
-import { Text } from "../typography.tsx";
+import { Icon, type IconName } from "nsh-design/icons";
+import { Text } from "nsh-design/typography";
 import { IconButton } from "../parts.tsx";
 
 export const labels = { fit: "Fit", zoomIn: "Zoom in", zoomOut: "Zoom out" };

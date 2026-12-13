@@ -1,8 +1,8 @@
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { signal, View } from "nsh";
 import { Button } from "nsh/base";
 import { Chip, Meter, type Action } from "./parts.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon, type IconName } from "nsh-design/icons";
 
 // Small text on a primary tint needs more contrast than a primary fill.
 export const accentText = "text-[color-mix(in_srgb,var(--primary)_70%,var(--foreground))]";

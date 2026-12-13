@@ -1,7 +1,7 @@
 import { signal, View } from "nsh";
 import { DatePicker as CalendarPicker, type DateRangePreset } from "nsh/base";
-import { Text, Input, devFonts } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text, Input, fonts as devFonts } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 
 function civilDate(day: string) {
   if (!/^\d{4}-\d\d-\d\d$/.test(day)) return null;

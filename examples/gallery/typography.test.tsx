@@ -1,5 +1,18 @@
-import { iconNames } from "dev-ui";
+import { DevText, Icon, devFonts, iconNames, loadDevFonts } from "dev-ui";
+import { devTheme } from "dev-ui/themes";
+import { Text, fonts, loadFonts } from "nsh-design/typography";
+import { Icon as DesignIcon, iconNames as designNames } from "nsh-design/icons";
+import { designTheme } from "nsh-design/themes";
 import { expect, open, test } from "nsh/test";
+
+test("the public dev-ui entries reuse a single NSH Design module", () => {
+  expect(DevText).toBe(Text);
+  expect(devFonts).toBe(fonts);
+  expect(loadDevFonts).toBe(loadFonts);
+  expect(Icon).toBe(DesignIcon);
+  expect(iconNames).toBe(designNames);
+  expect(devTheme).toBe(designTheme);
+});
 
 test("both bundled fonts register and the UI and code keep separate fallback stacks", async () => {
   const app = await open("./TypeFixture.tsx");
@@ -53,7 +66,9 @@ test("search local vectors, resize a sample and return to the component library"
   const app = await open("./App.tsx", {width: 390, height: 844});
   await app.press("id:library");
   await app.press("id:type-icons");
-  expect(new Set(iconNames()).size).toBe(167);
+  expect(new Set(iconNames()).size).toBe(197);
+  expect(iconNames()).toContain("badge-check");
+  expect(iconNames()).toContain("folder-git-2");
   await app.waitFor("text:Inter / JetBrains Mono");
   expect(app.shows("id:icon-activity")).toBe(true);
   await app.type("id:icon-query", "file diff");

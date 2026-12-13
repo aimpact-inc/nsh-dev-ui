@@ -1,5 +1,5 @@
-import { Icon } from "./icons.tsx";
-import { Text, Input } from "./typography.tsx";
+import { Icon } from "nsh-design/icons";
+import { Text, Input } from "nsh-design/typography";
 import { signal, View } from "nsh";
 import { Actions, Chip, type Action, type Option } from "./parts.tsx";
 import { Button } from "nsh/base";

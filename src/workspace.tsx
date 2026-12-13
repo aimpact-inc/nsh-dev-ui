@@ -1,5 +1,5 @@
 import { signal, View } from "nsh";
-import { Text, Input } from "./typography.tsx";
+import { Text, Input } from "nsh-design/typography";
 import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
 import { accentText, StatusPill, type Status } from "./activity.tsx";
 

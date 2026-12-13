@@ -5,7 +5,7 @@
   "dependencies": { "dev-ui": { "path": "../.." } },
   "theme": {
     "cssVars": {
-      "light": { "success": "#11765c", "warning": "#935309" },
+      "light": { "success": "#0f6953", "warning": "#884d08" },
       "dark": { "success": "#65dabb", "warning": "#ffc46d" }
     }
   }

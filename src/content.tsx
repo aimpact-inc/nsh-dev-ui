@@ -1,4 +1,4 @@
-import { Text, devFonts, ensureFonts } from "./typography.tsx";
+import { Text, fonts as devFonts, ensureFonts } from "nsh-design/typography";
 import { signal, View } from "nsh";
 import { Chip, type Action } from "./parts.tsx";
 import { CitationHoverCard, SourceStack, type SourceList } from "./sources.tsx";

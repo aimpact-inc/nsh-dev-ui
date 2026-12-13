@@ -1,7 +1,7 @@
 import { cleanup, keymap, effect, reduceMotion, Scroll, signal, View, windowSize, type InputRef, type Point } from "nsh";
 import { Chip, Row } from "../parts.tsx";
 import { organize, tidyStroke } from "./organize.ts";
-import { Text, Input } from "../typography.tsx";
+import { Text, Input } from "nsh-design/typography";
 import { Action, labels } from "./Toolbar.tsx";
 import {
   Comments, ToolRail, Whiteboard, type Comment, type BoardFrame, type BoardViewport, type Stroke, type Connection, type StickyNote,

@@ -1,4 +1,5 @@
-import { Canvas, colorScheme, token } from "nsh";
+import { Canvas, token } from "nsh";
+import { colorToken } from "nsh-design/themes";
 
 function fraction(n: number) {
   return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
@@ -12,8 +13,7 @@ export function RangeTrack(p: {
   return (
     <Canvas class="overflow-hidden rounded-md bg-muted" style={{height: p.height ?? 10}} draw={(cx, size) => {
       const x = (r: number) => fraction(r) * size.width;
-      const dark = colorScheme() === "dark";
-      const accent = p.warning ? dark ? "#ffc071" : "#bd610a" : token("primary");
+      const accent = p.warning ? colorToken("warning", token("chart-3")) : token("primary");
       const left = x(p.start), right = x(p.end);
       const a = Math.max(left, x(p.stripedFrom)), b = Math.min(right, x(p.stripedTo));
       cx.fillStyle = accent;

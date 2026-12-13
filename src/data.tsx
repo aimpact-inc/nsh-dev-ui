@@ -1,8 +1,9 @@
-import { Icon } from "./icons.tsx";
-import { Text, devFonts } from "./typography.tsx";
-import { Canvas, colorScheme, signal, View } from "nsh";
+import { Icon } from "nsh-design/icons";
+import { Text, fonts as devFonts } from "nsh-design/typography";
+import { Canvas, signal, token, View } from "nsh";
+import { colorToken } from "nsh-design/themes";
 import { Button, NumberInput, Slider } from "nsh/base";
-import { Actions, Toggle, Chip, Row, type Action, type Option } from "./parts.tsx";
+import { Actions, Switch, Chip, Row, type Action, type Option } from "./parts.tsx";
 import { LineChart, type Series } from "./chart.tsx";
 import { RangeTrack } from "./range.tsx";
 
@@ -63,11 +64,10 @@ export function HealthScore(p: {
         <View class="size-20 items-center justify-center">
           <Canvas class="absolute inset-0" draw={(cx, size) => {
             const r = size.width / 2;
-            const dark = colorScheme() === "dark";
-            const active = score() >= 70 ? dark ? "#65dabb" : "#11765c"
-              : score() >= 50 ? dark ? "#fbba6b" : "#ad5b00" : dark ? "#ff8c91" : "#c43447";
+            const active = score() >= 70 ? colorToken("success", token("chart-2"))
+              : score() >= 50 ? colorToken("warning", token("chart-3")) : token("destructive");
             cx.lineWidth = 7;
-            for (const [fraction, color] of [[1, "#b1bac944"], [score() / 100, active]] as const) {
+            for (const [fraction, color] of [[1, token("muted")], [score() / 100, active]] as const) {
               cx.beginPath();
               cx.strokeStyle = color;
               cx.arc(r, r, r - 5, -Math.PI / 2, (fraction * 2 - 0.5) * Math.PI);
@@ -152,7 +152,7 @@ export function SetLimit(p: {
       </If>
       <If when={p.pause}>{pause =>
         <Row title={pause().label}>
-          <Toggle label={pause().label} checked={pause().checked} onChange={pause().onChange} />
+          <Switch size="lg" accessibilityLabel={pause().label} checked={pause().checked} onChange={pause().onChange} />
         </Row>
       }</If>
     </View>

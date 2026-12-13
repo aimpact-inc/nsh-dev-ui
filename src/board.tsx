@@ -1,7 +1,9 @@
-import { Text } from "./typography.tsx";
-import { cleanup, computed, effect, untracked, Canvas, colorScheme, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
+import { Text } from "nsh-design/typography";
+import { colorToken } from "nsh-design/themes";
+import { connectorColor, framePaint, noteColor } from "./palette.ts";
+import { cleanup, computed, effect, untracked, Canvas, token, createAnimatedValue, signal, View, type Point, type GestureResponderEvent } from "nsh";
 import { ZoomBar } from "./tools.tsx";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon, type IconName } from "nsh-design/icons";
 import { runStyles, type RunState } from "./activity.tsx";
 import { Path2D, type CanvasRenderingContext2D, type JSX } from "nsh";
 import { distanceTo, routeGeometry, routePath } from "./route.ts";
@@ -98,7 +100,6 @@ export interface BoardProps<T extends BoardNode | DiagramNode> {
   labels: { zoomIn: string; zoomOut: string; fit: string };
 }
 
-const noteColors = { lemon: "#fff0a8", lilac: "#e2d6ff", mint: "#bdeed9", sky: "#c8e5ff" };
 type Item = WorkflowNode | StickyNote | DiagramNode;
 const widthOf = (item: Item) => "width" in item ? item.width : "color" in item ? 156 : item.compact ? 168 : 188;
 const heightOf = (item: Item) => "height" in item ? item.height : "color" in item ? 138 : item.compact ? 66 : 78;
@@ -308,7 +309,7 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
       <Canvas class="absolute inset-0" style={{ pointerEvents: "none" }} draw={(cx, size) => {
         const { x, y, zoom } = camera();
         const pitch = Math.max(14, 22 * zoom);
-        cx.fillStyle = token("border");
+        cx.fillStyle = colorToken("board-grid", token("border"));
         for (let i = x % pitch; i < size.width; i += pitch) {
           for (let j = y % pitch; j < size.height; j += pitch) cx.fillRect(i, j, 1.6, 1.6);
         }
@@ -331,20 +332,23 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
         } : undefined}
         draw={cx => {
           const { x, y, zoom } = camera();
-          const dark = colorScheme() === "dark";
+          const frameStyle = framePaint();
+          cx.fillStyle = frameStyle.color;
+          cx.globalAlpha = frameStyle.alpha;
           for (const frame of props.frames ?? []) {
-            cx.fillStyle = token("primary").slice(0, 7) + (dark ? "16" : "0e");
             cx.fillRect(pan.x.add(x + frame.x * zoom), pan.y.add(y + frame.y * zoom),
               frame.width * zoom, frame.height * zoom);
           }
+          cx.globalAlpha = 1;
           const nodes = new Map(props.nodes.map(n => [n.id, n]));
           for (const id of offsets.keys()) if (!nodes.has(id)) offsets.delete(id);
+          const connector = connectorColor();
           for (const edge of props.edges) {
             const { from, to, axis, active: lit, points } = edge;
             const a = nodes.get(from), b = nodes.get(to);
             if (!a || !b) continue;
             const active = lit || selected(from) || selected(to);
-            const color = active ? token("primary") : edge.tone ? token(edge.tone) : dark ? "#747b84" : "#9ba2ab";
+            const color = active ? token("primary") : edge.tone ? token(edge.tone) : connector;
             cx.globalAlpha = edge.dimmed ? 0.3 : 1;
             cx.strokeStyle = color;
             cx.lineWidth = edge.width ?? 1.6;
@@ -454,7 +458,7 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
                 ...place(node(), widthOf(node()), heightOf(node())), borderRadius: token("radius"),
                 pointerEvents: props.surfaceOnly ? "none" : "auto",
                 transform: [{ translateX: pan.x.add(drag().x) }, { translateY: pan.y.add(drag().y) }, { scale: camera().zoom }],
-                ...(note() ? { backgroundColor: noteColors[note()!.color] } : {}),
+                ...(note() ? { backgroundColor: noteColor(`note-${note()!.color}`) } : {}),
                 ...(note()?.shape === "ellipse" ? { borderRadius: 80, paddingHorizontal: 24 } : {}),
                 ...(note()?.shape === "label" ? { backgroundColor: "transparent", borderWidth: chosen() ? 2 : 0 } : {}),
               }}>
@@ -471,9 +475,11 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
                   </View>
                 }>
                   <View class="flex-1 justify-between py-4">
-                    <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" : "text-base font-medium leading-5 text-slate-900 line-clamp-4"}>{node().title}</Text>
+                    <Text class={note()?.shape === "label" ? "text-lg font-semibold text-foreground" :
+                      `text-base font-medium leading-5 line-clamp-4 text-[${noteColor("note-foreground")}]`}>{node().title}</Text>
                     <View class="flex-row items-center gap-1">
-                      <Text class={note()?.shape === "label" ? "flex-1 text-xs text-muted-foreground" : "flex-1 text-xs font-medium text-slate-700 line-clamp-1"}>{node().caption}</Text>
+                      <Text class={note()?.shape === "label" ? "flex-1 text-xs text-muted-foreground" :
+                        `flex-1 text-xs font-medium line-clamp-1 text-[${noteColor("note-muted-foreground")}]`}>{node().caption}</Text>
                       <If when={note()?.comments}>
                         <View class="flex-row items-center gap-1 rounded-full bg-card px-1.5 py-1" testID={props.testID + "-pin-" + node().id}>
                           <Icon name={note()?.resolved ? "circle-check" : "message-circle"} size={12} class="text-primary" />

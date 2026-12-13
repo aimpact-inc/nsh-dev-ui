@@ -1,6 +1,6 @@
 import { signal, View } from "nsh";
 import { Button } from "nsh/base";
-import { Text } from "./typography.tsx";
+import { Text } from "nsh-design/typography";
 import { LiveAnswer } from "./content.tsx";
 import { StatusPill, type Status } from "./activity.tsx";
 import { SourceStack, type Citation } from "./sources.tsx";
