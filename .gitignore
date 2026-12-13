@@ -4,3 +4,4 @@ target/
 *.nshpkg
 
 node_modules/
+Cargo.lock

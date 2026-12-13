@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Package the crate at the nsh.json version
+        run: |
+          test "$(jq -r .version nsh.json)" = "$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+          cargo package
       - name: Install NSH 0.9.0
         run: |
           archive="$RUNNER_TEMP/nsh.tar.gz"
