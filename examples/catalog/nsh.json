@@ -1,0 +1,55 @@
+{
+  "name": "Dev catalog",
+  "id": "io.aimpact.devui.catalog",
+  "dependencies": {
+    "dev-ui": {
+      "path": "../.."
+    },
+    "gen-ui": {
+      "github": "aimpact-inc/gen-ui",
+      "tag": "v0.1.2"
+    }
+  },
+  "theme": {
+    "cssVars": {
+      "theme": {
+        "font-sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+        "font-mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"
+      },
+      "light": {
+        "background": "#f5f6fa",
+        "foreground": "#1b2031",
+        "card": "#ffffff",
+        "border": "#dfe2ec",
+        "muted": "#f0f2f7",
+        "muted-foreground": "#596176",
+        "primary": "#5642cc",
+        "primary-foreground": "#ffffff",
+        "ring": "#5642cc",
+        "success": "#11765c",
+        "warning": "#935309",
+        "destructive": "#be3545",
+        "ai-narrative": "#f2efff",
+        "ai-narrative-rule": "var(--primary)",
+        "ai-narrative-foreground": "#423678"
+      },
+      "dark": {
+        "background": "#101117",
+        "foreground": "#f0f1fa",
+        "card": "#191b24",
+        "border": "#333643",
+        "muted": "#242733",
+        "muted-foreground": "#b0b6cb",
+        "primary": "#ac9aff",
+        "primary-foreground": "#15102f",
+        "ring": "#ac9aff",
+        "success": "#65dabb",
+        "warning": "#ffc46d",
+        "destructive": "#ff8895",
+        "ai-narrative": "#26223d",
+        "ai-narrative-rule": "var(--primary)",
+        "ai-narrative-foreground": "#d2c7ff"
+      }
+    }
+  }
+}

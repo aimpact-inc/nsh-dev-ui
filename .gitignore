@@ -1,0 +1,6 @@
+.nsh/
+dist/
+target/
+*.nshpkg
+
+node_modules/
