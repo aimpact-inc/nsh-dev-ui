@@ -43,7 +43,7 @@ Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 197 Luc
 
 [NSH Design](https://github.com/aimpact-inc/nsh-design) supplies the typography, vector icons, theme presets, motion, icon buttons, switches and meters. NSH installs it transitively with `dev-ui`. The public `DevText`, `devFonts`, `loadDevFonts`, `Icon`, `iconNames` and `devTheme` exports point to the shared implementations. A host that also imports `nsh-design` directly should use the same [pinned revision](nsh.json) so both packages share one font registration and icon cache.
 
-The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/f37890a1ae7761d20374b6ab2ecb6a4111d1bde6/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
+The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/a12b82894f1d4ea5311a35c3717b5ce2b3847780/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
 
 ### Theme presets
 
@@ -118,6 +118,11 @@ nsh add --path ../nsh-dev-ui
 # Or set REV to the full Git commit you reviewed
 nsh add github:aimpact-inc/nsh-dev-ui --rev "$REV"
 ```
+
+To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
+Dev UI 0.2.0 uses a separate NSH 0.9 cache directory from the standalone 0.1.0 build.
+If the app imports `nsh-design` directly, use the same revision as [Dev UI](nsh.json)
+so both packages share one set of controls and fonts.
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package adds TSX composition and requires no extra native build.
 
