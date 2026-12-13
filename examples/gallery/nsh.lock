@@ -19,8 +19,8 @@
     {
       "name": "nsh-design",
       "version": "0.1.0",
-      "source": "git+https://github.com/aimpact-inc/nsh-design?rev=d101880101cdd421cb104079f30d2410f075bd85",
-      "commit": "d101880101cdd421cb104079f30d2410f075bd85",
+      "source": "git+https://github.com/aimpact-inc/nsh-design?rev=f37890a1ae7761d20374b6ab2ecb6a4111d1bde6",
+      "commit": "f37890a1ae7761d20374b6ab2ecb6a4111d1bde6",
       "dir": "github.com/aimpact-inc/nsh-design/0.1.0",
       "exports": {
         "nsh-design": "./src/index.ts",

@@ -43,7 +43,7 @@ Use `<Icon name="workflow" size={18} class="text-primary" />` for one of 197 Luc
 
 [NSH Design](https://github.com/aimpact-inc/nsh-design) supplies the typography, vector icons, theme presets, motion, icon buttons, switches and meters. NSH installs it transitively with `dev-ui`. The public `DevText`, `devFonts`, `loadDevFonts`, `Icon`, `iconNames` and `devTheme` exports point to the shared implementations. A host that also imports `nsh-design` directly should use the same [pinned revision](nsh.json) so both packages share one font registration and icon cache.
 
-The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/d101880101cdd421cb104079f30d2410f075bd85/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
+The WOFF2 data and Lucide shapes travel with NSH Design. Rendering uses local assets and requires no npm step. To update assets, follow the [generation instructions](https://github.com/aimpact-inc/nsh-design#verify-a-change) in that repository. The [asset licenses](https://github.com/aimpact-inc/nsh-design/tree/f37890a1ae7761d20374b6ab2ecb6a4111d1bde6/src/generated) cover Inter and JetBrains Mono (SIL Open Font License) and Lucide (ISC and MIT).
 
 ### Theme presets
 

@@ -26,9 +26,9 @@
         "primary": "#5642cc",
         "primary-foreground": "#ffffff",
         "ring": "#5642cc",
-        "success": "#11765c",
-        "warning": "#935309",
-        "destructive": "#be3545",
+        "success": "#0f6953",
+        "warning": "#884d08",
+        "destructive": "#a82938",
         "ai-narrative": "#f2efff",
         "ai-narrative-rule": "var(--primary)",
         "ai-narrative-foreground": "#423678"
@@ -45,7 +45,7 @@
         "ring": "#ac9aff",
         "success": "#65dabb",
         "warning": "#ffc46d",
-        "destructive": "#ff8895",
+        "destructive": "#ff8594",
         "ai-narrative": "#26223d",
         "ai-narrative-rule": "var(--primary)",
         "ai-narrative-foreground": "#d2c7ff"
