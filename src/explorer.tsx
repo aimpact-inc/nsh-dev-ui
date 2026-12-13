@@ -1,7 +1,7 @@
 import { computed, signal, View } from "nsh";
 import { Command, Tree, type TreeItem } from "nsh/base";
-import { Text, Input, devFonts } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text, Input, fonts as devFonts } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Chip, Row, type Action, type Option } from "./parts.tsx";
 
 export interface PaletteCommand extends Action {

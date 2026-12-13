@@ -1,7 +1,7 @@
 import { signal, View } from "nsh";
 import { Button } from "nsh/base";
-import { Icon } from "./icons.tsx";
-import { Text, Input } from "./typography.tsx";
+import { Icon } from "nsh-design/icons";
+import { Text, Input } from "nsh-design/typography";
 import { Chip, IconButton, Row, type Action, type Option } from "./parts.tsx";
 
 export function SearchInput(p: {

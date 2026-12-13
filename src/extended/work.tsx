@@ -1,7 +1,7 @@
 import { computed, signal, View } from "nsh";
 import { Button } from "nsh/base";
-import { Icon, type IconName } from "../icons.tsx";
-import { Input, Text } from "../typography.tsx";
+import { Icon, type IconName } from "nsh-design/icons";
+import { Input, Text } from "nsh-design/typography";
 import { Actions, Chip, IconButton, Row, type Action, type Option } from "../parts.tsx";
 import { Badge, Buttons, type ButtonAction } from "./controls.tsx";
 

@@ -1,6 +1,7 @@
 import { cleanup, effect, signal, View } from "nsh";
 import { Sheet } from "nsh/base";
-import { Text, Input } from "./typography.tsx";
+import { Text, Input } from "nsh-design/typography";
+import { sheetBackdrop } from "./palette.ts";
 import { Chip, IconButton, Meter, type Action, type Option } from "./parts.tsx";
 
 export type Rating = "up" | "down" | null;
@@ -194,7 +195,7 @@ export function FeedbackSheet(p: {
   }
   return (
     <Sheet open={ready() && p.open} side="bottom" onOpenChange={e => { if (!e.open && !busy()) p.onClose(); }}
-      accessibilityLabel={p.title} popupClass="gap-4 rounded-t-xl bg-card p-5" backdropClass="bg-black/30">
+      accessibilityLabel={p.title} popupClass="gap-4 rounded-t-xl bg-card p-5" backdropClass={sheetBackdrop()}>
       <Text role="header" class="text-lg font-semibold text-foreground">{p.title}</Text>
       <View class="flex-row flex-wrap gap-2">
         <Each of={p.choices} key={c => c.id}>

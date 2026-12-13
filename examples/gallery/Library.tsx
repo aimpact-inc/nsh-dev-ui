@@ -9,7 +9,7 @@ import { AgentSamples } from "./extended/Agent.tsx";
 import { CanvasSamples } from "./extended/Canvas.tsx";
 import { Button } from "nsh/base";
 import { DevText as Text, Icon } from "dev-ui";
-import { Input } from "../../src/typography.tsx";
+import { Input } from "nsh-design/typography";
 import { IconButton } from "../../src/parts.tsx";
 import { displayName, isExtended, extendedGroups, groups, inventory, type Group, type ComponentName } from "./inventory.ts";
 import { Data, Collaboration } from "./Basics.tsx";

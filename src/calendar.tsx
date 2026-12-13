@@ -1,6 +1,6 @@
 import { createAnimatedValue, signal, View, windowSize } from "nsh";
-import { Text, Input } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text, Input } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Actions, Chip, Row, type Action, type Option } from "./parts.tsx";
 import { RangeTrack } from "./range.tsx";
 import { eventLanes, findSlot, ordered, time, type CalendarEvent, type CalendarSlot } from "./schedule.ts";

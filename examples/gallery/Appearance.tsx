@@ -1,7 +1,7 @@
 import { colorScheme, setColorScheme, setTheme, signal, View, windowSize } from "nsh";
 import { Button, Popover } from "nsh/base";
 import { Icon, DevText as Text } from "dev-ui";
-import { devTheme, type DevStyle } from "dev-ui/themes";
+import { choices } from "./brand.ts";
 
 export const scheme = signal<"light" | "dark" | "system">("system");
 export function changeScheme(id: string) {
@@ -9,15 +9,10 @@ export function changeScheme(id: string) {
   scheme.set(id);
   setColorScheme(id);
 }
-const choices = [
-  { id: "soft", label: "Soft", icon: "layers" },
-  { id: "blueprint", label: "Blueprint", icon: "grid-2x2" },
-  { id: "studio", label: "Studio", icon: "frame" },
-] as const;
 
 export function Appearance() {
   const open = signal(false);
-  const style = signal<DevStyle>("soft");
+  const style = signal<typeof choices[number]["id"]>(choices[0].id);
   const dark = () => colorScheme() === "dark";
   const wide = () => windowSize().width >= 820;
   return (
@@ -35,7 +30,7 @@ export function Appearance() {
         <Each of={choices} key={c => c.id}>
           {c => <Button testID={"style-" + c().id} accessibilityLabel={c().label} selected={style() === c().id}
             class="min-h-11 flex-row items-center gap-3 rounded-lg px-3 hover:bg-muted selected:bg-primary/10 focus-visible:ring-2"
-            onPress={() => { setTheme(devTheme(c().id)); style.set(c().id); open.set(false); }}>
+            onPress={() => { setTheme(c().theme); style.set(c().id); open.set(false); }}>
             <Icon name={c().icon} class="text-muted-foreground" />
             <Text class="flex-1 text-sm font-medium text-foreground">{c().label}</Text>
             <If when={style() === c().id}><Icon name="check" class="text-primary" /></If>

@@ -1,5 +1,5 @@
-import { Text } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Animated, Canvas, cleanup, createAnimatedValue, Easing, effect, reduceMotion, signal, token, View } from "nsh";
 import { Button } from "nsh/base";
 import { StepTimeline, type Step } from "./activity.tsx";

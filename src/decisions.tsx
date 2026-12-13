@@ -1,7 +1,7 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import { Button } from "nsh/base";
-import { Text } from "./typography.tsx";
-import { Icon } from "./icons.tsx";
+import { Text } from "nsh-design/typography";
+import { Icon } from "nsh-design/icons";
 import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
 
 export interface DecisionQuestion {

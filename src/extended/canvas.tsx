@@ -1,7 +1,7 @@
 import { computed, signal, View, type Point } from "nsh";
 import { Workflow, type BoardControls, type BoardPin, type BoardViewport, type Connection, type WorkflowNode } from "../board.tsx";
 import { Chip, IconButton, Row, type Option } from "../parts.tsx";
-import { Input, Text } from "../typography.tsx";
+import { Input, Text } from "nsh-design/typography";
 import { Buttons } from "./controls.tsx";
 
 export type CanvasTool = "select" | "pan" | "comment";
