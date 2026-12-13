@@ -28,7 +28,7 @@ export interface ContextPart {
   color?: string;
 }
 
-const fills = ["bg-primary", "bg-violet-500", "bg-teal-500", "bg-muted-foreground"];
+const fills = ["bg-primary", "bg-amber-500", "bg-teal-500", "bg-muted-foreground"];
 const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
 
 export type ContextMeterProps = BreakdownProps & {

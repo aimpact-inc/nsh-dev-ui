@@ -4,15 +4,15 @@ import { devFonts } from "./typography.tsx";
 export type DevStyle = "soft" | "blueprint" | "studio";
 
 const light = {
-  background: "#f5f6fa", foreground: "#1b2031", card: "#ffffff",
-  border: "#dfe2ec", muted: "#f0f2f7", "muted-foreground": "#596176",
-  primary: "#5642cc", "primary-foreground": "#ffffff",
+  background: "#f7f7f7", foreground: "#1f1f1f", card: "#ffffff",
+  border: "#e0e0e0", muted: "#f0f0f0", "muted-foreground": "#5c5c5c",
+  primary: "#3b74d4", "primary-foreground": "#ffffff",
   success: "#11765c", warning: "#935309", destructive: "#be3545",
 };
 const dark = {
-  background: "#101117", foreground: "#f0f1fa", card: "#191b24",
-  border: "#333643", muted: "#242733", "muted-foreground": "#b0b6cb",
-  primary: "#ac9aff", "primary-foreground": "#15102f",
+  background: "#141414", foreground: "#f2f2f2", card: "#1e1e1e",
+  border: "#3a3a3a", muted: "#2b2b2b", "muted-foreground": "#b8b8b8",
+  primary: "#7eabf0", "primary-foreground": "#0c1a30",
   success: "#65dabb", warning: "#ffc46d", destructive: "#ff8895",
 };
 

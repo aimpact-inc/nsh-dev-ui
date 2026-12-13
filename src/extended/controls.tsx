@@ -2,11 +2,12 @@ import { computed, signal, View, type JSX } from "nsh";
 import { Button, NumberInput, OtpInput, Progress as Bar, Slider as Track, type SliderValue } from "nsh/base";
 import { Text, devFonts, Input } from "../typography.tsx";
 import { Icon, type IconName } from "../icons.tsx";
+import { accentText } from "../activity.tsx";
 import { Actions, Chip, IconButton, Row, type Action, type Option } from "../parts.tsx";
 
 const tones = {
   neutral: ["bg-muted", "text-foreground"],
-  accent: ["bg-primary/10", "text-primary"],
+  accent: ["bg-primary/10", accentText],
   success: ["bg-success/10", "text-success"],
   warning: ["bg-warning/10", "text-warning"],
   danger: ["bg-destructive/10", "text-destructive"],

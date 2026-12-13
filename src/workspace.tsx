@@ -1,7 +1,7 @@
 import { signal, View } from "nsh";
 import { Text, Input } from "./typography.tsx";
 import { Actions, Chip, Meter, Row, type Action, type Option } from "./parts.tsx";
-import { StatusPill, type Status } from "./activity.tsx";
+import { accentText, StatusPill, type Status } from "./activity.tsx";
 
 export interface Memory extends Option {
   kind?: string;
@@ -50,7 +50,7 @@ export function TeamMemory(p: {
             <View class="gap-2">
               <If when={draft() !== undefined && allowed()} else={
                 <Row title={m().label} icon={m().learning ? "loader-circle" : m().icon ?? "brain-circuit"} detail={m().detail}>
-                  <If when={m().tag}>{tag => <Text class="rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">{tag()}</Text>}</If>
+                  <If when={m().tag}>{tag => <Text class={"rounded-full bg-primary/10 px-2 py-1 text-xs " + accentText}>{tag()}</Text>}</If>
                 </Row>
               }>
                 <Input class="h-11 rounded-lg bg-muted px-3 text-sm text-foreground" accessibilityLabel={p.edit}

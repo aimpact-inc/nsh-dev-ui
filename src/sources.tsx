@@ -2,6 +2,7 @@ import { signal, View, type JSX } from "nsh";
 import { HoverCard } from "nsh/base";
 import { Text } from "./typography.tsx";
 import { Chip, IconButton, Meter, Row, type Option } from "./parts.tsx";
+import { accentText } from "./activity.tsx";
 
 export interface Citation extends Option {
   quote: string;
@@ -15,7 +16,7 @@ function Quote(p: { text: string }) {
   return (
     <Text class="text-sm leading-5 text-foreground">
       <Each of={p.text.split(/(<mark>[^<>]*<\/mark>)/g)}>
-        {str => <Text class={str().startsWith("<mark>") ? "bg-primary/10 font-semibold text-primary" : "text-foreground"}>
+        {str => <Text class={str().startsWith("<mark>") ? "bg-primary/10 font-semibold " + accentText : "text-foreground"}>
           {str().replace(/^<mark>|<\/mark>$/g, "")}
         </Text>}
       </Each>

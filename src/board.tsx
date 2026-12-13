@@ -344,7 +344,7 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
             const a = nodes.get(from), b = nodes.get(to);
             if (!a || !b) continue;
             const active = lit || selected(from) || selected(to);
-            const color = active ? token("primary") : edge.tone ? token(edge.tone) : dark ? "#737c94" : "#9ea7bb";
+            const color = active ? token("primary") : edge.tone ? token(edge.tone) : dark ? "#747b84" : "#9ba2ab";
             cx.globalAlpha = edge.dimmed ? 0.3 : 1;
             cx.strokeStyle = color;
             cx.lineWidth = edge.width ?? 1.6;

@@ -13,7 +13,7 @@ const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
 const show = (n: number | undefined, format?: (v: number) => string) => real(n) ? (format?.(n) ?? String(n)) : "—";
 const pct = (value: number, total: number) => positive(total) && real(value) ? Math.round(value / total * 100) + "%" : "—";
 const palette = (i: number) => {
-  const colors = colorScheme() === "dark" ? ["#5cdec1", "#ffc776", "#ff93af", "#8ec2ff"] : ["#087c65", "#965205", "#bf3357", "#2563b8"];
+  const colors = colorScheme() === "dark" ? ["#5cdec1", "#ffc776", "#ff93af", "#bcd36f"] : ["#087c65", "#965205", "#bf3357", "#5b7414"];
   return i === 0 ? token("primary") : colors[(i - 1) % colors.length]!;
 };
 export interface ChartKey extends Option { color?: string }
