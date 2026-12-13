@@ -140,6 +140,7 @@ export function ReviewFlow(props: { inspect: (id: string) => void }) {
 ```
 
 - **Workflow and Whiteboard** take unique node IDs, world coordinates in points and directed edges. Put them in a container with a height. Use `selected` and `onSelect` to drive an inspector. Supply `onMove` to store new positions on drop. Change `fitKey` when filtering or replacing the graph. Edges with a hidden endpoint are skipped.
+- **Diagram** draws a graph that the host has already laid out. Each node brings its own `width` and `height`, and `renderNode` fills the box. Set `selectable: false` on groups and annotations to keep them below the edges. An edge takes layout `points`, a stroke `width`, `dashed`, `tone`, `arrows`, `dimmed` and a placed `label`. Give it an `id` and use `onSelectEdge` to make it pressable. `routePath(points)` returns the same path data as the canvas for an SVG export. Set `wheel="pan"` to scroll large maps and `readableZoom` to open them at a legible size. See the [fixture](examples/gallery/DiagramFixture.tsx).
 - **AgentAvatar, StatusPill, StepTimeline and ToolCall** display the run. ToolCall expands the supplied output.
 - **ToastStack** expands on hover by default. Set `expandOnHover={false}` in a scrolling group to keep the next control still while the pointer moves. The button always toggles the stack.
 - **PlanReview and PermissionGate** display the plan and a host request. The host owns the decision, error and busy state. Set busy while a decision is pending.
