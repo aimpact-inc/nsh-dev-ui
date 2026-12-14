@@ -196,17 +196,17 @@ LineChart uses one scale for lines, tick labels and sample selection. NSH handle
 
 ## Optional nsh-gen-ui integration
 
-The [catalog example](examples/catalog) pins nsh-gen-ui v0.2.0. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
+The [catalog example](examples/catalog) pins nsh-gen-ui v0.4.0. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
 
 ```tsx
-import { CatalogRegistry } from "nsh-gen-ui";
+import { HybridCatalogRegistry } from "nsh-gen-ui";
 import { devCatalog } from "dev-ui/catalog";
 
-const registry = new CatalogRegistry();
-registry.register(devCatalog({ sampleLabel: "AI code sample" }));
+const registry = new HybridCatalogRegistry()
+  .registerLeafCatalog(devCatalog({ sampleLabel: "AI code sample" }));
 ```
 
-The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host. The core dev-ui import works without nsh-gen-ui.
+The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host. The renderer does not check props against the catalog schema, so validate model output in the host with gen-ui-host. A CodeSample without `sourceCode` shows the failure notice, or your `renderFallback`. The core dev-ui import works without nsh-gen-ui.
 
 ## License
 
