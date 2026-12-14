@@ -15,9 +15,19 @@ concurrency:
 jobs:
   gallery:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.nsh/builds
+          key: ${{ runner.os }}-nsh-${{ hashFiles('examples/*/nsh.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-nsh-
       - name: Package the crate at the nsh.json version
         run: |
           test "$(jq -r .version nsh.json)" = "$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
@@ -33,6 +43,10 @@ jobs:
           binary="$(find "$dest" -type f -name nsh -print -quit)"
           "$binary" --version
           dirname "$binary" >> "$GITHUB_PATH"
+      - name: Install native build dependencies for NSH Design
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang libclang-dev pkg-config
       - name: Verify the gallery and passive catalog against their lockfiles
         run: |
           for example in examples/gallery examples/catalog; do
