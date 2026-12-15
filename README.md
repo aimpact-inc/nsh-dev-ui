@@ -183,7 +183,7 @@ Since 0.6.0 Dev UI uses NSH Design 0.4, whose controls run in Rust. Every app th
 
 - Install `cargo` and `rustc` 1.97 or later, the minimum for the NSH 0.9 crates, for `nsh check`, `nsh test`, `nsh build` and `nsh package`.
 - On Linux, also install `clang`, `libclang-dev` and `pkg-config`. The `linux` and `web` targets need [more packages](https://github.com/aimpact-inc/nsh-design/tree/v0.4.0#packaging-and-toolchain-040).
-- The first build compiles the native workspace into `~/.nsh/builds`. Cache that directory in CI, as [this repository](.github/workflows/ci.yml) does.
+- The first build compiles the native workspace. Cache `~/.nsh/builds` and `~/.nsh/target` in CI, as [this repository](.github/workflows/ci.yml) does. `~/.nsh/target` holds the compiled dependencies.
 - The controls ship in the host binary. An app that delivers `.nshpkg` updates needs a new host build to move to 0.6.0.
 
 Dev UI 0.5.0 with NSH Design 0.3 needs no Rust toolchain.

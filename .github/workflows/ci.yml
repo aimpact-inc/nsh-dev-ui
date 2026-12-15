@@ -25,9 +25,10 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             ~/.nsh/builds
-          key: ${{ runner.os }}-nsh-${{ hashFiles('examples/*/nsh.lock') }}
+            ~/.nsh/target
+          key: ${{ runner.os }}-nsh-target-${{ hashFiles('examples/*/nsh.lock') }}
           restore-keys: |
-            ${{ runner.os }}-nsh-
+            ${{ runner.os }}-nsh-target-
       - name: Package the crate at the nsh.json version
         run: |
           test "$(jq -r .version nsh.json)" = "$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
