@@ -1,39 +1,53 @@
 import { computed, signal, View, type JSX } from "nsh";
-import { Button, NumberInput, OtpInput, Progress as Bar, Slider as Track, type SliderValue } from "nsh/base";
+import { NumberInput, OtpInput, Slider as Track, type SliderValue } from "nsh/base";
+import {
+  Badge as DesignBadge,
+  Button as DesignButton,
+  Progress as DesignProgress,
+  type BadgeVariant,
+  type ButtonVariant,
+} from "nsh-design";
 import { Text, fonts as devFonts, Input } from "nsh-design/typography";
 import { Icon, type IconName } from "nsh-design/icons";
-import { accentText } from "../activity.tsx";
 import { Actions, Chip, IconButton, Row, type Action, type Option } from "../parts.tsx";
 
-const tones = {
-  neutral: ["bg-muted", "text-foreground"],
-  accent: ["bg-primary/10", accentText],
-  success: ["bg-success/10", "text-success"],
-  warning: ["bg-warning/10", "text-warning"],
-  danger: ["bg-destructive/10", "text-destructive"],
-} as const;
+const badgeTones = {
+  neutral: "secondary",
+  accent: "info",
+  success: "success",
+  warning: "warning",
+  danger: "danger",
+} as const satisfies Record<string, BadgeVariant>;
 
 export function Badge(p: {
-  label: string; tone?: keyof typeof tones; icon?: IconName; dot?: boolean;
+  label: string; tone?: keyof typeof badgeTones; icon?: IconName; dot?: boolean;
   remove?: { label: string; run: () => void };
 }) {
-  const tone = () => tones[p.tone ?? "neutral"];
+  const variant = () => badgeTones[p.tone ?? "neutral"];
+  const pill = () => (
+    <DesignBadge variant={variant()}>
+      <If when={p.icon || p.dot}><Icon name={p.icon ?? "circle-dot"} size={14} /></If>
+      {p.label}
+    </DesignBadge>
+  );
   return (
-    <View class={"self-start flex-row items-center gap-1.5 rounded-full px-2.5 py-1 " + tone()[0]}>
-      <If when={p.icon || p.dot}><Icon name={p.icon ?? "circle-dot"} class={tone()[1]} size={14} /></If>
-      <Text class={"shrink text-xs font-semibold " + tone()[1]}>{p.label}</Text>
-      <If when={p.remove}>{a => <Button hitSlop={6} accessibilityLabel={a().label} onPress={() => a().run()}
-        class="size-6 items-center justify-center rounded-full hover:bg-card focus-visible:ring-2">
-        <Icon name="x" size={14} class={tone()[1]} />
-      </Button>}</If>
-    </View>
+    <If when={p.remove} else={pill()}>
+      {a => (
+        <View class="self-start flex-row items-center gap-1">
+          {pill()}
+          <DesignButton variant="ghost" size="icon-xs" hitSlop={6} accessibilityLabel={a().label}
+            onPress={() => a().run()} class="rounded-full">
+            <Icon name="x" size={14} />
+          </DesignButton>
+        </View>
+      )}
+    </If>
   );
 }
 
 type Variant = "primary" | "soft" | "line" | "ghost" | "danger";
-const fills: Record<Variant, string> = {
-  primary: "bg-primary", soft: "bg-muted", line: "border border-border hover:bg-muted",
-  ghost: "hover:bg-muted", danger: "bg-destructive",
+const buttonVariants: Record<Variant, ButtonVariant> = {
+  primary: "default", soft: "secondary", line: "outline", ghost: "ghost", danger: "destructive",
 };
 export interface ButtonAction extends Option {
   variant?: Variant; busy?: string; done?: string; selected?: boolean; shortcut?: string;
@@ -47,10 +61,9 @@ export function Buttons(p: { actions: readonly ButtonAction[]; onError?: (id: st
           const pending = signal(false);
           const error = signal("");
           const variant = () => item().variant ?? "soft";
-          const color = () => variant() === "primary" ? "text-primary-foreground" :
-            variant() === "danger" ? "text-background" : "text-foreground";
           const label = () => item().busy || item().done || item().label;
-          const icon = () => item().busy || pending() ? "loader-circle" : item().done ? "check" : item().icon;
+          const isBusy = () => !!item().busy || pending();
+          const icon = () => isBusy() ? undefined : item().done ? "check" : item().icon;
           async function press() {
             const action = item();
             if (pending() || action.disabled || action.busy) return;
@@ -64,13 +77,13 @@ export function Buttons(p: { actions: readonly ButtonAction[]; onError?: (id: st
           }
           return (
             <View class="shrink gap-1">
-              <Button testID={"action-" + item().id} accessibilityLabel={label()} selected={item().selected}
-                disabled={!!item().disabled || !!item().busy || pending()} onPress={press}
-                class={"min-h-10 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 hover:opacity-85 focus-visible:ring-2 disabled:opacity-60 " + fills[variant()]}>
-                <If when={icon()}>{i => <Icon name={i()} class={color()} />}</If>
-                <Text class={"shrink text-sm font-medium " + color()}>{label()}</Text>
-                <If when={item().shortcut}>{s => <Text class={"font-mono text-xs " + color()}>{s()}</Text>}</If>
-              </Button>
+              <DesignButton testID={"action-" + item().id} variant={buttonVariants[variant()]}
+                accessibilityLabel={label()} selected={item().selected} loading={isBusy()}
+                disabled={!!item().disabled || isBusy()} onPress={press}>
+                <If when={icon()}>{i => <Icon name={i()} />}</If>
+                {label()}
+                <If when={item().shortcut}>{s => <Text class="font-mono text-xs">{s()}</Text>}</If>
+              </DesignButton>
               <If when={error()}><Text role="alert" class="text-sm text-destructive">{error()}</Text></If>
             </View>
           );
@@ -98,8 +111,9 @@ export function Progress(p: {
         iconClass={p.state === "error" ? "text-destructive" : "text-primary"}>
         <If when={p.action}>{a => <Actions actions={[a()]} />}</If>
       </Row>
-      <Bar accessibilityLabel={p.title} indeterminate={p.state === "indeterminate"} value={pct()}
-        trackClass="h-2 rounded-full bg-muted" indicatorClass={"h-full rounded-full " + (p.state === "error" ? "bg-destructive" : "bg-primary")} />
+      <DesignProgress accessibilityLabel={p.title} value={p.state === "indeterminate" ? undefined : pct()}
+        valueText={p.state === "indeterminate" ? "" : `${Math.round(pct())}%`}
+        tone={p.state === "error" ? "warning" : "default"} />
       <If when={p.state !== "indeterminate"}>
         <View class="flex-row justify-between gap-3">
           <Text class="shrink text-xs tabular-nums text-muted-foreground">{current() ? [p.value, "/", current()!.total, current()!.unit].join(" ").trim() : ""}</Text>
@@ -111,9 +125,9 @@ export function Progress(p: {
           <Row title={m().label} detail={m().note}>
             <Text class="text-sm tabular-nums text-foreground">{m().value} / {m().max}</Text>
           </Row>
-          <Bar accessibilityLabel={m().label} value={100 * fraction(m().value, m().max)}
-            trackClass="h-1.5 rounded-full bg-muted" indicatorClass={"h-full rounded-full " +
-              (m().value >= (m().warnAt ?? Infinity) ? "bg-warning" : "bg-primary")} />
+          <DesignProgress size="sm" accessibilityLabel={m().label} value={100 * fraction(m().value, m().max)}
+            valueText={`${m().value} / ${m().max}`}
+            tone={m().value >= (m().warnAt ?? Infinity) ? "warning" : "default"} />
         </View>}
       </Each>
     </View>

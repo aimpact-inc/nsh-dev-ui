@@ -1,5 +1,6 @@
 import { signal, View, type JSX, type ViewProps } from "nsh";
-import { Button, Tooltip } from "nsh/base";
+import { Button } from "nsh/base";
+import { Tooltip } from "nsh-design";
 import { Text, Input } from "nsh-design/typography";
 import { Icon } from "nsh-design/icons";
 import { Actions, Chip, IconButton, Meter, Row, type Action, type Option } from "./parts.tsx";
@@ -50,17 +51,15 @@ export function ModelPicker(p: {
               <If when={m().metrics?.length}>
                 <View class="flex-row flex-wrap gap-4">
                   <Each of={m().metrics ?? []} key={metric => metric.label}>
-                    {metric => <View class="min-w-16 flex-1 gap-1" tooltip={
-                      <Tooltip class="rounded-lg bg-foreground px-3 py-2">
-                        <Text class="text-xs text-background">{metric().detail ?? metric().label}</Text>
-                      </Tooltip>
-                    }>
-                      <View class="flex-row justify-between gap-1">
-                        <Text class="text-xs text-muted-foreground">{metric().label}</Text>
-                        <Text class="text-xs tabular-nums text-foreground">{metric().score} / 5</Text>
+                    {metric => <Tooltip content={metric().detail ?? metric().label} class="min-w-16 flex-1">
+                      <View class="gap-1">
+                        <View class="flex-row justify-between gap-1">
+                          <Text class="text-xs text-muted-foreground">{metric().label}</Text>
+                          <Text class="text-xs tabular-nums text-foreground">{metric().score} / 5</Text>
+                        </View>
+                        <Meter value={metric().score * 20} label={metric().label} />
                       </View>
-                      <Meter value={metric().score * 20} label={metric().label} />
-                    </View>}
+                    </Tooltip>}
                   </Each>
                 </View>
               </If>

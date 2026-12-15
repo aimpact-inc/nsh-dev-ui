@@ -1,5 +1,6 @@
 import { colorScheme, setColorScheme, setTheme, signal, View, windowSize } from "nsh";
-import { Button, Popover } from "nsh/base";
+import { Button } from "nsh/base";
+import { Popover } from "nsh-design";
 import { Icon, DevText as Text } from "dev-ui";
 import { choices } from "./brand.ts";
 
@@ -17,8 +18,8 @@ export function Appearance() {
   const wide = () => windowSize().width >= 820;
   return (
     <View class={windowSize().width >= 760 ? "flex-1 flex-row items-center justify-end gap-1" : "flex-row items-center"}>
-      <Popover open={open()} align="end" offset={6} margin={8} onOpenChange={e => open.set(e.open)}
-        popupClass="w-48 gap-1 rounded-xl border border-border bg-card p-1.5 shadow-lg"
+      <Popover open={open()} align="end" offset={6} margin={8} onOpenChange={open.set}
+        class="w-48 gap-1 p-1.5"
         trigger={<View testID="styles" accessible accessibilityLabel="Choose style"
           class="h-11 min-w-10 flex-row items-center justify-center gap-2 rounded-lg px-2 hover:bg-muted">
           <Icon name="palette" size={18} class="text-muted-foreground" />

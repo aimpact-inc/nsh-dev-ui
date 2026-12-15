@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, Progress } from "nsh/base";
+import { Button } from "nsh/base";
+import { Progress } from "nsh-design";
 import { StatusPill, type Status } from "./activity.tsx";
 import { Actions, Switch, Row, type Action, type Option } from "./parts.tsx";
 import { Text } from "nsh-design/typography";
@@ -55,9 +56,9 @@ export function ContextMeter(props: ContextMeterProps) {
         </If>
       </View>
       <If when={valid() && props.parts?.length} else={
-        <Progress accessibilityLabel={props.label} value={percent()} indeterminate={!valid()}
-          trackClass="h-2 rounded-full bg-muted"
-          indicatorClass={percent() >= 90 ? "h-full rounded-full bg-warning" : "h-full rounded-full bg-primary"} />
+        <Progress accessibilityLabel={props.label} value={valid() ? percent() : undefined}
+          valueText={valid() ? `${used()} / ${props.limit}` : ""}
+          tone={percent() >= 90 ? "warning" : "default"} />
       }>
         <View role="progressbar" accessible accessibilityLabel={props.label}
           accessibilityValue={{min: 0, max: props.limit, now: Math.min(props.limit, used())}}
@@ -118,8 +119,8 @@ export function RunCost(props: BreakdownProps & {
         <Text class="text-xs text-muted-foreground">{props.budget?.label}</Text>
         <View class="justify-center py-2">
           <Progress accessibilityLabel={props.budget?.label ?? props.label} value={percent() ?? 0}
-            trackClass="h-2 rounded-full bg-muted"
-            indicatorClass={"h-full rounded-full " + (percent() === 100 ? "bg-destructive" : props.status?.state === "paused" ? "bg-warning" : "bg-primary")} />
+            valueText={`${Math.round(percent() ?? 0)}%`}
+            tone={percent() === 100 || props.status?.state === "paused" ? "warning" : "default"} />
           <If when={props.cap && Number.isFinite(marker())}>
             <View class="absolute h-4 w-0.5 rounded-full bg-foreground"
               style={{left: `${marker()}%`, opacity: props.cap?.enabled ? 1 : 0.25}} />

@@ -34,11 +34,6 @@ export function bannerSurface(shade: keyof typeof shades) {
   return `border-[${color}] bg-[${color}]/10`;
 }
 
-export function sheetBackdrop() {
-  const scrim = colorToken("scrim", "");
-  return scrim ? `bg-[${scrim}]` : "bg-black/30";
-}
-
 const series = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const;
 export function palette(index: number) {
   return token(series[Math.max(0, index) % series.length]!);

@@ -1,7 +1,6 @@
 import { cleanup, effect, signal, View } from "nsh";
-import { Sheet } from "nsh/base";
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "nsh-design";
 import { Text, Input } from "nsh-design/typography";
-import { sheetBackdrop } from "./palette.ts";
 import { Chip, IconButton, Meter, type Action, type Option } from "./parts.tsx";
 
 export type Rating = "up" | "down" | null;
@@ -194,24 +193,31 @@ export function FeedbackSheet(p: {
     }
   }
   return (
-    <Sheet open={ready() && p.open} side="bottom" onOpenChange={e => { if (!e.open && !busy()) p.onClose(); }}
-      accessibilityLabel={p.title} popupClass="gap-4 rounded-t-xl bg-card p-5" backdropClass={sheetBackdrop()}>
-      <Text role="header" class="text-lg font-semibold text-foreground">{p.title}</Text>
-      <View class="flex-row flex-wrap gap-2">
-        <Each of={p.choices} key={c => c.id}>
-          {c => <Chip label={c().label} disabled={c().disabled || busy()} active={reasons().includes(c().id)}
-            onPress={() => reasons.set(reasons().includes(c().id)
-              ? reasons().filter(id => id !== c().id) : [...reasons(), c().id])} />}
-        </Each>
-      </View>
-      <Input multiline disabled={busy()} value={note()} onChange={e => note.set(e.value)} placeholder={p.placeholder}
-        accessibilityLabel={p.placeholder} class="min-h-20 max-h-40 rounded-lg bg-muted p-3 text-sm text-foreground" />
-      <If when={p.note}>{text => <Text class="text-xs text-muted-foreground">{text()}</Text>}</If>
-      <If when={error()}><Text role="alert" class="text-sm text-destructive">{p.errorLabel ?? "Could not send feedback. Try again."}</Text></If>
-      <View class="flex-row flex-wrap justify-end gap-2">
-        <Chip quiet disabled={busy()} label={p.cancelLabel ?? "Cancel"} onPress={p.onClose} />
-        <Chip active label={busy() ? p.busyLabel ?? p.submitLabel : p.submitLabel} disabled={busy() || !valid()} onPress={submit} />
-      </View>
+    <Sheet open={ready() && p.open} side="bottom" dismissible={!busy()}
+      onOpenChange={open => { if (!open && !busy()) p.onClose(); }}
+      accessibilityLabel={p.title} class="rounded-t-xl">
+      <SheetHeader>
+        <SheetTitle>{p.title}</SheetTitle>
+      </SheetHeader>
+      <SheetContent class="gap-4">
+        <View class="flex-row flex-wrap gap-2">
+          <Each of={p.choices} key={c => c.id}>
+            {c => <Chip label={c().label} disabled={c().disabled || busy()} active={reasons().includes(c().id)}
+              onPress={() => reasons.set(reasons().includes(c().id)
+                ? reasons().filter(id => id !== c().id) : [...reasons(), c().id])} />}
+          </Each>
+        </View>
+        <Input multiline disabled={busy()} value={note()} onChange={e => note.set(e.value)} placeholder={p.placeholder}
+          accessibilityLabel={p.placeholder} class="min-h-20 max-h-40 rounded-lg bg-muted p-3 text-sm text-foreground" />
+        <If when={p.note}>{text => <Text class="text-xs text-muted-foreground">{text()}</Text>}</If>
+        <If when={error()}><Text role="alert" class="text-sm text-destructive">{p.errorLabel ?? "Could not send feedback. Try again."}</Text></If>
+      </SheetContent>
+      <SheetFooter>
+        <View class="flex-row flex-wrap justify-end gap-2">
+          <Chip quiet disabled={busy()} label={p.cancelLabel ?? "Cancel"} onPress={p.onClose} />
+          <Chip active label={busy() ? p.busyLabel ?? p.submitLabel : p.submitLabel} disabled={busy() || !valid()} onPress={submit} />
+        </View>
+      </SheetFooter>
     </Sheet>
   );
 }
