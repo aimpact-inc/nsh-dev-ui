@@ -1,8 +1,8 @@
 import { Icon } from "nsh-design/icons";
 import { Text, Input } from "nsh-design/typography";
 import { signal, View } from "nsh";
+import { Button, Checkbox } from "nsh-design";
 import { Actions, Chip, type Action, type Option } from "./parts.tsx";
-import { Button } from "nsh/base";
 
 export interface PermissionDecision {
   scopes: readonly string[];
@@ -56,17 +56,15 @@ export function PermissionGate(props: PermissionGateProps) {
       <If when={props.result} else={
         <View class="gap-2">
           <Each of={props.scopes ?? []} key={s => s.id}>
-            {s => <View role="checkbox" accessible accessibilityLabel={s().label}
-              accessibilityState={{checked: s().checked, disabled: !!s().disabled || busy() || !props.onScopeChange}}
-              class="min-h-11 flex-row items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted focus-visible:ring-2"
-              onPress={() => { if (!busy() && !s().disabled) props.onScopeChange?.(s().id, !s().checked); }}>
-              <Icon name={s().checked ? "square-check" : "square"} class={s().checked ? "text-primary" : "text-muted-foreground"} />
-              <View class="flex-1 gap-1">
-                <Text class="text-sm font-medium text-foreground">{s().label}</Text>
+            {s => (
+              <View class="min-h-11 flex-row items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted">
+                <Checkbox checked={s().checked} disabled={!!s().disabled || busy() || !props.onScopeChange}
+                  label={s().label} class="flex-1"
+                  onChange={checked => props.onScopeChange?.(s().id, checked)} />
                 <If when={s().detail}>{detail => <Text class="text-xs text-muted-foreground">{detail()}</Text>}</If>
+                <If when={s().risk}>{risk => <Text class="text-xs font-medium text-warning">{risk()}</Text>}</If>
               </View>
-              <If when={s().risk}>{risk => <Text class="text-xs font-medium text-warning">{risk()}</Text>}</If>
-            </View>}
+            )}
           </Each>
           <If when={props.durations}>
             <View class="flex-row flex-wrap gap-2">
@@ -78,17 +76,15 @@ export function PermissionGate(props: PermissionGateProps) {
           </If>
           <If when={props.error || (failed() ? props.failureLabel ?? "Decision failed. Try again." : "")}>{error => <Text role="alert" class="text-sm text-destructive">{error()}</Text>}</If>
           <View class="flex-row flex-wrap justify-end gap-2 pt-1">
-            <Button testID={props.testID && props.testID + "-reject"} disabled={busy()}
-              onPress={() => decide(false)}
-              class="min-h-11 flex-row items-center justify-center gap-2 rounded-lg border border-border px-4 hover:bg-muted focus-visible:ring-2 disabled:opacity-50">
-              <Icon name="x" class="text-foreground" />
-              <Text class="text-sm font-medium text-foreground">{props.rejectLabel}</Text>
+            <Button testID={props.testID && props.testID + "-reject"} variant="outline" disabled={busy()}
+              onPress={() => decide(false)}>
+              <Icon name="x" />
+              {props.rejectLabel}
             </Button>
-            <Button testID={props.testID && props.testID + "-approve"} disabled={busy() || !valid()}
-              onPress={() => decide(true)}
-              class="min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-primary px-4 hover:opacity-90 focus-visible:ring-2 disabled:opacity-50">
-              <Icon name={busy() ? "loader-circle" : "check"} class="text-primary-foreground" />
-              <Text class="text-sm font-medium text-primary-foreground">{props.approveLabel}</Text>
+            <Button testID={props.testID && props.testID + "-approve"} variant="default" loading={busy()}
+              disabled={busy() || !valid()} onPress={() => decide(true)}>
+              <If when={!busy()}><Icon name="check" /></If>
+              {props.approveLabel}
             </Button>
           </View>
         </View>

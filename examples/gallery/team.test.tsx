@@ -75,6 +75,7 @@ test("switch workspaces from the profile, choose a color scheme and view shortcu
   await app.press("Keyboard shortcuts");
   expect(app.shows("text:Ctrl K")).toBe(true);
   await app.press("role:button[Personal]");
+  await app.clock!.runFor(300);
   expect(app.shows("text:ada@example.org")).toBe(false);
   await app.press("Last review");
   expect(app.shows("text:Searching solo for Last review")).toBe(true);

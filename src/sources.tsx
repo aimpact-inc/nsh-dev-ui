@@ -1,5 +1,5 @@
 import { signal, View, type JSX } from "nsh";
-import { HoverCard } from "nsh/base";
+import { HoverCard } from "nsh-design";
 import { Text } from "nsh-design/typography";
 import { Chip, IconButton, Meter, Row, type Option } from "./parts.tsx";
 import { accentText } from "./activity.tsx";
@@ -29,8 +29,7 @@ export function CitationHoverCard(p: {
   open?: boolean; onOpenChange?: (open: boolean) => void;
 }) {
   return (
-    <HoverCard open={p.open} openDelay={250} onOpenChange={e => p.onOpenChange?.(e.open)}
-      popupClass="w-72 gap-3 rounded-xl border border-border bg-card p-4 shadow-lg"
+    <HoverCard open={p.open} openDelay={250} onOpenChange={p.onOpenChange} class="w-72 gap-3"
       trigger={<View class="align-middle">{p.children ?? <Text class="text-sm font-medium text-primary">{p.source.label}</Text>}</View>}>
       <Row icon={p.source.icon ?? "book-open"} title={p.source.label} detail={p.source.detail} />
       <Quote text={p.source.quote} />

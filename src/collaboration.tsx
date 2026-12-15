@@ -1,10 +1,20 @@
 import { signal, View, type JSX } from "nsh";
+import { RadioGroup, Radio, type Placement } from "nsh/base";
 import {
-  ContextMenu as NativeMenu, MenuItem, MenuSeparator, Submenu, Popover, RadioGroup, Radio, Tab, Tabs, Tooltip as NativeTooltip,
-  type Placement,
-} from "nsh/base";
+  ContextMenu as DesignContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  Popover,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Tooltip as DesignTooltip,
+} from "nsh-design";
 import { Text } from "nsh-design/typography";
-import { Icon, type IconName } from "nsh-design/icons";
+import { Icon } from "nsh-design/icons";
 import { bannerSurface } from "./palette.ts";
 import { Actions, Chip, Row, type Action, type Option } from "./parts.tsx";
 
@@ -21,11 +31,17 @@ export function SegmentedControl(p: {
   }
   return (
     <If when={p.as === "radio"} else={
-      <Tabs accessibilityLabel={p.label} indicatorClass="rounded-lg bg-card shadow-sm" class="h-11 flex-row self-start rounded-lg bg-muted p-1">
-        <Each of={p.options} key={o => o.id}>
-          {o => <Tab selected={p.value === o().id} accessibilityLabel={o().label} disabled={o().disabled}
-            class="justify-center px-3 disabled:opacity-50" onPress={() => p.onChange(o().id)}>{label(o)}</Tab>}
-        </Each>
+      <Tabs value={p.value} onValueChange={p.onChange} class="self-start">
+        <TabsList accessibilityLabel={p.label}>
+          <Each of={p.options} key={o => o.id}>
+            {o => (
+              <TabsTrigger value={o().id} accessibilityLabel={o().label} disabled={o().disabled}>
+                <If when={o().icon}>{i => <Icon name={i()} />}</If>
+                {o().label}
+              </TabsTrigger>
+            )}
+          </Each>
+        </TabsList>
       </Tabs>
     }>
       <RadioGroup axis="horizontal" accessibilityLabel={p.label} class="flex-row flex-wrap self-start rounded-lg bg-muted p-1">
@@ -42,16 +58,11 @@ export function SegmentedControl(p: {
 export function Tooltip(p: {
   label: string; shortcut?: string; detail?: string; children: JSX.Element; delay?: number; placement?: Placement;
 }) {
+  const content = () => p.detail ? `${p.label}\n${p.detail}` : p.label;
   return (
-    <View class="self-start" tooltip={
-      <NativeTooltip placement={p.placement} delay={p.delay} offset={6} class="max-w-64 gap-1 rounded-lg bg-foreground px-3 py-2">
-        <View class="flex-row items-center gap-3">
-          <Text class="text-sm font-medium text-background">{p.label}</Text>
-          <If when={p.shortcut}>{key => <Text class="font-mono text-xs text-background">{key()}</Text>}</If>
-        </View>
-        <If when={p.detail}>{detail => <Text class="text-xs text-background">{detail()}</Text>}</If>
-      </NativeTooltip>
-    }>{p.children}</View>
+    <DesignTooltip content={content()} shortcut={p.shortcut} placement={p.placement} delay={p.delay} class="self-start">
+      {p.children}
+    </DesignTooltip>
   );
 }
 
@@ -63,39 +74,34 @@ export interface ContextAction extends Option {
   items?: readonly ContextAction[];
 }
 
-const menuRow = "min-h-10 min-w-48 flex-row items-center gap-2 rounded-lg px-3 hover:bg-muted focus:bg-muted disabled:opacity-40";
 function MenuRows(p: { items: readonly ContextAction[]; onSelect: (id: string) => void }) {
   return (
     <Each of={p.items} key={item => item.id}>
-      {item => {
-        const label = () => (
-          <View class="flex-1 flex-row items-center gap-2">
-            <If when={item().icon}>{icon => <Icon name={icon()} class="text-muted-foreground" />}</If>
-            <Text class={item().destructive ? "flex-1 text-sm text-destructive" : "flex-1 text-sm text-foreground"}>{item().label}</Text>
-            <If when={item().shortcut}>{key => <Text class="font-mono text-xs text-muted-foreground">{key()}</Text>}</If>
-          </View>
-        );
-        return (
-          <If when={item().items?.length} else={
-            <MenuItem class={menuRow} checked={item().checked} disabled={item().disabled} accessibilityLabel={item().label}
-              indicator={<Icon name="check" class="text-primary" />} destructive={item().destructive} onSelect={() => p.onSelect(item().id)}>
-              {label()}
-            </MenuItem>
+      {item => (
+        <If when={item().items?.length} else={
+          <If when={item().checked !== undefined} else={
+            <ContextMenuItem icon={item().icon} shortcut={item().shortcut} disabled={item().disabled}
+              variant={item().destructive ? "destructive" : "default"} onSelect={() => p.onSelect(item().id)}>
+              {item().label}
+            </ContextMenuItem>
           }>
-            <If when={item().inline} else={
-              <Submenu offset={4} disabled={item().disabled}
-                trigger={<View class={menuRow} accessibilityLabel={item().label}>{label()}<Icon name="chevron-right" /></View>}
-                back={<View class={menuRow}><Icon name="chevron-left" />{label()}</View>}>
-                <MenuRows items={item().items!} onSelect={p.onSelect} />
-              </Submenu>
-            }>
-              <MenuSeparator class="my-1 h-px bg-border" />
-              <If when={item().label}><Text class="px-3 py-1 text-xs text-muted-foreground">{item().label}</Text></If>
-              <MenuRows items={item().items!} onSelect={p.onSelect} />
-            </If>
+            <ContextMenuCheckboxItem checked={!!item().checked} disabled={item().disabled}
+              shortcut={item().shortcut} onSelect={() => p.onSelect(item().id)}>
+              {item().label}
+            </ContextMenuCheckboxItem>
           </If>
-        );
-      }}
+        }>
+          <If when={item().inline} else={
+            <ContextMenuSub label={item().label} icon={item().icon} disabled={item().disabled}>
+              <MenuRows items={item().items!} onSelect={p.onSelect} />
+            </ContextMenuSub>
+          }>
+            <ContextMenuSeparator />
+            <If when={item().label}><ContextMenuLabel>{item().label}</ContextMenuLabel></If>
+            <MenuRows items={item().items!} onSelect={p.onSelect} />
+          </If>
+        </If>
+      )}
     </Each>
   );
 }
@@ -105,12 +111,10 @@ export function ContextMenu(p: {
   title?: string; disabled?: boolean; onOpenChange?: (open: boolean) => void;
 }) {
   return (
-    <NativeMenu margin={8} disabled={p.disabled}
-      popupClass="min-w-52 rounded-xl border border-border bg-card p-1 shadow-lg"
-      trigger={p.children} onOpenChange={e => p.onOpenChange?.(e.open)}>
-      <If when={p.title}>{title => <Text class="px-3 py-1 text-xs text-muted-foreground">{title()}</Text>}</If>
+    <DesignContextMenu disabled={p.disabled} class="min-w-52" trigger={p.children} onOpenChange={p.onOpenChange}>
+      <If when={p.title}>{title => <ContextMenuLabel>{title()}</ContextMenuLabel>}</If>
       <MenuRows items={p.items} onSelect={p.onSelect} />
-    </NativeMenu>
+    </DesignContextMenu>
   );
 }
 
@@ -153,9 +157,8 @@ export function ProfileMenu(p: {
   const keys = signal(false);
   const current = () => p.workspaces.find(w => w.id === p.workspace);
   return (
-    <Popover open={open()} offset={6} align="end" margin={8}
-      onOpenChange={e => { open.set(e.open); if (!e.open) keys.set(false); }}
-      popupClass="w-72 rounded-xl border border-border bg-card p-3 shadow-lg"
+    <Popover open={open()} offset={6} align="end" margin={8} class="w-72 p-3"
+      onOpenChange={next => { open.set(next); if (!next) keys.set(false); }}
       trigger={
         <View class="min-h-11 flex-row items-center gap-3 rounded-lg bg-muted px-3 py-2" accessible accessibilityLabel={p.name}>
           <Icon name="user-round" class="text-foreground" />
