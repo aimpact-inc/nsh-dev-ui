@@ -206,7 +206,7 @@ const registry = new HybridCatalogRegistry()
   .registerLeafCatalog(devCatalog({ sampleLabel: "AI code sample" }));
 ```
 
-The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host. The renderer does not check props against the catalog schema, so validate model output in the host with gen-ui-host. A CodeSample without `sourceCode` shows the failure notice, or your `renderFallback`. The core dev-ui import works without nsh-gen-ui.
+The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host; pass an optional host-owned `copy` handler in `devCatalog({ sampleLabel, copy })` to add a copy button without exposing actions to the model. The renderer does not check props against the catalog schema, so validate model output in the host with gen-ui-host. A CodeSample with a missing or empty `sourceCode` (or an invalid `codeLanguage`) shows the failure notice, or your `renderFallback`, without affecting sibling surfaces. The core dev-ui import works without nsh-gen-ui.
 
 ## License
 
