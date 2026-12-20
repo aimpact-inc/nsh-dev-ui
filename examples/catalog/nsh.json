@@ -7,7 +7,7 @@
     },
     "nsh-gen-ui": {
       "github": "aimpact-inc/gen-ui",
-      "tag": "v0.4.0"
+      "tag": "v0.6.0"
     }
   },
   "theme": {
