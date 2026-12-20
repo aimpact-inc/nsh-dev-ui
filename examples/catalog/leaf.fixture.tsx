@@ -1,9 +1,10 @@
 import { mount, signal, Text, View } from "nsh";
-import { GenUiSurface, HybridCatalogRegistry, type CreateSurfaceMessage } from "nsh-gen-ui";
+import { HybridCatalogRegistry } from "nsh-gen-ui";
 import { devCatalog } from "dev-ui/catalog";
+import { Block, type Props } from "./blocks.tsx";
 
 const copied = signal("");
-const catalog = devCatalog({
+const registry = new HybridCatalogRegistry().registerLeafCatalog(devCatalog({
   sampleLabel: "AI code sample",
   copy: {
     label: "Copy",
@@ -13,35 +14,37 @@ const catalog = devCatalog({
       copied.set(text);
     },
   },
-});
-const registry = new HybridCatalogRegistry().registerLeafCatalog(catalog);
+}));
 const rev = signal(1);
-
-function surface(surfaceId: string, props: Record<string, unknown>): CreateSurfaceMessage {
-  return {
-    version: "1.0",
-    createSurface: {
-      surfaceId, catalogId: catalog.definition.catalogId,
-      components: [{ id: "root", component: "CodeSample", ...props }],
-    },
-  };
-}
+const shown = signal(true);
+const rejected: readonly [string, Props][] = [
+  ["malformed", { codeLanguage: "rust" }],
+  ["empty", { sourceCode: "" }],
+  ["badlang", { sourceCode: "let ok = 1;", codeLanguage: "" }],
+  ["longlang", { sourceCode: "let ok = 1;", codeLanguage: "x".repeat(65) }],
+  ["over", { sourceCode: "x".repeat(65537) }],
+  ["number", { sourceCode: 42 }],
+  ["runnable", { sourceCode: "let ok = 1;", run: true }],
+];
 
 mount(() => (
   <View class="flex-1 gap-2 bg-background p-4">
-    <GenUiSurface itemKey="valid" catalogRegistry={registry} projection={{ rev: rev(), acceptedActions: [] }}
-      surface={surface(`valid.r${rev()}`, {
+    <If when={shown()}>
+      <Block item="valid" component="CodeSample" registry={registry} rev={rev()} props={{
         sourceCode: `let revision = ${rev()};`,
         codeLanguage: "rust",
         "@accessibility": { label: "Rust sample", description: "Declares a variable" },
-      })} />
-    <GenUiSurface itemKey="malformed" catalogRegistry={registry} projection={{ rev: 1, acceptedActions: [] }}
-      surface={surface("malformed.r1", { codeLanguage: "rust" })} />
-    <GenUiSurface itemKey="empty" catalogRegistry={registry} projection={{ rev: 1, acceptedActions: [] }}
-      surface={surface("empty.r1", { sourceCode: "" })} />
-    <GenUiSurface itemKey="badlang" catalogRegistry={registry} projection={{ rev: 1, acceptedActions: [] }}
-      surface={surface("badlang.r1", { sourceCode: "let ok = 1;", codeLanguage: "" })} />
+      }} />
+    </If>
     <Text testID="copied-value">{copied() ? "copied:" + copied() : ""}</Text>
     <Text testID="revise" onPress={() => rev.set(2)}>Revise</Text>
+    <Text testID="toggle" onPress={() => shown.set(!shown())}>Toggle</Text>
+    <Each of={rejected} key={entry => entry[0]}>
+      {entry => <Block item={entry()[0]} component="CodeSample" registry={registry} props={entry()[1]} />}
+    </Each>
+    <Block item="lang" component="CodeSample" registry={registry} props={{ sourceCode: "SELECT 1;", codeLanguage: "x".repeat(64) }} />
+    <Block item="max" component="CodeSample" registry={registry} props={{ sourceCode: "x".repeat(65536) }} />
+    {/* 65,536 code points: the emoji is two UTF-16 units, so the JS string length is 65,537. */}
+    <Block item="astral" component="CodeSample" registry={registry} props={{ sourceCode: "😀" + "x".repeat(65535) }} />
   </View>
 ));

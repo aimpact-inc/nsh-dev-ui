@@ -7,13 +7,14 @@ import { Actions, Switch, Chip, Row, type Action, type Option } from "./parts.ts
 import { LineChart, type Series } from "./chart.tsx";
 import { RangeTrack } from "./range.tsx";
 
+/** A stat without `values` shows its value alone, without a trend line. */
 export function StatCards(p: {
-  stats: readonly (Series & { value: string; delta?: string; trend?: "up" | "down" })[];
+  stats: readonly (Omit<Series, "values"> & { values?: Series["values"]; value: string; delta?: string; trend?: "up" | "down" })[];
   periods?: readonly Action[]; period?: string; compare?: string;
 }) {
   return (
     <View class="gap-3">
-      <If when={p.periods}>
+      <If when={p.periods || p.compare}>
         <View class="flex-row flex-wrap items-center gap-2">
           <Each of={p.periods ?? []} key={period => period.id}>
             {period => <Chip label={period().label} active={p.period === period().id} disabled={period().disabled}
@@ -38,7 +39,9 @@ export function StatCards(p: {
                 </View>
               }</If>
             </View>
-            <LineChart compact height={48} series={[s()]} labels={s().values.map(String)} />
+            <If when={s().values}>{values =>
+              <LineChart compact height={48} series={[{...s(), values: values()}]} labels={values().map(String)} />
+            }</If>
           </View>}
         </Each>
       </View>
