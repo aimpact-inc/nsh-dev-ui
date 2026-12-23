@@ -1,6 +1,6 @@
 # dev-ui
 
-Explore a pull request as a workflow, inspect a diff and arrange review ideas on a whiteboard. This NSH 0.9 TSX library covers **all 111 component directories** in the [DesignMe snapshot](https://github.com/bydesignme/designme-dev/tree/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/components) and the Workflow Editor and Whiteboard templates.
+Explore a pull request as a workflow, inspect a diff and arrange review ideas on a whiteboard. This NSH 0.11 TSX library covers **all 111 component directories** in the [DesignMe snapshot](https://github.com/bydesignme/designme-dev/tree/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/components) and the Workflow Editor and Whiteboard templates.
 
 - `dev-ui` covers all 55 entries in the [React index](https://github.com/bydesignme/designme-dev/blob/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/packages/react/src/index.ts) and [registry](https://github.com/bydesignme/designme-dev/blob/4af23ba27e97c8df09dd8acde2e8dd5f71e11771/r/index.json), plus controlled boards and shared primitives.
 - `dev-ui/extended` covers the other 56 source components. Import it explicitly to use these controls.
@@ -11,7 +11,7 @@ Explore a pull request as a workflow, inspect a diff and arrange review ideas on
 
 ## Try the gallery
 
-Use [NSH 0.10.1](https://github.com/longbridge/nsh/releases/tag/v0.10.1) and a [Rust toolchain](#rust-toolchain). From this checkout run these commands.
+Use [NSH 0.11.0](https://github.com/longbridge/nsh/releases/tag/v0.11.0) and a [Rust toolchain](#rust-toolchain). From this checkout run these commands.
 
 ```sh
 cd examples/gallery
@@ -142,11 +142,11 @@ nsh add --path ../nsh-dev-ui
 # Or the release from crates.io
 nsh add dev-ui
 # Or its Git tag
-nsh add github:aimpact-inc/nsh-dev-ui --tag v0.8.0
+nsh add github:aimpact-inc/nsh-dev-ui --tag v0.9.0
 ```
 
 To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
-If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.5.1 for Dev UI 0.8.0,
+If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.6.0 for Dev UI 0.9.0,
 so both packages share one set of controls and fonts.
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package itself adds TSX composition only.
@@ -181,12 +181,12 @@ export function ReviewFlow(props: { inspect: (id: string) => void }) {
 
 ### Rust toolchain
 
-Since 0.6.0 Dev UI uses the NSH Design controls that run in Rust. Dev UI 0.7.0 and 0.8.0 use NSH Design 0.5 and need NSH 0.10. Dev UI 0.6.0 is the last release for NSH 0.9. Every app that uses Dev UI compiles them, including an app written only in TSX.
+Since 0.6.0 Dev UI uses the NSH Design controls that run in Rust. Dev UI 0.9.0 uses NSH Design 0.6 and needs NSH 0.11. Dev UI 0.8.0 is the last release for NSH 0.10, and 0.6.0 is the last release for NSH 0.9. Every app that uses Dev UI compiles them, including an app written only in TSX.
 
-- Install `cargo` and `rustc` 1.97 or later, the minimum for the NSH 0.10 crates, for `nsh check`, `nsh test`, `nsh build` and `nsh package`.
-- On Linux, also install `clang`, `libclang-dev` and `pkg-config`. The `linux` and `web` targets need [more packages](https://github.com/aimpact-inc/nsh-design/tree/v0.5.1#packaging-and-toolchain-040).
+- Install `cargo` and `rustc` 1.97 or later, the minimum for the NSH 0.11 crates, for `nsh check`, `nsh test`, `nsh build` and `nsh package`.
+- On Linux, also install `clang`, `libclang-dev` and `pkg-config`. The `linux` and `web` targets need [more packages](https://github.com/aimpact-inc/nsh-design/tree/v0.6.0#packaging-and-toolchain-040).
 - The first build compiles the native workspace. Cache `~/.nsh/builds` and `~/.nsh/target` in CI, as [this repository](.github/workflows/ci.yml) does. `~/.nsh/target` holds the compiled dependencies.
-- The controls ship in the host binary. An app that delivers `.nshpkg` updates needs a new host build to move to 0.7.0.
+- The controls ship in the host binary. An app that delivers `.nshpkg` updates needs a new host build to move to 0.9.0.
 
 Dev UI 0.5.0 with NSH Design 0.3 needs no Rust toolchain.
 
