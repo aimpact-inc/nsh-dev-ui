@@ -82,6 +82,8 @@ NSH Design directly can include its `glassTokens` layer for floating controls in
 
 Each component has a searchable standalone example. The [export test](examples/gallery/exports.test.tsx) checks both entry points, the [upstream list](examples/gallery/upstream.ts) and the [gallery navigation](examples/gallery/inventory.ts). To compare a local DesignMe checkout with the snapshot, run `node tools/inventory.mjs /path/to/designme-dev` from this repository. To update the list after reviewing a newer upstream revision, append `--write` and rerun the gallery tests.
 
+Every component keeps its state per mount. CI runs `node tools/stateless.mjs`, which fails when a module in `src/` creates state as it loads: a `let` or `var`, a Map or Set, or a signal, computed, linkedSignal, resource or context. Its tests are in [tools/stateless.test.mjs](tools/stateless.test.mjs).
+
 The NSH APIs use signals, native controls and light and dark theme tokens. They have their own props, layout and motion. DOM hooks, CSS and web animations stay upstream.
 
 ### Public components in `dev-ui`
@@ -140,11 +142,11 @@ nsh add --path ../nsh-dev-ui
 # Or the release from crates.io
 nsh add dev-ui
 # Or its Git tag
-nsh add github:aimpact-inc/nsh-dev-ui --tag v0.7.0
+nsh add github:aimpact-inc/nsh-dev-ui --tag v0.8.0
 ```
 
 To upgrade an existing app, commit the updated `nsh.json` and `nsh.lock` together.
-If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.5.1 for Dev UI 0.7.0,
+If the app imports `nsh-design` directly, use the same release as [Dev UI](nsh.json), v0.5.1 for Dev UI 0.8.0,
 so both packages share one set of controls and fonts.
 
 Use the app theme tokens in [the gallery](examples/gallery/nsh.json), including success, warning and destructive. Set `allowImportingTsExtensions` in the app's tsconfig. NSH supplies the Rust implementation of Canvas, TextView, DiffView and Progress. The package itself adds TSX composition only.
@@ -179,7 +181,7 @@ export function ReviewFlow(props: { inspect: (id: string) => void }) {
 
 ### Rust toolchain
 
-Since 0.6.0 Dev UI uses the NSH Design controls that run in Rust. Dev UI 0.7.0 uses NSH Design 0.5 and needs NSH 0.10. Dev UI 0.6.0 is the last release for NSH 0.9. Every app that uses Dev UI compiles them, including an app written only in TSX.
+Since 0.6.0 Dev UI uses the NSH Design controls that run in Rust. Dev UI 0.7.0 and 0.8.0 use NSH Design 0.5 and need NSH 0.10. Dev UI 0.6.0 is the last release for NSH 0.9. Every app that uses Dev UI compiles them, including an app written only in TSX.
 
 - Install `cargo` and `rustc` 1.97 or later, the minimum for the NSH 0.10 crates, for `nsh check`, `nsh test`, `nsh build` and `nsh package`.
 - On Linux, also install `clang`, `libclang-dev` and `pkg-config`. The `linux` and `web` targets need [more packages](https://github.com/aimpact-inc/nsh-design/tree/v0.5.1#packaging-and-toolchain-040).
@@ -196,17 +198,28 @@ LineChart uses one scale for lines, tick labels and sample selection. NSH handle
 
 ## Optional nsh-gen-ui integration
 
-The [catalog example](examples/catalog) pins nsh-gen-ui v0.4.0. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
+The [catalog example](examples/catalog) pins nsh-gen-ui v0.6.0. Run `nsh check`, `nsh test` and `nsh build` from that directory. Enable `resolveJsonModule` in the consuming tsconfig.
 
 ```tsx
 import { HybridCatalogRegistry } from "nsh-gen-ui";
-import { devCatalog } from "dev-ui/catalog";
+import { DEV_CATALOG_ID, devCatalog } from "dev-ui/catalog";
 
 const registry = new HybridCatalogRegistry()
   .registerLeafCatalog(devCatalog({ sampleLabel: "AI code sample" }));
+// Surfaces name this catalog with DEV_CATALOG_ID.
 ```
 
-The [A2UI v1.0 catalog](src/catalog.json) exposes only CodeSample. It renders literal source code in a structured block. Keep approvals, tool execution, billing and task state in the host; pass an optional host-owned `copy` handler in `devCatalog({ sampleLabel, copy })` to add a copy button without exposing actions to the model. The renderer does not check props against the catalog schema, so validate model output in the host with gen-ui-host. A CodeSample with a missing or empty `sourceCode` (or an invalid `codeLanguage`) shows the failure notice, or your `renderFallback`, without affecting sibling surfaces. The core dev-ui import works without nsh-gen-ui.
+The [A2UI v1.0 catalog](src/catalog.json) holds three passive components. The model supplies only their content.
+
+| Component | Shows | Limits |
+| --- | --- | --- |
+| CodeSample | Literal source code that never runs | Up to 65,536 characters of code and a language name of up to 64 |
+| MetricCards | Up to 8 figures, each with a value, an optional change and direction, and a 48-point trend line from 2 to 64 samples | Each figure has its own ID |
+| StructuredDetails | A title and up to 12 sections that fold, each with up to 32 rows of a value and up to 8 tags | IDs differ within each list |
+
+The host localizes the fixed copy through `DevCatalogOptions` (`sampleLabel`). Keep approvals, tool execution, billing and task state in the host. Pass an optional host-owned `copy` handler in `devCatalog({ sampleLabel, copy })` to add a copy button to CodeSample without exposing actions to the model. The catalog takes no callbacks, actions or inputs from the model. No component shows a verified mark, because the figures arrive as display text. A reader can fold sections, and the folding lasts for one mount.
+
+Each renderer checks its props against the catalog schema and the rules between fields before it renders. A block that fails, such as one with a single trend sample, a repeated ID or an unknown prop, shows the failure notice or your `renderFallback` without affecting sibling surfaces. Validate model output in the host with gen-ui-host as well, so the model can correct it before it reaches the screen. The core dev-ui import works without nsh-gen-ui.
 
 ## License
 

@@ -29,6 +29,10 @@ jobs:
           key: ${{ runner.os }}-nsh-target-${{ hashFiles('examples/*/nsh.lock') }}
           restore-keys: |
             ${{ runner.os }}-nsh-target-
+      - name: Check that src holds no module-level state
+        run: |
+          node --test tools/stateless.test.mjs
+          node tools/stateless.mjs
       - name: Package the crate at the nsh.json version
         run: |
           test "$(jq -r .version nsh.json)" = "$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
