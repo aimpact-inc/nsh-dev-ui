@@ -3,8 +3,9 @@ import { createRichEditor, redo, selectAll, StarterKit, toggleMark, undo } from 
 import { DevText as Text, Icon } from "dev-ui";
 import * as E from "dev-ui/extended";
 import { Sample } from "../Sample.tsx";
+import { lang, t } from "../language.ts";
 
-const labels = {previous: "Previous slide", next: "Next slide", keep: "Keep", remove: "Unkeep", retry: "Try again", empty: "No variants"};
+const labels = {previous: t("Previous slide"), next: t("Next slide"), keep: t("Keep"), remove: t("Unkeep"), retry: t("Try again"), empty: t("No variants")};
 function Cover(p: {warm: boolean}) {
   return (
     <Canvas class="flex-1" draw={(c, {width, height}) => {
@@ -24,38 +25,38 @@ function Cover(p: {warm: boolean}) {
 }
 
 function EditorSample() {
-  const editor = createRichEditor({extensions: [StarterKit], format: "markdown", content: "Review notes"});
+  const editor = createRichEditor({extensions: [StarterKit], format: "markdown", content: t("Review notes")});
   const preview = signal("");
   cleanup(() => editor.dispose());
   return (
     <View class="gap-2">
-      <E.RichTextEditor editor={editor} label="Note editor" tools={[
-        {id: "all", label: "Select all text", icon: "text-select", command: selectAll()},
-        {id: "bold", label: "Bold", icon: "bold", mark: "bold", command: toggleMark("bold")},
-        {id: "italic", label: "Italic", icon: "italic", mark: "italic", command: toggleMark("italic")},
-        {id: "strike", label: "Strike", icon: "strikethrough", mark: "strike", command: toggleMark("strike")},
-        {id: "undo", label: "Undo formatting", icon: "undo-2", command: undo()},
-        {id: "redo", label: "Redo formatting", icon: "redo-2", command: redo()},
-      ]} actions={[{id: "md", label: "Show Markdown", icon: "file-text", run: () => preview.set(editor.getMarkdown())}]} />
+      <E.RichTextEditor editor={editor} label={t("Note editor")} tools={[
+        {id: "all", label: t("Select all text"), icon: "text-select", command: selectAll()},
+        {id: "bold", label: t("Bold"), icon: "bold", mark: "bold", command: toggleMark("bold")},
+        {id: "italic", label: t("Italic"), icon: "italic", mark: "italic", command: toggleMark("italic")},
+        {id: "strike", label: t("Strike"), icon: "strikethrough", mark: "strike", command: toggleMark("strike")},
+        {id: "undo", label: t("Undo formatting"), icon: "undo-2", command: undo()},
+        {id: "redo", label: t("Redo formatting"), icon: "redo-2", command: redo()},
+      ]} actions={[{id: "md", label: t("Show Markdown"), icon: "file-text", run: () => preview.set(editor.getMarkdown())}]} />
       <If when={preview()}><Text class="font-mono text-sm text-foreground">{preview()}</Text></If>
     </View>
   );
 }
 
 export function EditSamples() {
-  const draft = signal<E.Draft>({subject: "Preview notes", body: "The new layout is ready.", delivery: "now"});
+  const draft = signal<E.Draft>({subject: t("Preview notes"), body: t("The new layout is ready."), delivery: "now"});
   const sent = signal("");
   const proposal = signal("quick");
   const decision = signal("");
-  const text = signal(["We are going to review the new board.", "Please check every label."]);
+  const text = signal([t("We are going to review the new board."), t("Please check every label.")]);
   const params = signal({radius: 12, size: 18});
   const slide = signal(0);
   const saved = signal<string[]>([]);
-  const request = signal<E.GenerationRequest>({prompt: "Layered hills at dawn", shape: "wide", styles: [],
+  const request = signal<E.GenerationRequest>({prompt: t("Layered hills at dawn"), shape: "wide", styles: [],
     model: "local", count: 2, references: []});
   const slides: E.Slide[] = [
-    {id: "sunset", label: "Dusk", detail: "Warm clay", content: <Cover warm />},
-    {id: "dawn", label: "Dawn", detail: "Cool blue", content: <Cover warm={false} />},
+    {id: "sunset", label: t("Dusk"), detail: t("Warm clay"), content: <Cover warm />},
+    {id: "dawn", label: t("Dawn"), detail: t("Cool blue"), content: <Cover warm={false} />},
   ];
   const images = signal<E.Slide[]>([]);
   let id = 0;
@@ -64,59 +65,62 @@ export function EditSamples() {
       <Sample title="CodeViewer">
         <E.CodeViewer files={[
           {id: "preview", label: "preview.ts", lines: [
-            {code: "export function preview() {"}, {code: "  return 25;", changed: true, note: "Show the first page"}, {code: "}"},
+            {code: "export function preview() {"}, {code: "  return 25;", changed: true, note: t("Show the first page")}, {code: "}"},
           ]},
           {id: "config", label: "config.ts", lines: [{code: "export const limit = 25;"}]},
-        ]} lineLabel="Line" unchanged="Unchanged" copy={{label: "Copy file", copied: "Copied",
-          async run(value) { if (await Clipboard.writeText(value) === "failed") throw new Error("Clipboard unavailable"); }}} />
+        ]} lineLabel={t("Line")} unchanged={t("Unchanged")} copy={{label: t("Copy file"), copied: t("Copied"),
+          async run(value) { if (await Clipboard.writeText(value) === "failed") throw new Error(t("Clipboard unavailable")); }}} />
       </Sample>
       <Sample title="DraftReview">
-        <E.DraftReview title="Review draft" to={["ada@example.org"]} value={draft()} onChange={draft.set}
-          labels={{subject: "Subject", body: "Content"}} delivery={[{id: "now", label: "Now"}, {id: "later", label: "Tomorrow"}]}
-          attachments={[{id: "a", label: "notes.md", detail: "1 KB"}]} warning="This is a local preview."
-          send={{id: "send", label: "Simulate send", variant: "primary", run: () => sent.set(draft().delivery === "now" ? "Sent locally" : "Scheduled locally")}}
-          sent={sent() ? {label: sent(), undo: {id: "undo", label: "Undo send", run: () => sent.set("")}} : undefined} />
+        <E.DraftReview title={t("Review draft")} to={["ada@example.org"]} value={draft()} onChange={draft.set}
+          labels={{subject: t("Subject"), body: t("Content")}} delivery={[{id: "now", label: t("Now")}, {id: "later", label: t("Tomorrow")}]}
+          attachments={[{id: "a", label: "notes.md", detail: "1 KB"}]} warning={t("This is a local preview.")}
+          send={{id: "send", label: t("Simulate send"), variant: "primary", run: () => sent.set(draft().delivery === "now" ? t("Sent locally") : t("Scheduled locally"))}}
+          sent={sent() ? {label: sent(), undo: {id: "undo", label: t("Undo send"), run: () => sent.set("")}} : undefined} />
       </Sample>
       <Sample title="ProposalCard">
-        <E.ProposalCard title="Switch review mode" from="Current mode · Manual" value={proposal()} onChange={proposal.set}
-          options={[{id: "quick", label: "Quick", detail: "Only changed lines", confidence: "82%"},
-            {id: "full", label: "Full", detail: "Read all files", confidence: "96%"}]}
-          accept={{id: "accept", label: "Accept mode", variant: "primary", run: () => decision.set("Accepted " + proposal())}}
-          dismiss={{id: "dismiss", label: "Dismiss", run: () => decision.set("Dismissed")}}
-          decision={decision() ? {label: decision(), undo: {id: "undo", label: "Undo choice", run: () => decision.set("")}} : undefined} />
+        <E.ProposalCard title={t("Switch review mode")} from={t("Current mode · Manual")} value={proposal()} onChange={proposal.set}
+          options={[{id: "quick", label: t("Quick"), detail: t("Only changed lines"), confidence: "82%"},
+            {id: "full", label: t("Full"), detail: t("Read all files"), confidence: "96%"}]}
+          accept={{id: "accept", label: t("Accept mode"), variant: "primary", run: () => decision.set(lang === "zh" ? "已采用" + (proposal() === "quick" ? t("Quick") : t("Full")) : "Accepted " + proposal())}}
+          dismiss={{id: "dismiss", label: t("Dismiss"), run: () => decision.set(t("Dismissed"))}}
+          decision={decision() ? {label: decision(), undo: {id: "undo", label: t("Undo choice"), run: () => decision.set("")}} : undefined} />
       </Sample>
       <Sample title="RewriteToolbar">
-        <E.RewriteToolbar sentences={text()} onChange={text.set} labels={{accept: "Keep edit", reject: "Discard edit", undo: "Undo edit"}}
-          actions={[{id: "short", label: "Shorten", icon: "wand-sparkles", rewrite: value => value.replace("We are going to review", "Review").replace("Please check", "Check")},
-            {id: "upper", label: "Uppercase", icon: "type", rewrite: value => value.toUpperCase()}]} />
+        <E.RewriteToolbar sentences={text()} onChange={text.set} labels={{accept: t("Keep edit"), reject: t("Discard edit"), undo: t("Undo edit")}}
+          actions={[{id: "short", label: t("Shorten"), icon: "wand-sparkles", rewrite: value => lang === "zh" ? value.replace("我们接下来要审阅", "审阅").replace("请检查", "检查")
+              : value.replace("We are going to review", "Review").replace("Please check", "Check")},
+            {id: "upper", label: lang === "zh" ? "标记待办" : "Uppercase", icon: "type",
+              rewrite: value => lang === "zh" ? "待办：" + value : value.toUpperCase()}]} />
       </Sample>
       <Sample title="RichTextEditor"><EditorSample /></Sample>
       <Sample title="DesignTuner">
-        <E.DesignTuner title="Button preview" params={[
-          {id: "radius", label: "Corner radius", min: 0, max: 22, unit: " px"},
-          {id: "size", label: "Icon size", min: 12, max: 28, unit: " px"},
+        <E.DesignTuner title={t("Button preview")} params={[
+          {id: "radius", label: t("Corner radius"), min: 0, max: 22, unit: " px"},
+          {id: "size", label: t("Icon size"), min: 12, max: 28, unit: " px"},
         ]} values={params()} onChange={v => params.set({radius: v.radius!, size: v.size!})}
           preview={<View class="self-start flex-row items-center gap-2 bg-primary px-4 py-3" style={{borderRadius: params().radius}}>
             <Icon name="workflow" class="text-primary-foreground" size={params().size} />
-            <Text class="text-sm font-medium text-primary-foreground">Workflow</Text>
+            <Text class="text-sm font-medium text-primary-foreground">{t("Workflow")}</Text>
           </View>}
-          tune={{id: "tune", label: "Try larger icons", run: () => params.set({radius: 8, size: 24})}} />
+          tune={{id: "tune", label: t("Try larger icons"), run: () => params.set({radius: 8, size: 24})}} />
       </Sample>
       <Sample title="Carousel">
-        <E.Carousel label="Cover options" labels={labels} slides={slides} index={slide()} onIndex={slide.set}
+        <E.Carousel label={t("Cover options")} labels={labels} slides={slides} index={slide()} onIndex={slide.set}
           keep={{ids: saved(), onChange: saved.set}} />
       </Sample>
       <Sample title="ImageGeneration">
-        <E.ImageGeneration title="Local cover variations" labels={{...labels, prompt: "Describe a cover", gallery: "Sample illustrations",
-          generate: "Build variants", vary: "Vary", count: "Variations", keep: "Use as reference", remove: "Remove reference"}}
-          styles={[{id: "sun", label: "Warm", icon: "sun"}, {id: "cool", label: "Cool", icon: "moon"}]}
-          shapes={[{id: "wide", label: "Wide"}, {id: "square", label: "Square"}]}
-          models={[{id: "local", label: "Local sample"}]} value={request()} onChange={request.set} images={images()}
+        <E.ImageGeneration title={t("Local cover variations")} labels={{...labels, prompt: t("Describe a cover"), gallery: t("Sample illustrations"),
+          generate: t("Build variants"), vary: t("Vary"), count: t("Variations"), keep: t("Use as reference"), remove: t("Remove reference")}}
+          styles={[{id: "sun", label: t("Warm"), icon: "sun"}, {id: "cool", label: t("Cool"), icon: "moon"}]}
+          shapes={[{id: "wide", label: t("Wide")}, {id: "square", label: t("Square")}]}
+          models={[{id: "local", label: t("Local sample")}]} value={request()} onChange={request.set} images={images()}
           onGenerate={req => {
             const batch = ++id;
             const fresh = Array.from({length: req.count}, (_, i) => ({
               id: batch + "-" + i, label: req.prompt + " · " + batch + "." + (i + 1),
-              detail: req.shape + " · " + req.references.length + " references",
+              detail: lang === "zh" ? (req.shape === "square" ? t("Square") : t("Wide")) + " · " + req.references.length + " 张参考图"
+                : req.shape + " · " + req.references.length + " references",
               content: <View class="flex-1 items-center"><View class="h-full" style={{width: req.shape === "square" ? 200 : "100%"}}>
                 <Cover warm={req.styles.includes("sun") || (!req.styles.includes("cool") && (i + batch) % 2 === 1)} />
               </View></View>,

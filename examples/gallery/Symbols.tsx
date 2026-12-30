@@ -3,6 +3,7 @@ import { Button } from "nsh/base";
 import { DevText, Icon, iconNames, loadDevFonts, StatusPill, type IconName } from "dev-ui";
 import { Input } from "nsh-design/typography";
 import { Chip, IconButton } from "../../src/parts.tsx";
+import { t } from "./language.ts";
 
 const symbols = ["git-pull-request", "file-diff", "flask-conical", "shield-check",
   "layers", "mouse-pointer-2", "pen-line", "shapes", "message-circle", "history"] as const;
@@ -75,21 +76,21 @@ export function Symbols() {
         <View class="flex-row items-center gap-2 rounded-lg border border-border bg-background pl-3 focus-within:border-primary">
           <Icon name="search" class="text-muted-foreground" />
           <Input testID="icon-query" class="h-11 flex-1 text-sm text-foreground" value={query()}
-            placeholder="Find an icon" accessibilityLabel="Find an icon" onChange={e => query.set(e.value)}
+            placeholder={t("Find an icon")} accessibilityLabel={t("Find an icon")} onChange={e => query.set(e.value)}
             onSubmit={() => { const first = matching()[0]; if (first) { name.set(first); selected.set(""); } }} />
-          <If when={query()}><IconButton compact label="Clear icon search" icon="x" onPress={() => query.set("")} /></If>
+          <If when={query()}><IconButton compact label={t("Clear icon search")} icon="x" onPress={() => query.set("")} /></If>
         </View>
         <View class="flex-row items-center gap-2 rounded-lg bg-muted px-3 py-1.5">
           <View class="size-10 items-center justify-center">
             <Icon name={name()} size={size()} testID="chosen-icon" class="text-primary" />
           </View>
           <DevText class="flex-1 font-mono text-xs leading-5 text-foreground">{snippet()}</DevText>
-          <IconButton icon={selected() === snippet() ? "check" : "copy"} label="Copy TSX" onPress={copy} />
+          <IconButton icon={selected() === snippet() ? "check" : "copy"} label={t("Copy TSX")} onPress={copy} />
         </View>
         <If when={selected()}><DevText accessibilityLiveRegion="polite" class="text-sm text-muted-foreground">
-          {selected() === "error" ? "Clipboard unavailable" : "Copied TSX"}
+          {t(selected() === "error" ? "Clipboard unavailable" : "Copied TSX")}
         </DevText></If>
-        <If when={!matching().length}><DevText class="text-sm text-muted-foreground">No matching icons</DevText></If>
+        <If when={!matching().length}><DevText class="text-sm text-muted-foreground">{t("No matching icons")}</DevText></If>
         <View class="flex-row flex-wrap" onLayout={e => { if (e.bounds.size.width) available.set(e.bounds.size.width); }}>
           <Each of={matching()} key={id => id}>{id =>
             <Button selected={id() === name()} accessibilityLabel={id()} testID={"icon-" + id()} style={{width: width()}}

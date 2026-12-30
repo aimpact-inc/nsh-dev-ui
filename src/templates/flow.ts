@@ -51,6 +51,66 @@ export const reviewFlow: Graph = {
 
 const parents = (g: Graph, id: string) => g.links.filter(e => e.to === id).map(e => e.from);
 
+/** Text that the sample graph and its simulated runs show. */
+export interface FlowText {
+  steps: Record<"start" | "scan" | "check" | "gate" | "send", string>;
+  outcomes: Record<Outcome, string>;
+  /** Caption of a step that no run has reached. */
+  unrun: string;
+  opened: (request: string) => string;
+  openedBy: (request: string, author: string) => string;
+  changedFiles: (count: number) => string;
+  checksFailed: string;
+  checksFailedOutput: string;
+  checksPassed: string;
+  checksPassedOutput: string;
+  blocked: string;
+  blockedOutput: string;
+  queued: string;
+  queuedOutput: string;
+  resolveChecks: string;
+  needsReview: string;
+  rejected: string;
+  rejectedOutput: string;
+  approved: string;
+  approvedOutput: string;
+  posted: string;
+  postedOutput: (request: string) => string;
+  skipped: string;
+  skippedOutput: string;
+  done: string;
+  messagePreview: (value: string) => string;
+}
+
+export const flowText: FlowText = {
+  steps: {start: "Pull request", scan: "Review changes", check: "Run tests", gate: "Approve patch", send: "Post review"},
+  outcomes: {pending: "pending", approved: "approved", rejected: "rejected", failed: "failed"},
+  unrun: "Draft",
+  opened: request => "Opened · " + request,
+  openedBy: (request, author) => request + " by " + author,
+  changedFiles: count => "Ada · " + count + (count === 1 ? " file" : " files"),
+  checksFailed: "1 failed",
+  checksFailedOutput: "31 tests passed. Preview length failed.",
+  checksPassed: "32 passed",
+  checksPassedOutput: "32 tests passed in 1.2 s",
+  blocked: "Blocked",
+  blockedOutput: "An earlier step did not finish.",
+  queued: "Queued",
+  queuedOutput: "Waiting for approval.",
+  resolveChecks: "Resolve failing checks before approval.",
+  needsReview: "Needs review",
+  rejected: "Rejected",
+  rejectedOutput: "Rejected by reviewer.",
+  approved: "Approved",
+  approvedOutput: "Approved by reviewer.",
+  posted: "Posted",
+  postedOutput: request => "Posted the review on " + request + ".",
+  skipped: "Skipped",
+  skippedOutput: "Condition did not match. Continuing the workflow.",
+  done: "Done",
+  messagePreview: value => "Message preview · " + value,
+};
+
 // The editor can only insert between connected nodes or after a leaf.
 export function insertStep(g: Graph, after: string, id: string, title: string, custom: NonNullable<Step["custom"]>): Graph {
   if (!g.steps.some(s => s.id === after) || g.steps.some(s => s.id === id)) return g;
@@ -117,7 +177,9 @@ export interface Execution {
   input: Record<Field, string>;
 }
 
-export function execute(graph: Graph, number: number, scenario: Scenario, decision: Outcome = "pending"): Execution {
+export function execute(
+  graph: Graph, number: number, scenario: Scenario, decision: Outcome = "pending", text: FlowText = flowText,
+): Execution {
   const results: Record<string, StepResult> = {};
   const outcome = scenario === "failure" ? "failed" : decision;
   const docs = scenario === "docs";
@@ -128,31 +190,32 @@ export function execute(graph: Graph, number: number, scenario: Scenario, decisi
   const result = (state: StepResult["state"], caption: string, output = "") => ({state, caption, output});
   for (const step of layers(graph).flat()) {
     const previous = parents(graph, step.id).map(id => results[id]!);
-    const blocked = previous.some(item => item.state === "failed" || item.caption === "Blocked");
-    const waiting = previous.some(item => item.state === "waiting" || item.caption === "Queued");
+    const blocked = previous.some(item => item.state === "failed" || item.caption === text.blocked);
+    const waiting = previous.some(item => item.state === "waiting" || item.caption === text.queued);
     let row: StepResult;
-    if (blocked) row = result("queued", "Blocked", "An earlier step did not finish.");
-    else if (waiting) row = result("queued", "Queued", "Waiting for approval.");
-    else if (step.id === "start") row = result("completed", "Opened · #128", input.request + " by " + input.author);
-    else if (step.id === "scan") row = result("completed", docs ? "Ada · 1 file" : "Ada · 3 files", input.file);
+    if (blocked) row = result("queued", text.blocked, text.blockedOutput);
+    else if (waiting) row = result("queued", text.queued, text.queuedOutput);
+    else if (step.id === "start") row = result("completed", text.opened(input.request), text.openedBy(input.request, input.author));
+    else if (step.id === "scan") row = result("completed", text.changedFiles(docs ? 1 : 3), input.file);
     else if (step.id === "check") row = scenario === "failure"
-      ? result("failed", "1 failed", "31 tests passed. Preview length failed.")
-      : result("completed", "32 passed", "32 tests passed in 1.2 s");
+      ? result("failed", text.checksFailed, text.checksFailedOutput)
+      : result("completed", text.checksPassed, text.checksPassedOutput);
     else if (step.id === "gate") {
-      if (outcome === "failed") row = result("queued", "Blocked", "Resolve failing checks before approval.");
-      else if (outcome === "pending") row = result("waiting", "Needs review");
-      else if (outcome === "rejected") row = result("failed", "Rejected", "Rejected by reviewer.");
-      else row = result("completed", "Approved", "Approved by reviewer.");
-    } else if (step.id === "send") row = result("completed", "Posted", "Posted the review on #128.");
+      if (outcome === "failed") row = result("queued", text.blocked, text.resolveChecks);
+      else if (outcome === "pending") row = result("waiting", text.needsReview);
+      else if (outcome === "rejected") row = result("failed", text.rejected, text.rejectedOutput);
+      else row = result("completed", text.approved, text.approvedOutput);
+    } else if (step.id === "send") row = result("completed", text.posted, text.postedOutput(input.request));
     else {
       const {kind, input: field, condition} = step.custom!;
       if (condition !== "always" && (condition === "docs") !== docs) {
-        row = result("idle", "Skipped", "Condition did not match. Continuing the workflow.");
+        row = result("idle", text.skipped, text.skippedOutput);
       } else {
         const value = input[field];
+        const shown = field === "decision" ? text.outcomes[outcome] : value;
         const output = kind === "format" ? JSON.stringify({[field]: value})
-          : kind === "notify" ? "Message preview · " + value : step.title + " · " + value;
-        row = result("completed", "Done", output);
+          : kind === "notify" ? text.messagePreview(shown) : step.title + " · " + shown;
+        row = result("completed", text.done, output);
       }
     }
     results[step.id] = row;
@@ -160,7 +223,7 @@ export function execute(graph: Graph, number: number, scenario: Scenario, decisi
   return {graph, number, scenario, outcome, input, results};
 }
 
-export function layout(g: Graph, execution: Execution, compact: boolean): WorkflowNode[] {
+export function layout(g: Graph, execution: Execution, compact: boolean, text: FlowText = flowText): WorkflowNode[] {
   const nodes: WorkflowNode[] = [];
   const ordered = layers(g);
   const sharedFirst = compact && ordered[0]?.length === 1 && ordered[1]?.length === 1;
@@ -172,7 +235,7 @@ export function layout(g: Graph, execution: Execution, compact: boolean): Workfl
     const result = execution.results[step.id];
     nodes.push({
       id: step.id, icon: step.icon, title: step.title, ...pos, compact,
-      state: result?.state ?? "queued", caption: result?.caption ?? "Draft",
+      state: result?.state ?? "queued", caption: result?.caption ?? text.unrun,
     });
   }));
   return nodes;

@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import { groups } from "./inventory.ts";
 
 test("a node selects the inspector and the host resolves the gate", async () => {
   const app = await open("./App.tsx", { width: 1360, height: 900 });
@@ -120,4 +121,48 @@ test("draw and undo ink, then add a comment scoped to the selected note", async 
   expect(app.shows("text:Review here")).toBe(true);
   await app.press("id:board-node-two");
   expect(app.shows("text:Review here")).toBe(false);
+});
+
+test("a Chinese device reads the three pages and the component groups in Chinese", async () => {
+  const app = await open("./App.tsx", {locale: "zh-Hans", width: 1280, height: 6400});
+  const reads = (...texts: string[]) => {
+    for (const text of texts) expect(app.shows("text:" + text)).toBe(true);
+  };
+  reads("工作流", "审阅改动", "批准补丁", "待审阅", "应用这项改动？");
+  await app.press("id:decision-approve");
+  reads("已批准");
+  await app.press("id:flow-node-send");
+  reads("审阅意见已发布到 #128。");
+  await app.press("id:whiteboard");
+  reads("只展示最小的有用改动", "添加", "归类想法");
+  await app.press("id:group-notes");
+  reads("3 个主题", "人员 · 2");
+  await app.press("id:library");
+  reads("组件", "对话", "提供反馈", "批准计划");
+  await app.press("id:group-Data");
+  reads("报表", "项目健康度", "每周摘要");
+  await app.press("id:group-Controls");
+  reads("保存草稿", "并行智能体数", "已选 1 项");
+  await app.press("id:group-Work");
+  reads("待办", "分享看板", "可以做最后一轮审阅了。");
+});
+
+test("the address's lang wins over the device's locale", async () => {
+  for (const [locale, asked, tab] of [["en-US", "zh", "组件库"], ["zh-Hans", "en", "Library"]] as const) {
+    const app = await open("./App.tsx", {locale, modules: {nsh: {"UrlScheme.url": "https://example.com/?lang=" + asked}}});
+    expect(app.shows("text:" + tab)).toBe(true);
+  }
+});
+
+test("the English gallery shows no Chinese outside the type specimen", async () => {
+  const app = await open("./App.tsx", {width: 1280, height: 6400});
+  const chinese = () => app.texts().filter(text => /\p{Script=Han}/u.test(text));
+  expect(chinese()).toEqual([]);
+  await app.press("id:whiteboard");
+  expect(chinese()).toEqual([]);
+  await app.press("id:library");
+  for (const group of groups) {
+    await app.press("id:group-" + group.id);
+    expect(chinese()).toEqual([]);
+  }
 });

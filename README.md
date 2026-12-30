@@ -27,7 +27,7 @@ To check the browser build, run `nsh test --target web --browser /path/to/chromi
 
 For a native pass on a Linux workstation with GTK, run `nsh test --target linux`. When using Xvfb, give the virtual display enough space for the tall sample groups. We tested both the gallery and catalog with `xvfb-run -a --server-args="-screen 0 1650x6630x24" nsh test --target linux`.
 
-The gallery imports both examples from `dev-ui/templates`. Mount `<WorkflowEditor />` or `<WhiteboardTemplate />` in a bounded view for the complete local demo. Use `Workflow` and `Whiteboard` from `dev-ui` for application data.
+The gallery imports both examples from `dev-ui/templates`. Mount `<WorkflowEditor />` or `<WhiteboardTemplate />` in a bounded view for the complete local demo. Both are in English unless you pass `labels` (`WorkflowLabels` or `WhiteboardLabels`), which they read into the sample content at mount. Use `Workflow` and `Whiteboard` from `dev-ui` for application data.
 
 Select a workflow step to inspect its inputs and output. Edit the step or insert a new one, set an upstream input and replay the run. The demo evaluates the edited graph in dependency order. Restore an earlier version or compare the log, decisions and JSON saved with each run.
 
