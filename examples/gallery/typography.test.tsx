@@ -66,7 +66,7 @@ test("search local vectors, resize a sample and return to the component library"
   const app = await open("./App.tsx", {width: 390, height: 844});
   await app.press("id:library");
   await app.press("id:type-icons");
-  expect(new Set(iconNames()).size).toBe(197);
+  expect(new Set(iconNames()).size).toBe(202);
   expect(iconNames()).toContain("badge-check");
   expect(iconNames()).toContain("folder-git-2");
   await app.waitFor("text:Inter / JetBrains Mono");
