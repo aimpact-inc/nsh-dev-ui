@@ -6,7 +6,7 @@ import { ZoomBar } from "./tools.tsx";
 import { Icon, type IconName } from "nsh-design/icons";
 import { runStyles, type RunState } from "./activity.tsx";
 import { Path2D, type CanvasRenderingContext2D, type JSX } from "nsh";
-import { distanceTo, routeGeometry, routePath } from "./route.ts";
+import { distanceTo, routeDashes, routeGeometry, routePath } from "./route.ts";
 
 export interface BoardNode extends Point {
   id: string;
@@ -387,6 +387,8 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
     }));
     cleanup(() => register(null));
   });
+  // One pattern for each edge, in their order. An edge without points has an empty route.
+  const dashes = computed(() => routeDashes(props.edges.map(({ points, dashed }) => ({ points: points ?? [], dashed }))));
   const geometry = computed(() => props.edges.flatMap(({ id, points }) =>
     id !== undefined && points && points.length > 1 ? [{ id, line: routeGeometry(points) }] : []));
   function edgeAt(point: Point) {
@@ -472,7 +474,8 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
           const connector = connectorColor();
           const primary = token("primary");
           const movable = !!props.onMove;
-          for (const edge of props.edges) {
+          const patterns = dashes();
+          for (const [index, edge] of props.edges.entries()) {
             const { from, to, axis, active: lit, points } = edge;
             const a = nodes.get(from), b = nodes.get(to);
             if (!a || !b) continue;
@@ -483,12 +486,13 @@ function Board(props: BoardProps<Item> & Drawing & Custom) {
               if (!intersects(route.minX, route.minY, route.maxX, route.maxY, bounds)) continue;
               cx.globalAlpha = edge.dimmed ? 0.3 : 1;
               cx.strokeStyle = color;
-              cx.setLineDash(edge.dashed ? [6, 4] : []);
               cx.save();
               cx.scale(z, z);
+              cx.setLineDash(patterns[index]!);
               // Keep a hairline visible when the whole graph is far away.
               cx.lineWidth = Math.max(edge.width ?? 1.6, (active ? 2 : 1) / z);
               cx.stroke(route.path);
+              cx.setLineDash([]);
               cx.fillStyle = color;
               const head = 6 + cx.lineWidth * 2;
               const arrows = edge.arrows ?? "end";

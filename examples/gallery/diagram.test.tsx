@@ -1,5 +1,5 @@
 import { expect, open, test } from "nsh/test";
-import { routePath } from "dev-ui";
+import { routeDashes, routePath } from "dev-ui";
 
 const size = { width: 900, height: 640 };
 
@@ -63,4 +63,23 @@ test("route paths keep straight ends and curve through each inner point", () => 
   expect(routePath([{ x: 0, y: 0 }, { x: 10, y: 0 }])).toBe("M0 0 L10 0");
   expect(routePath([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 20 }])).toBe("M0 0 L5 0 Q10 0 10 10 L10 20");
   expect(routePath([{ x: 1, y: 1 }])).toBe("");
+});
+
+test("where two routes cross, the earlier one has a gap", () => {
+  const across = [{ x: 0, y: 50 }, { x: 100, y: 50 }];
+  const down = [{ x: 40, y: 0 }, { x: 40, y: 100 }];
+  expect(routeDashes([{ points: across }, { points: down }])).toEqual([[36, 8, 56, 100], []]);
+  expect(routeDashes([{ points: down }, { points: across }])).toEqual([[46, 8, 46, 100], []]);
+  // A dashed route keeps its dashes in step on both sides of the gap.
+  const [dashed] = routeDashes([{ points: across, dashed: true }, { points: down }]);
+  expect(dashed!.slice(0, 11)).toEqual([6, 4, 6, 4, 6, 4, 6, 8, 2, 4, 6]);
+  expect(dashed!.reduce((all, part) => all + part, 0)).toBeGreaterThan(195);
+});
+
+test("a gap never cuts the end of a route, and routes that only touch have none", () => {
+  const across = [{ x: 0, y: 50 }, { x: 100, y: 50 }];
+  const near = [{ x: 92, y: 0 }, { x: 92, y: 100 }];
+  const beside = [{ x: 0, y: 60 }, { x: 100, y: 60 }];
+  expect(routeDashes([{ points: across }, { points: near }, { points: beside }])).toEqual([[], [56, 8, 36, 100], []]);
+  expect(routeDashes([{ points: across, dashed: true }, { points: [] }])).toEqual([[6, 4], []]);
 });
