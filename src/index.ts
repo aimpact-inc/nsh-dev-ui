@@ -3,7 +3,7 @@ export * from "./review.tsx";
 export * from "./content.tsx";
 export * from "./usage.tsx";
 export * from "./board.tsx";
-export { routeGeometry, routePath } from "./route.ts";
+export { routeDashes, routeGeometry, routePath } from "./route.ts";
 export * from "./conversation.tsx";
 export * from "./composer.tsx";
 export * from "./sources.tsx";
