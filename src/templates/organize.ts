@@ -1,16 +1,18 @@
 import type { BoardFrame, StickyNote, Stroke } from "../board.tsx";
 import type { Point } from "nsh";
 
+export const topicTitles = {quality: "Quality", people: "People", scope: "Scope", delivery: "Delivery", other: "Other ideas"};
+
 const topics = [
-  {id: "quality", title: "Quality", match: /test|build|check|coverage|quality|测试|測試|检查|檢查|覆盖/iu},
-  {id: "people", title: "People", match: /owner|human|reviewer|team|assign|people|负责人|負責人|人工|团队|團隊/iu},
-  {id: "scope", title: "Scope", match: /patch|change|diff|scope|file|edit|范围|範圍|改动|变更|變更|文件/iu},
-  {id: "delivery", title: "Delivery", match: /publish|reply|deliver|release|message|notify|ship|发布|發佈|回覆|回复|通知/iu},
-  {id: "other", title: "Other ideas", match: /.*/u},
-];
+  {id: "quality", match: /test|build|check|coverage|quality|测试|測試|检查|檢查|覆盖/iu},
+  {id: "people", match: /owner|human|reviewer|team|assign|people|负责人|負責人|人工|团队|團隊/iu},
+  {id: "scope", match: /patch|change|diff|scope|file|edit|范围|範圍|改动|变更|變更|文件/iu},
+  {id: "delivery", match: /publish|reply|deliver|release|message|notify|ship|发布|發佈|回覆|回复|通知/iu},
+  {id: "other", match: /.*/u},
+] as const;
 
 // Local deterministic suggestions. This never sends board contents to a model.
-export function organize(notes: readonly StickyNote[], compact: boolean) {
+export function organize(notes: readonly StickyNote[], compact: boolean, titles = topicTitles) {
   const buckets = new Map<string, StickyNote[]>();
   for (const note of notes) {
     const key = topics.find(t => t.match.test(note.title))!.id;
@@ -27,7 +29,7 @@ export function organize(notes: readonly StickyNote[], compact: boolean) {
     const rank = (id: string) => ["scope", "people", "quality", "delivery", "other"].indexOf(id);
     return rank(a.id) - rank(b.id);
   });
-  for (const {id, title} of order) {
+  for (const {id} of order) {
     const members = buckets.get(id);
     if (!members) continue;
     const y = Math.min(...heights);
@@ -35,7 +37,7 @@ export function organize(notes: readonly StickyNote[], compact: boolean) {
     const x = column * 216;
     const height = members.length * 156 + 46;
     heights[column] = y + height + 24;
-    frames.push({id, title: title + " · " + members.length, x, y, width: 188, height});
+    frames.push({id, title: titles[id] + " · " + members.length, x, y, width: 188, height});
     members.forEach((note, i) => positions.set(note.id, {x: x + 16, y: y + 46 + i * 156}));
   }
   return {frames, nodes: notes.map(note => ({...note, ...positions.get(note.id)!}))};

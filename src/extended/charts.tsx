@@ -300,7 +300,7 @@ export function FunnelChart(p: {
   );
 }
 
-export interface ScatterPoint { id: string; series: string; x: number; y: number; size?: number }
+export interface ScatterPoint { id: string; series: string; x: number; y: number; size?: number; label?: string }
 export function scatterBounds(points: readonly ScatterPoint[], key: "x" | "y") {
   let a = Infinity, b = -Infinity;
   for (const p of points) {
@@ -385,7 +385,7 @@ export function ScatterChart(p: {
         </Each>
       </View>
       <If when={current()} else={<Text class="text-sm text-muted-foreground">—</Text>}>{q =>
-        <Row title={q().id} detail={[p.series.find(s => s.id === q().series)?.label ?? q().series,
+        <Row title={q().label ?? q().id} detail={[p.series.find(s => s.id === q().series)?.label ?? q().series,
           p.xTitle + " " + formatX(q().x), p.yTitle + " " + formatY(q().y)].join(" · ")}>
           <If when={p.ask}>{ask => <Chip label={ask().label} icon="message-circle" onPress={() => ask().run(q())} />}</If>
         </Row>}

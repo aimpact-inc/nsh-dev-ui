@@ -1,2 +1,2 @@
-export { WorkflowEditor } from "./templates/WorkflowEditor.tsx";
-export { WhiteboardTemplate } from "./templates/WhiteboardTemplate.tsx";
+export { WorkflowEditor, type WorkflowLabels } from "./templates/WorkflowEditor.tsx";
+export { WhiteboardTemplate, type WhiteboardLabels } from "./templates/WhiteboardTemplate.tsx";

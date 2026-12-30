@@ -1,6 +1,6 @@
 import { cleanup, keymap, effect, reduceMotion, Scroll, signal, View, windowSize, type InputRef, type Point } from "nsh";
 import { Chip, Row } from "../parts.tsx";
-import { organize, tidyStroke } from "./organize.ts";
+import { organize, tidyStroke, topicTitles } from "./organize.ts";
 import { Text, Input } from "nsh-design/typography";
 import { Action, labels } from "./Toolbar.tsx";
 import {
@@ -13,23 +13,67 @@ const initial = {
   comments: {} as Record<string, Comment[]>,
   strokes: [] as Stroke[],
   nodes: [
-    { id: "one", title: "Show the smallest useful diff", caption: "01   /   Scope", color: "lemon", x: 0, y: 93 },
-    { id: "two", title: "Find a reviewer by file owner", caption: "02   /   Routing", color: "mint", x: 222, y: 0 },
-    { id: "three", title: "Keep the final call human", caption: "03   /   Review", color: "lilac", x: 222, y: 186 },
-    { id: "four", title: "Reply in the pull request", caption: "04   /   Delivery", color: "sky", x: 444, y: 93 },
-  ] as StickyNote[],
+    { id: "one", color: "lemon", x: 0, y: 93 },
+    { id: "two", color: "mint", x: 222, y: 0 },
+    { id: "three", color: "lilac", x: 222, y: 186 },
+    { id: "four", color: "sky", x: 444, y: 93 },
+  ] as const,
   edges: [{ from: "one", to: "two" }, { from: "two", to: "four" }, { from: "one", to: "three" }] as Connection[],
 };
-type Sheet = typeof initial;
+type Sheet = Omit<typeof initial, "nodes"> & { nodes: StickyNote[] };
 interface Snapshot { sheet: Sheet; ids: string[]; view: BoardViewport }
 const colors = ["lemon", "lilac", "mint", "sky"] as const;
 
-export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
+/**
+ * Every string of the board. The sample notes are seeded from it at mount,
+ * so a host that changes the language has to mount the template again.
+ */
+export interface WhiteboardLabels {
+  zoom: { fit: string; zoomIn: string; zoomOut: string };
+  notes: Record<typeof initial.nodes[number]["id"], { title: string; caption: string }>;
+  topics: typeof topicTitles;
+  tools: { select: string; multi: string; pen: string; eraser: string; shape: string; text: string };
+  noteText: string; notePlaceholder: string; addNote: string; replace: string; color: string; duplicate: string;
+  remove: string; tidy: string; group: string; comments: (count: number) => string;
+  following: string; follow: string; pickTarget: string; connect: string; undo: string; redo: string;
+  selected: (count: number) => string; themes: (count: number) => string; strokes: (count: number) => string;
+  threads: (count: number) => string;
+  addComment: string; post: string; resolve: string; reopen: string;
+  /** The author of a new comment. */
+  author: string;
+  copyCaption: string; newCaption: string;
+}
+
+const english: WhiteboardLabels = {
+  zoom: labels,
+  notes: {
+    one: {title: "Show the smallest useful diff", caption: "01   /   Scope"},
+    two: {title: "Find a reviewer by file owner", caption: "02   /   Routing"},
+    three: {title: "Keep the final call human", caption: "03   /   Review"},
+    four: {title: "Reply in the pull request", caption: "04   /   Delivery"},
+  },
+  topics: topicTitles,
+  tools: {select: "Select", multi: "Multi-select", pen: "Pen", eraser: "Eraser", shape: "Change shape", text: "Plain text"},
+  noteText: "Note text", notePlaceholder: "Write a note…", addNote: "Note", replace: "Replace", color: "Color",
+  duplicate: "Duplicate", remove: "Delete", tidy: "Tidy", group: "Group ideas", comments: count => "Comments · " + count,
+  following: "Following Ada", follow: "Follow Ada", pickTarget: "Pick target…", connect: "Connect",
+  undo: "Undo", redo: "Redo",
+  selected: count => count + " selected", themes: count => count + " themes", strokes: count => count + " strokes",
+  threads: count => "Threads · " + count,
+  addComment: "Add a comment", post: "Post", resolve: "Resolve", reopen: "Reopen",
+  author: "You",
+  copyCaption: "Copy", newCaption: "New idea",
+};
+
+export function WhiteboardTemplate(p: { shortcuts?: boolean; labels?: WhiteboardLabels }) {
+  const text = () => p.labels ?? english;
   const compact = () => windowSize().width < 660;
-  const sheet = signal<Sheet>(compact() ? {
+  const sheet = signal<Sheet>({
     ...initial,
-    nodes: initial.nodes.map((n, i) => ({ ...n, x: i % 2 * 190, y: Math.floor(i / 2) * 185 })),
-  } : initial);
+    nodes: initial.nodes.map((n, i) => ({
+      ...n, ...text().notes[n.id], ...(compact() ? { x: i % 2 * 190, y: Math.floor(i / 2) * 185 } : {}),
+    })),
+  });
   const undo = signal<Snapshot[]>([]);
   const redo = signal<Snapshot[]>([]);
   const ids = signal(["one"]);
@@ -48,14 +92,16 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
   let next = 0;
   let input: InputRef | undefined;
   const tools = [
-    { id: "select", label: "Select", icon: "mouse-pointer-2", shortcut: "V" },
-    { id: "multi", label: "Multi-select", icon: "square-dashed", shortcut: "Shift" },
-    { id: "pen", label: "Pen", icon: "pen-line", shortcut: "P" },
-    { id: "eraser", label: "Eraser", icon: "eraser", shortcut: "E" },
-    { id: "shape", label: "Change shape", icon: "shapes" },
-    { id: "text", label: "Plain text", icon: "type" },
+    { id: "select", icon: "mouse-pointer-2", shortcut: "V" },
+    { id: "multi", icon: "square-dashed", shortcut: "Shift" },
+    { id: "pen", icon: "pen-line", shortcut: "P" },
+    { id: "eraser", icon: "eraser", shortcut: "E" },
+    { id: "shape", icon: "shapes" },
+    { id: "text", icon: "type" },
   ] as const;
-  const rail = () => p.shortcuts ? tools : tools.map(t => ({...t, shortcut: undefined}));
+  const rail = () => tools.map(t => ({
+    ...t, label: text().tools[t.id], shortcut: p.shortcuts && "shortcut" in t ? t.shortcut : undefined,
+  }));
   const anchor = () => compact() ? { x: 168, y: 143 } : { x: 416, y: 44 };
   const cursors = signal([{ id: "ada", name: "Ada", ...anchor() }]);
   effect(() => {
@@ -132,12 +178,12 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
     commit({ ...sheet(), nodes, frames: [], strokes: sheet().strokes.map(tidyStroke) }, ids(), true);
   }
   function group() {
-    commit({ ...sheet(), ...organize(sheet().nodes, compact()) }, ids(), true);
+    commit({ ...sheet(), ...organize(sheet().nodes, compact(), text().topics) }, ids(), true);
   }
-  function comment(text: string) {
+  function comment(body: string) {
     const comments = sheet().comments;
     const existing = comments[selected()] ?? [];
-    const items = [...existing, {id: String(existing.length), author: "You", text}];
+    const items = [...existing, {id: String(existing.length), author: text().author, text: body}];
     commit({ ...sheet(), comments: { ...comments, [selected()]: items } });
   }
   function removeSelected() {
@@ -153,7 +199,7 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
   function duplicate() {
     const copies = sheet().nodes.filter(n => has(n.id));
     const renames = new Map(copies.map(n => [n.id, "note-" + ++next]));
-    const nodes = copies.map(n => ({...n, id: renames.get(n.id)!, x: n.x + 36, y: n.y + 36, caption: "Copy"}));
+    const nodes = copies.map(n => ({...n, id: renames.get(n.id)!, x: n.x + 36, y: n.y + 36, caption: text().copyCaption}));
     const edges = sheet().edges.filter(e => has(e.from) && has(e.to)).map(e => ({
       ...e, from: renames.get(e.from)!, to: renames.get(e.to)!,
     }));
@@ -186,7 +232,7 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
         y = Math.floor(i / columns) * 180;
         if (sheet().nodes.every(n => Math.abs(n.x - x) >= 168 || Math.abs(n.y - y) >= 150)) break;
       }
-      const note: StickyNote = {id, title, caption: "New idea", x, y, color: "lemon"};
+      const note: StickyNote = {id, title, caption: text().newCaption, x, y, color: "lemon"};
       commit({...sheet(), nodes: [...sheet().nodes, note], frames: []}, [id], true);
     } else {
       commit({ ...sheet(), nodes: sheet().nodes.map(n => n.id === selected() ? { ...n, title } : n) });
@@ -212,23 +258,23 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
   return (
     <View class="flex-1">
       <View class="flex-row flex-wrap items-center gap-1 border-b border-border bg-card px-3 py-2">
-        <Input ref={r => { input = r; }} testID="note-text" accessibilityLabel="Note text"
+        <Input ref={r => { input = r; }} testID="note-text" accessibilityLabel={text().noteText}
           class="min-h-11 w-44 rounded-lg bg-muted px-3 text-sm text-foreground" value={draft()}
-          onChange={e => draft.set(e.value)} onSubmit={() => save(!editing())} placeholder="Write a note…" />
-        <Action id="add" icon="plus" primary text="Note" disabled={!draft().trim()} onPress={() => save(true)} />
-        <Action id="edit" icon="replace" compact text="Replace" disabled={!draft().trim()} onPress={() => save(false)} />
-        <Action id="color" icon="palette" compact text="Color" onPress={recolor} />
-        <Action id="duplicate" icon="copy" compact text="Duplicate" onPress={duplicate} />
-        <Action id="delete" icon="trash-2" compact text="Delete" disabled={sheet().nodes.length <= ids().length} onPress={removeSelected} />
-        <Action id="tidy" icon="grid-2x2" compact={mini()} text="Tidy" onPress={tidy} />
-        <Action id="group-notes" icon="wand-sparkles" compact={mini()} text="Group ideas" onPress={group} />
-        <Action id="comments" icon="message-circle" compact={mini()} text={"Comments · " + (sheet().comments[selected()]?.length ?? 0)}
+          onChange={e => draft.set(e.value)} onSubmit={() => save(!editing())} placeholder={text().notePlaceholder} />
+        <Action id="add" icon="plus" primary text={text().addNote} disabled={!draft().trim()} onPress={() => save(true)} />
+        <Action id="edit" icon="replace" compact text={text().replace} disabled={!draft().trim()} onPress={() => save(false)} />
+        <Action id="color" icon="palette" compact text={text().color} onPress={recolor} />
+        <Action id="duplicate" icon="copy" compact text={text().duplicate} onPress={duplicate} />
+        <Action id="delete" icon="trash-2" compact text={text().remove} disabled={sheet().nodes.length <= ids().length} onPress={removeSelected} />
+        <Action id="tidy" icon="grid-2x2" compact={mini()} text={text().tidy} onPress={tidy} />
+        <Action id="group-notes" icon="wand-sparkles" compact={mini()} text={text().group} onPress={group} />
+        <Action id="comments" icon="message-circle" compact={mini()} text={text().comments(sheet().comments[selected()]?.length ?? 0)}
           active={thread()} onPress={() => { chooseTool("select"); thread.set(!thread()); }} />
-        <Action id="follow" icon="user-round" compact={mini()} text={follow() ? "Following Ada" : "Follow Ada"} active={follow()} onPress={() => follow.set(!follow())} />
-        <Action id="connect" icon="link-2" compact={mini()} text={connecting() ? "Pick target…" : "Connect"} active={connecting()}
+        <Action id="follow" icon="user-round" compact={mini()} text={follow() ? text().following : text().follow} active={follow()} onPress={() => follow.set(!follow())} />
+        <Action id="connect" icon="link-2" compact={mini()} text={connecting() ? text().pickTarget : text().connect} active={connecting()}
           onPress={() => { tool.set("select"); multiple.set(false); ids.set([selected()]); connecting.set(!connecting()); }} />
-        <Action id="undo" icon="undo-2" compact text="Undo" disabled={!undo().length} onPress={() => restore(true)} />
-        <Action id="redo" icon="redo-2" compact text="Redo" disabled={!redo().length} onPress={() => restore(false)} />
+        <Action id="undo" icon="undo-2" compact text={text().undo} disabled={!undo().length} onPress={() => restore(true)} />
+        <Action id="redo" icon="redo-2" compact text={text().redo} disabled={!redo().length} onPress={() => restore(false)} />
       </View>
       <View class={windowSize().width >= 800 ? "flex-1 flex-row" : "flex-1"}>
         <View class="flex-1">
@@ -237,7 +283,7 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
               <ToolRail horizontal tools={rail()} selected={multiple() ? "multi" : tool()} onSelect={chooseTool} />
             </View>
           </If>
-          <Whiteboard testID="board" labels={labels} nodes={visibleNotes()} edges={sheet().edges}
+          <Whiteboard testID="board" labels={text().zoom} nodes={visibleNotes()} edges={sheet().edges}
             fitKey={fit()} onViewportChange={v => { view = v; }} frames={sheet().frames} selected={selected()} selection={ids()} onEdit={edit}
             onSelect={select} onMove={move} strokes={sheet().strokes}
             drawing={tool() === "pen" ? "pen" : tool() === "eraser" ? "eraser" : undefined}
@@ -252,13 +298,13 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
           </If>
           <View class="absolute bottom-4 left-4 gap-1">
             <If when={ids().length > 1}>
-              <Text testID="selection" class="rounded-lg bg-card px-2 py-1 text-xs text-foreground">{ids().length} selected</Text>
+              <Text testID="selection" class="rounded-lg bg-card px-2 py-1 text-xs text-foreground">{text().selected(ids().length)}</Text>
             </If>
             <If when={sheet().frames.length}>
-              <Text class="rounded-lg bg-card px-2 py-1 text-xs text-foreground">{sheet().frames.length} themes</Text>
+              <Text class="rounded-lg bg-card px-2 py-1 text-xs text-foreground">{text().themes(sheet().frames.length)}</Text>
             </If>
             <If when={sheet().strokes.length}>
-              <Text testID="strokes" class="text-xs text-muted-foreground">{sheet().strokes.length} strokes</Text>
+              <Text testID="strokes" class="text-xs text-muted-foreground">{text().strokes(sheet().strokes.length)}</Text>
             </If>
           </View>
         </View>
@@ -268,14 +314,14 @@ export function WhiteboardTemplate(p: { shortcuts?: boolean }) {
               <Each of={[selected()]} key={id => id}>
                 {id => <View class="gap-3">
                   <Row icon="message-circle" title={sheet().nodes.find(n => n.id === id())?.title ?? ""} />
-                  <Comments comments={sheet().comments[id()] ?? []} placeholder="Add a comment" sendLabel="Post" onSend={comment}
-                    mentions={["Ada", "Alex"]} thread={{resolved: !!sheet().resolved[id()], resolve: "Resolve", reopen: "Reopen",
+                  <Comments comments={sheet().comments[id()] ?? []} placeholder={text().addComment} sendLabel={text().post} onSend={comment}
+                    mentions={["Ada", "Alex"]} thread={{resolved: !!sheet().resolved[id()], resolve: text().resolve, reopen: text().reopen,
                       onChange: resolved => commit({...sheet(), resolved: {...sheet().resolved, [id()]: resolved}})}} />
                 </View>}
               </Each>
               <If when={threads().length}>
                 <View class="gap-2 border-t border-border pt-3">
-                  <Text class="text-xs font-semibold text-muted-foreground">Threads · {threads().length}</Text>
+                  <Text class="text-xs font-semibold text-muted-foreground">{text().threads(threads().length)}</Text>
                   <Each of={threads()} key={n => n.id}>
                     {n => <Chip testID={"thread-" + n().id} quiet label={n().title}
                       icon={sheet().resolved[n().id] ? "circle-check" : "message-circle"}
