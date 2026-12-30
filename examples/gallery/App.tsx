@@ -1,5 +1,6 @@
 import { mount, setTheme, signal, View, windowSize } from "nsh";
 import { Button } from "nsh/base";
+import { setUiStrings } from "nsh-design";
 import { DevText as Text, Icon } from "dev-ui";
 import { WorkflowEditor, WhiteboardTemplate } from "dev-ui/templates";
 import { choices } from "./brand.ts";
@@ -52,6 +53,9 @@ function App() {
       <View class={page() === "whiteboard" ? "flex-1" : "hidden"}><WhiteboardTemplate shortcuts={page() === "whiteboard"} labels={lang === "zh" ? chinese.whiteboard : undefined} /></View>
     </View>
   );
+}
+if (lang === "zh") {
+  setUiStrings(() => ({ close: "关闭", loading: "加载中", select: "请选择", dismiss: title => `关闭 ${title}` }));
 }
 setTheme(choices[0].theme);
 mount(App);
