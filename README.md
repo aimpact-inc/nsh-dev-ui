@@ -11,6 +11,8 @@ Explore a pull request as a workflow, inspect a diff and arrange review ideas on
 
 ## Try the gallery
 
+Open it [in the browser](https://aimpact-inc.github.io/nsh-gallery/#dev), or run it yourself.
+
 Use [NSH 0.11.0](https://github.com/longbridge/nsh/releases/tag/v0.11.0) and a [Rust toolchain](#rust-toolchain). From this checkout run these commands.
 
 ```sh
