@@ -1,4 +1,5 @@
 import { signal, View, type JSX, type ViewProps } from "nsh";
+import { ComposerCore } from "dev-ui/native";
 import { Button } from "nsh/base";
 import { Tooltip } from "nsh-design";
 import { Text, Input } from "nsh-design/typography";
@@ -95,7 +96,7 @@ export interface TrayProps {
 }
 
 function ready(file: Upload) {
-  return Number.isFinite(file.percent) && file.percent >= 100 && !file.error && !file.reading;
+  return ComposerCore.attachmentReady(file.percent, !!file.reading, !!file.error);
 }
 
 export function AttachmentTray(p: TrayProps) {
@@ -147,7 +148,8 @@ export function Composer(p: {
   const beforeDictation = signal<string | null>(null);
   const listening = () => beforeDictation() !== null && !!p.dictation;
   const files = () => p.attachments?.files ?? [];
-  const canSend = (text: string) => !p.running && !p.blocked && !listening() && !!text.trim() && files().every(ready);
+  const canSend = (text: string) => ComposerCore.canSend(!!text.trim(), files().every(ready), p.running, !!p.blocked, listening());
+  const canStop = () => ComposerCore.canStop(p.running, !!p.blocked, listening());
   function submit(text: string) {
     if (canSend(text)) p.onSend(text.trim(), files());
   }
@@ -184,7 +186,7 @@ export function Composer(p: {
         }</If>
         <If when={!listening()}>
           <Chip active icon={p.running ? "square" : "arrow-up"} label={p.running ? p.stopLabel : p.sendLabel}
-            disabled={!p.running && !canSend(p.text)} onPress={() => { if (p.running) p.onStop(); else submit(p.text); }} />
+            disabled={p.running ? !canStop() : !canSend(p.text)} onPress={() => { if (p.running) { if (canStop()) p.onStop(); } else submit(p.text); }} />
         </If>
       </View>
     </View>

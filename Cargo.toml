@@ -8,7 +8,14 @@ repository = "https://github.com/aimpact-inc/nsh-dev-ui"
 readme = "README.md"
 keywords = ["nshm", "nsh", "ui", "components"]
 categories = ["gui"]
-# The TSX package nsh.json describes, for `nsh add dev-ui`.
+# The package nsh.json describes, for `nsh add dev-ui`.
 include = ["/Cargo.toml", "/README.md", "/LICENSE*", "/docs/DesignMe-LICENSE.txt", "/nsh.json", "/src/**/*"]
+
+[features]
+default = ["native"]
+native = ["dep:nsh-core"]
+
+[dependencies]
+nsh-core = { version = "0.12", optional = true }
 
 [workspace]
