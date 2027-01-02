@@ -9,6 +9,55 @@ Explore a pull request as a workflow, inspect a diff and arrange review ideas on
 ![Workflow with a review inspector](docs/workflow.png)
 ![Whiteboard with connected notes in dark mode](docs/whiteboard.png)
 
+## Shared Composer interaction core
+
+The UI library remains TSX-first. The controlled Composer is a small exception to
+share the same send, stop and attachment eligibility rules with a pure-Rust
+NSH app, not a second library of all 111 components.
+
+- TSX `Composer` and `AttachmentTray` use `dev-ui/native` internally. Their
+  existing presentation and callbacks stay TSX. The host built with this package
+  contains the native Composer module; a new or changed native module requires
+  rebuilding the app. A TSX-only update can still use static delivery when all
+  native exports and the installed shell remain compatible. The first release
+  containing this module needs a new minor version (bump both Cargo.toml and
+  nsh.json together); do not republish the existing 0.10.0.
+- Rust consumers can depend on `dev-ui` with `default-features = false` and use
+  `dev_ui::composer_core::{ComposerState, ComposerPolicy, attachment_ready}`
+  without a JavaScript VM or a native NSH bridge. The host still owns draft
+  storage, file I/O, execution, accessibility labels and UI presentation.
+
+Boki's current Rust composer accepts attachment-only input and may send while
+an earlier turn runs; blocking input disables Stop there. The existing TSX
+Composer requires text, does not send while running, and permits Stop when
+sending is blocked. Neither is silently changed. A Rust host can explicitly
+choose its policy, e.g. for Boki's current controlled state:
+
+```rust
+use dev_ui::composer_core::{ComposerPolicy, ComposerState};
+
+fn eligibility(draft: &str, loaded: bool, running: bool, disabled: bool) -> (bool, bool) {
+    let state = ComposerState {
+        has_text: !draft.trim().is_empty(),
+        has_ready_attachment: loaded,
+        all_attachments_ready: true, // Host already owns attachment admission.
+        running,
+        blocked: disabled,
+        listening: false, // Host owns voice input.
+    };
+    let policy = ComposerPolicy {
+        attachment_only: true,
+        send_while_running: true,
+        stop_when_blocked: false,
+    };
+    (state.can_send(policy), state.can_stop(policy))
+}
+```
+
+The example shows the eligibility API for the downstream integration; Boki's
+own packaged-client validation is separate. No board or template migration is
+implied. See [ADR-0001](docs/adr/ADR-0001-tsx-first-ecosystem-boundary.md).
+
 ## Try the gallery
 
 Open it [in the browser](https://aimpact-inc.github.io/nsh-gallery/#dev), or run it yourself.

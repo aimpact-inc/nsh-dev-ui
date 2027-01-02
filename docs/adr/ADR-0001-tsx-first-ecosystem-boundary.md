@@ -34,11 +34,22 @@ Within the NSH component ecosystem, `nsh-core`/`nsh-base` (L1), `nsh-design` (L2
 - `Workflow`, `Diagram`, and `Whiteboard` (`src/board.tsx`) remain TSX unless measured frame-budget telemetry (`nsh trace` / target device frames) demonstrates a bottleneck that cannot be resolved by TSX-side optimizations (cached patterns/`Path2D`, viewport culling), or a verified pure-Rust NSH consumer requires an embedded canvas widget.
 - If extraction is ever triggered by measurements, only the isolated canvas/routing widget extracts to Rust while preserving the TSX API.
 
+### D4. Share Composer interaction rules only where a Rust consumer exists
+
+The Boki Rust application implements the same controlled send/stop/attachment
+interaction as the TSX Composer but has its own policy for attachment-only
+input and sending while running (see [#28](https://github.com/aimpact-inc/nsh-dev-ui/issues/28)).
+Use a dependency-free Rust interaction core with an NSH native bridge for the
+existing TSX Composer. Do not move transport, draft/voice storage or execution
+into the library, or port unrelated TSX components. TSX-only work remains
+eligible for static updates against an unchanged native shell; the native
+bridge/core needs a rebuilt shell when changed.
+
 ## Restrictions Placed on Downstream Consumers
 
 | Restriction | Invariant Protected | How a Downstream Does the Same Job Within It |
 |---|---|---|
-| Pure-Rust Zero-QuickJS applications cannot import `nsh-dev-ui` TSX components | Keeps `nsh-dev-ui` iteration fast and avoids maintaining 111 duplicate Rust business components | Consume L1/L2/L3 Rust crates (`nsh-base`, `nsh-design`, `gen-ui-nsh`, `fin-ui`) directly, or trigger a scoped Rust widget extraction if a single canvas primitive has verified pure-Rust demand |
+| Pure-Rust Zero-QuickJS applications cannot import `nsh-dev-ui` TSX components | Keeps `nsh-dev-ui` iteration fast and avoids maintaining 111 duplicate Rust business components | Consume L1/L2/L3 Rust crates (`nsh-base`, `nsh-design`, `gen-ui-nsh`, `fin-ui`) directly, use the shared Composer interaction API when appropriate, or trigger a scoped Rust widget extraction if a single canvas primitive has verified pure-Rust demand |
 | `dev-ui/catalog` registers leaf components only over `gen-ui-nsh` | Respects NSH `Renderer<T>` post-commit interop bounds without cross-FFI recursive container trees | Use `gen-ui` standard catalog containers for layout and `dev-ui/catalog` for specialized leaf code/developer views |
 
 ## Retired Options
